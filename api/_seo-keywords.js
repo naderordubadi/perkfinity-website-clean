@@ -679,6 +679,38 @@ function refineMatchedRule(rule, merchantText) {
       };
     }
   }
+  if (rule.id === 'med_spa_wellness') {
+    if (/\b(hydrafacial|diamondglow|microneedl\w*|morpheus8?|ipl|photofacial\w*|fraxel|co2\s+laser|laser\s+hair|laser\s+skin|chemical\s+peel\w*|dysport|juvederm|jüvederm|restylane|sculptra|lip\s+filler\w*|dermfx)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Botox, Fillers, Facials & Laser Med Spa',
+        keywords: [
+          'Botox deals',
+          'facial & HydraFacial deals',
+          'lip filler & dermal filler deals',
+          'med spa deals',
+          'Dysport & injectable specials',
+          'microneedling & Morpheus8 coupons',
+          'laser hair removal & IPL photofacial offers',
+          'chemical peel & laser skin resurfacing deals'
+        ]
+      };
+    }
+    if (/\b(regenerative|b12|iv\s+therapy|hormone|peptide\w*|longevity|whole\s+person)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Medical Spa, Regenerative Wellness & B12 Aesthetics',
+        keywords: [
+          'med spa & wellness deals',
+          'B12 shot & regenerative wellness specials',
+          'medical spa coupons',
+          'Botox & aesthetic medicine discounts',
+          'holistic med spa & longevity offers',
+          'facial & wellness treatment deals'
+        ]
+      };
+    }
+  }
   if (rule.id === 'coffee_tea_chai') {
     if (/\b(chai|matcha|tea|boba)\b/i.test(merchantText) && !/\b(coffee|espresso|roaster\w*)\b/i.test(merchantText)) {
       return {
@@ -720,7 +752,14 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bmatcha\b/i, term: 'ceremonial matcha' },
   { test: /\breiki\b/i, term: 'Reiki energy healing' },
   { test: /\baesthetic\s+(?:medicine|procedure)/i, term: 'aesthetic medicine & injectables' },
-  { test: /\bbotox\b|\bdysport\b|\bfiller\w*\b/i, term: 'Botox & cosmetic fillers' },
+  { test: /\bbotox\b|\bdysport\b|\bxeomin\b|\bdaxxify\b/i, term: 'Botox & Dysport' },
+  { test: /\blip\s+filler\w*\b|\bjuvederm\b|\bjüvederm\b|\brestylane\b|\bsculptra\b|\bfiller\w*\b/i, term: 'lip & dermal fillers' },
+  { test: /\bhydrafacial\b|\bdiamondglow\b/i, term: 'HydraFacial & DiamondGlow facials' },
+  { test: /\bmicroneedl\w*\b|\bmorpheus8?\b/i, term: 'Morpheus8 microneedling' },
+  { test: /\bipl\b|\bphotofacial\w*\b|\bfraxel\b|\bco2\s+laser\b|\blaser\s+skin\b/i, term: 'IPL photofacials & laser resurfacing' },
+  { test: /\blaser\s+hair\s+removal\b/i, term: 'laser hair removal' },
+  { test: /\bchemical\s+peel\w*\b|\bdermaplan\w*\b/i, term: 'chemical peels & facial skincare' },
+  { test: /\bcoolsculpt\w*\b|\bemsculpt\b|\bbody\s+contour\w*\b/i, term: 'CoolSculpting & body contouring' },
   { test: /\bhawaiian\s+shirts\b/i, term: 'USA-made Hawaiian shirts' },
   { test: /\btandoori\b|\bbiryani\b/i, term: 'tandoori specialties & biryani' },
   { test: /\bitalian\b|\bitaly\b|\bpasta\b/i, term: 'Italian cuisine & dining' },
@@ -738,7 +777,7 @@ function extractDynamicSpecialtyTerms(bName, desc, offer) {
   for (const item of SPECIALTY_TERM_EXTRACTORS) {
     if (item.test.test(fullText)) {
       found.push(item.term);
-      if (found.length >= 8) break;
+      if (found.length >= 10) break;
     }
   }
   return found;
@@ -898,8 +937,8 @@ function classifyMerchantSEO(m) {
       rawStems.push(cleaned);
     }
   };
-  dynamicTerms.forEach(addStem);
   serviceKeywords.forEach(addStem);
+  dynamicTerms.forEach(addStem);
   if (rawCat && !/^other$/i.test(rawCat)) {
     rawCat.split(/[,&/]/).forEach(part => addStem(part));
   }
@@ -956,10 +995,15 @@ function classifyMerchantSEO(m) {
       return true;
     });
 
-  // Clean title without guessed category labels (avoids visible misclassification)
+  // Include verified sub-niche in <title> when classified (falls back cleanly for generic local_business)
+  const hasSpecificNiche = matchedRule.id !== 'local_business' && matchedRule.primaryNiche;
   const pageTitle = isOnlineOnlyNoCity
-    ? `${bName} — Deals, Offers, Perks, Coupons & Vouchers (${shortOffer}) | Perkfinity`
-    : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`;
+    ? (hasSpecificNiche
+        ? `${bName} — ${matchedRule.primaryNiche} Promo Codes, Deals & Perks (${shortOffer}) | Perkfinity`
+        : `${bName} — Deals, Offers, Perks, Coupons & Vouchers (${shortOffer}) | Perkfinity`)
+    : (hasSpecificNiche
+        ? `${bName} — ${matchedRule.primaryNiche} Deals & Coupons in ${city}, ${state} (${shortOffer}) | Perkfinity`
+        : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`);
 
   const cleanDescSnippet = buildSmartBioSnippet(bName, desc);
   const metaDescription = isOnlineOnlyNoCity
@@ -976,7 +1020,8 @@ function classifyMerchantSEO(m) {
     metaDescription: metaDescription.slice(0, 310),
     metaKeywords: allSearchKeywords.slice(0, 95).join(', '),
     allSearchKeywords: allSearchKeywords.slice(0, 95),
-    serviceKeywords
+    serviceKeywords,
+    dynamicTerms
   };
 }
 

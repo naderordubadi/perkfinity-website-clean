@@ -300,9 +300,14 @@ function buildStorePageHtml(m, allMerchants) {
     ? String(m.business_category).trim()
     : '';
 
+  const specialtyLabel = (seo.nicheId !== 'local_business' && seo.primaryNiche) ? seo.primaryNiche : cleanOfficialCat;
+  const specialtySentence = (Array.isArray(seo.dynamicTerms) && seo.dynamicTerms.length > 0)
+    ? ` Featured specialties and services include ${seo.dynamicTerms.slice(0, 6).join(', ')}.`
+    : '';
+
   let seoOverviewText;
   if (isOnlineOnly && !hasCity) {
-    seoOverviewText = `${bName}${cleanOfficialCat ? ` (${cleanOfficialCat})` : ''} is a verified brand partner on Perkfinity. Members unlock an exclusive deal and perk at ${bName}: "${offer}" inside the free Perkfinity app.${cleanSite ? ` Shop online at ${cleanSite} and redeem with 100% privacy.` : ' Redeem online with 100% privacy.'}`;
+    seoOverviewText = `${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} is a verified brand partner on Perkfinity.${specialtySentence} Members unlock an exclusive deal and perk at ${bName}: "${offer}" inside the free Perkfinity app.${cleanSite ? ` Shop online at ${cleanSite} and redeem with 100% privacy.` : ' Redeem online with 100% privacy.'}`;
   } else {
     let redeemSentence;
     if (presence === 'hybrid') {
@@ -318,14 +323,18 @@ function buildStorePageHtml(m, allMerchants) {
     } else {
       redeemSentence = `Scan the ${bName} Perkfinity QR code in ${locationLabel} with the free Perkfinity app to redeem.`;
     }
-    seoOverviewText = `${bName}${hasCity ? ` in ${city}, ${state}${zip ? ' ' + zip : ''}` : ''} is a verified ${isOnlineOnly ? 'brand partner' : 'local business'} on Perkfinity${cleanOfficialCat ? ` in ${cleanOfficialCat}` : ''}. Members unlock an exclusive deal and perk at ${bName}: "${offer}". ${redeemSentence}`;
+    seoOverviewText = `${bName}${hasCity ? ` in ${city}, ${state}${zip ? ' ' + zip : ''}` : ''} is a verified ${isOnlineOnly ? 'brand partner' : 'local business'} on Perkfinity${specialtyLabel ? ` specializing in ${specialtyLabel}` : ''}.${specialtySentence} Members unlock an exclusive deal and perk at ${bName}: "${offer}". ${redeemSentence}`;
   }
+
+  const faqSpecialtyNote = (Array.isArray(seo.dynamicTerms) && seo.dynamicTerms.length > 0)
+    ? ` Popular services at ${bName} include ${seo.dynamicTerms.slice(0, 5).join(', ')}.`
+    : '';
 
   const faqItems = (isOnlineOnly && !hasCity)
     ? [
         {
           q: `What promo codes, deals, or offers does ${bName} have?`,
-          a: `${bName} offers a verified Perkfinity member perk: "${offer}". This offer is unlocked inside the free Perkfinity app and available nationwide.`
+          a: `${bName} offers a verified Perkfinity member perk: "${offer}".${faqSpecialtyNote} This offer is unlocked inside the free Perkfinity app and available nationwide.`
         },
         {
           q: `How do I claim the ${bName} promo code or discount?`,
@@ -339,7 +348,7 @@ function buildStorePageHtml(m, allMerchants) {
     : [
         {
           q: `What deals, coupons, or offers does ${bName}${hasCity ? ` in ${city}` : ''} provide?`,
-          a: `${bName} in ${locationLabel} offers a verified Perkfinity member perk: "${offer}".`
+          a: `${bName} in ${locationLabel} offers a verified Perkfinity member perk: "${offer}".${faqSpecialtyNote}`
         },
         {
           q: `How do I claim the ${bName} discount in ${locationLabel}?`,
