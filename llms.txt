@@ -1,29 +1,31 @@
 # Perkfinity
 
-> Customer loyalty, exclusive digital promo codes, and cross-shopping perks network for local storefronts, food trucks, mobile businesses, and independent online brands.
+> Privacy-first customer loyalty, exclusive digital promo codes, local QR perks, and Google/AI-search store discovery network for physical storefronts, hybrid shops, mobile businesses, and independent online brands.
 
 ## About Perkfinity
-Perkfinity is an automated customer acquisition and loyalty network that connects consumers with exclusive perks from local businesses and online ecommerce brands. Consumers unlock instant discounts and perks via the Perkfinity web directory and mobile apps (iOS and Android). Businesses join to attract repeat customers and build cross-promotional community reach without paying high marketplace commission cuts.
+Perkfinity is an automated customer acquisition, local SEO, and loyalty network connecting consumers with exclusive perks from neighborhood businesses and online ecommerce brands. Consumers unlock instant discounts and perks for free via the Perkfinity web directory, interactive map, and native mobile apps (iOS and Android) with zero personal contact info ever shared with merchants. Businesses pay a flat monthly or discounted annual SaaS fee (0% commission) and receive an indexed Google & AI-search store page, printable countertop QR stand, automated Daily Digest member re-engagement, and real-time outbound ROI analytics.
 
 ## Key Directories & Links
-- [Full LLM Specification & Directory Feed](https://www.perkfinity.net/llms-full.txt): Complete platform architecture, merchant pricing tiers, FAQ documentation, and operational standards.
-- [Online Brand Deals & Verified Promo Codes](https://www.perkfinity.net/codes): Discover verified discount codes, initial perks, and online store promotions across beauty, apparel, specialty coffee, and ecommerce.
-- [Local Store & Food Truck Perks](https://www.perkfinity.net/localperks): Search for physical storefronts, food trucks, mobile services, and pop-ups offering perks in Mission Viejo, Orange County, CA, and neighboring regions.
-- [Business Application](https://www.perkfinity.net/apply): Universal application portal for businesses (Physical Storefronts, Mobile/Food Trucks, Online Brands, and Multi-Location Chains) to join the Perkfinity network.
-- [Pricing & Merchant Plans](https://www.perkfinity.net/merchants): Transparent SaaS tiers - Starter ($149/mo), Growth ($299/mo), Scale ($499/mo).
-- [Enterprise Inquiries](https://www.perkfinity.net/enterprise): Custom solutions for regional plaza management, franchises, and 5+ location enterprises.
-- [About Us](https://www.perkfinity.net/about): Our mission, community focus, and leadership.
-- [Frequently Asked Questions](https://www.perkfinity.net/faq): Consumer and merchant FAQs.
+- [Full LLM Specification & Directory Feed](https://www.perkfinity.net/llms-full.txt): Complete platform architecture, merchant pricing tiers, SEO/ROI analytics, Spotlight Boosts, FAQ documentation, and operational standards.
+- [Online Brand Deals & Verified Promo Codes](https://www.perkfinity.net/codes): Discover verified discount codes, Welcome Offers, and online brand promotions across beauty, wellness, apparel, specialty food, and ecommerce.
+- [Local Store & Mobile Business Perks](https://www.perkfinity.net/localperks): Search physical storefronts, med spas, restaurants, food trucks, and pop-ups with interactive Map View and live mileage (`mi`) across Orange County, CA, and nationwide.
+- [Orange County Deals Hub](https://www.perkfinity.net/deals/orange-county): Regional SEO hub curating verified local deals across Mission Viejo, Irvine, Lake Forest, Laguna Niguel, and surrounding cities.
+- [For Businesses & Pricing](https://www.perkfinity.net/merchants): Transparent 0%-commission SaaS plans (Starter $149/mo, Growth $299/mo, Scale $499/mo with 15% annual savings and Scale `POUF` lifetime eligibility), optional Spotlight Boosts, and ROI attribution details.
+- [Get Started as a Business](https://www.perkfinity.net/get-started): Entry hub for standard business applications, Enterprise inquiries, and merchant dashboard sign-in.
+- [Business Application](https://www.perkfinity.net/apply): 5-step onboarding application for Hybrid, Physical, Online, Mobile, and Multi-Location (up to 5 stores) businesses — card never charged until approved.
+- [Enterprise Inquiries](https://www.perkfinity.net/enterprise): Custom solutions for franchises, retail shopping plazas, and 5+ location enterprises.
+- [About Us](https://www.perkfinity.net/about): Mission, privacy-first principles, and community focus.
+- [Frequently Asked Questions](https://www.perkfinity.net/faq): Consumer and business Help Center.
 
 ## Business Classification & Capabilities
-- **Single Storefront (Physical Only):** Local physical storefronts offering in-store perks verified via instant QR scans.
-- **Single Storefront + Online (Hybrid):** Storefronts that also sell online, unlocking both in-person QR perks and digital promo codes (`HI[BRANDNAME]`).
-- **Online Only:** Digital brands offering direct-to-consumer promo codes.
-- **Mobile Business:** Food trucks, pop-up vendors, farmers market merchants, and mobile trade services.
-- **Enterprise / Multi-Location:** Shopping centers, plazas, and multi-unit chains.
+- **Online + Physical (Hybrid):** Storefronts that also sell or book online, unlocking both in-store countertop QR redemptions and revealable digital promo codes (`HI[BRANDNAME]`), plus full Map View and SEO store page visibility.
+- **Physical Storefront:** Brick-and-mortar shops, restaurants, salons, and clinics offering instant 2-second QR counter scans with a print-ready 5.5" x 8.5" stand and zero POS hardware.
+- **Online Only:** Direct-to-consumer ecommerce brands offering verified member-exclusive promo codes (`Claim & Reveal`).
+- **Mobile Business:** Food trucks, pop-up vendors, farmers market merchants, and traveling trade services discoverable by service city and ZIP code without requiring a fixed lease.
+- **Enterprise / Retail Plazas (5+ Locations):** Multi-unit chains, franchises, and commercial plazas with store-level reporting, co-op cross-promotions, and consolidated billing.
 
 ## Organization & Legal Entity
 - **Operating Entity:** Safe Box Financial Technologies and Education LLC (California).
-- **Trademark:** PERKFINITY (USPTO Serial Numbers 99824611 and 99824709).
+- **Trademarks:** PERKFINITY (USPTO Serial Numbers 99824611 and 99824709).
 - **Headquarters:** Mission Viejo, California, USA.
 - **Official Website:** https://www.perkfinity.net

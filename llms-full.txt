@@ -1,8 +1,8 @@
 # Perkfinity — Full Platform Specification & Knowledge Feed
 
-> **Version:** 2.0  
-> **Last Updated:** October 26, 2026  
-> **Canonical Domain:** https://perkfinity.net  
+> **Version:** 2.1  
+> **Last Updated:** November 28, 2026  
+> **Canonical Domain:** https://www.perkfinity.net  
 > **Operating Entity:** Safe Box Financial Technologies and Education LLC (California)  
 > **Headquarters:** Mission Viejo, California, USA  
 > **Trademarks:** PERKFINITY (USPTO SN 99824611 & 99824709)  
@@ -10,77 +10,81 @@
 ---
 
 ## 1. Executive Summary & Overview
-Perkfinity is an automated customer loyalty, VIP perks, and digital cross-promotional network connecting consumers ("Members") with independent local storefronts, food trucks, mobile vendors, and direct-to-consumer online brands ("Merchants"). 
+Perkfinity is an automated customer acquisition, local & AI-search SEO, and loyalty perks network connecting consumers ("Members") with independent local storefronts, hybrid businesses, food trucks, mobile vendors, and direct-to-consumer online brands ("Merchants").
 
-Unlike traditional coupon marketplaces (e.g., Groupon, RetailMeNot) that charge merchants heavy commission fees (20%–50%) or auction off traffic, Perkfinity charges merchants a flat monthly software subscription with **zero commission cuts**. Consumers access exclusive, verified perks for free via native mobile applications on iOS and Android and web discovery directories.
-
----
-
-## 2. Core Architecture & The Privacy-First Model
-Perkfinity is engineered with a strict **Zero-PII Merchant Sharing architecture**:
-* **Consumer Anonymity:** When a consumer joins a merchant's VIP club or redeems a perk (in-store or online), the merchant **never** receives the consumer's name, email address, or phone number.
-* **Anonymous Aggregation:** Merchants only see aggregate member counts, redemption numbers, and campaign performance analytics in their merchant dashboard.
-* **Geographic Targeting Without Surveillance:** Merchants can target promotional campaigns to members within specific cities or ZIP codes based on static profile registration (e.g., Mission Viejo, Lake Forest, Irvine), rather than invasive continuous background GPS tracking.
-* **Single Daily Digest Notification:** Members receive at most one consolidated "Daily Digest" push notification or email summarizing all daily offers across their joined businesses, eliminating promotional inbox spam.
-* **Complete Data Erasure:** Members can delete their account at any time (`Profile → Delete Account`), which immediately wipes all Personally Identifiable Information (PII) across database systems.
+Unlike commission-heavy deal marketplaces (such as Groupon or delivery/coupon aggregators) that take 20%–50% of every sale, or legacy POS loyalty tablets that require expensive hardware and suffer high checkout drop-off, Perkfinity charges businesses a predictable flat monthly or discounted annual SaaS subscription with **0% commission on redemptions**. Consumers use Perkfinity 100% free via native iOS and Android apps and public web directories.
 
 ---
 
-## 3. Merchant Types, Presences & Capabilities
-
-Perkfinity supports four distinct business presence types across retail and commerce:
-
-### A. Single Storefront (Physical Only)
-* **Target:** Independent brick-and-mortar storefronts (cafes, restaurants, boutiques, salons, fitness studios, specialty services).
-* **In-Store Mechanics:** Each storefront is provisioned with a custom, high-durability countertop acrylic sign containing their verified Perkfinity QR code.
-* **Redemption Flow:** Walking customers scan the countertop QR code using the Perkfinity camera scanner. First-time scans automatically join the customer to the store's VIP member list and activate their Welcome Offer on a 3-minute validation timer. Repeat visits track ongoing loyalty and reveal active seasonal campaigns.
-
-### B. Single Storefront + Online (Hybrid)
-* **Target:** Local businesses with both a walk-in location and an active e-commerce store (e.g., local roasters selling beans online, boutiques with Shopify stores).
-* **Dual Redemption:** Customers unlock both physical countertop QR perks when visiting the storefront and exclusive revealable digital promo codes (`HI[BRANDNAME]`) for use at the online checkout.
-
-### C. Pure Online Brands
-* **Target:** Direct-to-Consumer (DTC) e-commerce brands, specialty artisans, and digital retailers.
-* **Online Mechanics ("Claim & Reveal"):** Members browse curated online deals on `https://www.perkfinity.net/codes` or inside the mobile app. Tapping "Join Member List" adds the member and unlocks the verified promo code copied directly to their clipboard for checkout.
-
-### D. Mobile Businesses & Food Trucks
-* **Target:** Food trucks, pop-up vendors, farmers market merchants, and mobile trade contractors without a fixed brick-and-mortar address.
-* **Mechanics:** Mobile QR sign displays deployed at pop-up locations, allowing transient customers to join and stay connected via geo-targeted local announcements and event notifications.
-
-### E. Enterprise & Commercial Plazas
-* **Target:** Regional shopping centers, retail plaza management companies, and multi-unit franchises (5+ locations).
-* **Mechanics:** Co-op plaza rewards networks that cross-promote foot traffic among adjacent plaza tenants with centralized billing, consolidated reporting, and multi-tenant admin roles.
+## 2. Core Architecture & Privacy-First Design
+Perkfinity operates on a strict **Zero-PII Merchant Sharing architecture**:
+* **Consumer Anonymity:** When a member joins a business's VIP list or redeems an offer (via in-store QR scan or online promo code), the business **never** receives the member's name, email address, or phone number. Merchants carry zero consumer PII storage liability.
+* **Aggregated Intelligence Only:** Merchants view total member counts, verified redemptions, outbound action clicks, and anonymized demographic & geographic aggregates (such as aggregated gender breakdown and city/ZIP reach).
+* **Zero-Storage Live Map Distance:** When consumers browse the interactive Map View (`OpenFreeMap` + MapLibre GL), optional foreground GPS coordinates are used strictly on-screen to compute live mileage (`mi`) to nearby pins and are never stored in backend profile records.
+* **Consolidated Daily Digest:** Instead of individual promotional blasts from every store, joined members receive at most one consolidated Daily Digest email and push notification rounding up new offers from the businesses they follow.
+* **Self-Serve Account Erasure:** Consumers can permanently erase their account and personal data anytime via `Profile → Delete Account` in the mobile app.
 
 ---
 
-## 4. Merchant Subscription Plans & Pricing
+## 3. Business Models & Built-In Discovery Channels
 
-Perkfinity operates on transparent, flat-rate monthly SaaS tiers with no percentage fees on customer transactions:
+Perkfinity supports four self-serve merchant models plus custom Enterprise deployments:
 
-* **Starter Plan — $149 / month:**
-  * Member Capacity: Up to 500 captured VIP members.
-  * Capabilities: Automated Welcome Offer, 1 active campaign at a time, Daily Digest inclusions, physical countertop acrylic QR sign kit, real-time analytics.
-* **Growth Plan — $299 / month:**
-  * Member Capacity: Up to 2,500 captured VIP members.
-  * Capabilities: Up to 3 simultaneous active campaigns, location-based audience targeting (city/ZIP filtering), priority Daily Digest placement, customer migration tools.
-* **Scale Plan — $499 / month:**
-  * Member Capacity: Unlimited captured VIP members.
-  * Capabilities: Unlimited simultaneous campaigns, advanced demographic targeting, multi-channel announcements, dedicated support.
-* **Enterprise Plan — Custom Pricing:**
-  * Member Capacity: Multi-location chains (5+ locations) & commercial plazas.
-  * Capabilities: Multi-location management, franchise dashboards, consolidated invoicing.
+### A. Online + Physical (Hybrid)
+* **Target:** Local storefronts, med spas, restaurants, clinics, and boutiques that welcome walk-in customers and also sell or book online.
+* **Dual Redemption & Discovery:** Appears on Nearby Deals, Interactive Map View, Promo Codes (`/codes`), regional City Deal Hubs (`/deals/:city`), and a dedicated server-rendered SEO store page (`/store/:slug`). Supports both countertop QR scans and digital promo codes (`HI[BRANDNAME]`).
+
+### B. Physical Storefront
+* **Target:** Brick-and-mortar cafés, restaurants, salons, fitness studios, retail shops, and local service clinics.
+* **Zero-Hardware Counter Flow:** Merchants download and print a ready-to-display **5.5" × 8.5" countertop QR stand** right from their dashboard. Walk-in customers scan with the Perkfinity app camera in ~2 seconds to join the store's VIP list, activate their timed redemption banner, and show the cashier — zero POS integration or employee training required.
+
+### C. Online Only Brands
+* **Target:** Direct-to-consumer (DTC) ecommerce brands, digital retailers, and nationwide subscription or specialty stores.
+* **Claim & Reveal Mechanics:** Shoppers tap **Join Member List** in the app or web directory to reveal and copy the brand's verified promo code for checkout on the merchant's existing website.
+
+### D. Mobile Businesses & Pop-Ups
+* **Target:** Food trucks, farmers market vendors, pop-up shops, and mobile trade/home services operating without a fixed brick-and-mortar storefront.
+* **Mechanics:** Discoverable by service city and ZIP code; customers scan the portable QR sign wherever the vendor sets up and stay connected for future pop-ups via Daily Digest alerts.
+
+### E. Enterprise & Commercial Plazas (5+ Locations)
+* **Target:** Regional chains, franchise groups, and retail shopping center management (5+ locations).
+* **Mechanics:** Individual store-level performance tracking, co-op cross-tenant promotions, centralized campaign governance, and consolidated invoicing via `https://www.perkfinity.net/enterprise`.
+
+---
+
+## 4. Merchant Subscription Plans, SEO & ROI Analytics
+
+All four standard business types choose from three unified tiers (card never charged until application approval; **Save 15%** with Annual billing):
+
+* **Starter Plan — $149/month** *(or $126.65/mo billed annually at $1,519.80/yr — save $268.20/yr)*:
+  * **Capacity:** Up to 500 active VIP members.
+  * **Included:** Unlimited perks & seasonal promo campaigns; in-store QR + online promo codes (print-ready 5.5" × 8.5" QR stand included); indexed server-rendered Google & AI-Search SEO Store Page (`/store/:slug`) with `Schema.org` structured data + City Deal Hub listing; Interactive Map View pin; automated Daily Digest email & push inclusions; and the **Core 4-KPI ROI Dashboard** (Storefront Views & Reach, Customer Actions Driven, In-Store Redemptions, New Members Joined).
+
+* **Growth Plan (Most Popular) — $299/month** *(or $254.15/mo billed annually at $3,049.80/yr — save $538.20/yr)*:
+  * **Capacity:** Up to 2,500 active VIP members.
+  * **Included:** Everything in Starter, plus **Full Channel & Google SEO Traffic Attribution** (App vs. Web split across Store SEO Pages, City Deal Hubs & Directory), **7 Itemized Customer Action Counters** (online orders/bookings, official website visits, GPS map directions, direct phone calls, Google/Yelp/social clicks, direct email inquiries, and VIP takeover clicks), **Anonymized Member Demographics** (gender & local area insights), **Automated Monthly ROI Email Reports** (sent on the 1st of each month) + instant CSV/print exports, and priority merchant support.
+
+* **Scale Plan — $499/month** *(or $424.15/mo billed annually at $5,089.80/yr — save $898.20/yr)*:
+  * **Capacity:** **Unlimited** active VIP members + **Multi-Location Brand Aggregation (up to 5 storefronts)** under one primary brand account.
+  * **Included:** Everything in Growth, plus **Concierge White-Glove Setup & Custom SEO Copywriting** (done-for-you profile, high-intent local search keywords & launch setup), **Dedicated Account Partner & Seasonal Campaign Strategy Reviews**, and exclusive eligibility for **`POUF` (*Pay Once, Use Forever*)** invite codes that unlock lifetime core access with zero recurring monthly bills.
+
+### Optional Self-Serve Spotlight Boost Add-Ons (Available Inside Any Plan)
+* **Web Carousel — $49.99/mo:** Featured placement in the scrolling top hero carousel on Perkfinity's web directory for nearby shoppers.
+* **App Home Carousel — $99.99/mo:** Prime top-of-screen carousel placement when local members open the iOS & Android app.
+* **Everywhere Bundle — $129.99/mo (Best Value):** Combined Web Carousel + App Home Carousel visibility across both platforms.
+* **VIP Full-Page Takeover — $99.99/mo:** Full-screen interactive showcase featuring a custom banner, up to 1,000-character promotional story, Google/Yelp star ratings, direct order/booking links, and interactive location map.
 
 ---
 
 ## 5. Consumer Features & Mobile App Experience
 
 * **Platforms:**
-  * iOS: Available on the Apple App Store (`https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540`).
-  * Android: Available on Google Play (`https://play.google.com/store/apps/details?id=net.perkfinity.app`).
-  * Web Directory: Discoverable at `https://perkfinity.net`.
-* **VIP Action Hub:** Centralized mobile wallet holding all joined store memberships, active unlocked perks, and expiration timers.
-* **High-Speed Scanner:** Instant camera recognition with offline caching (local jsQR bundling) for scanning counter signs even in areas with low cellular reception.
-* **100% Free for Consumers:** No subscription fees, no credit card required, and no hidden paid tiers.
+  * **iOS:** Apple App Store (`https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540`)
+  * **Android:** Google Play (`https://play.google.com/store/apps/details?id=net.perkfinity.app`)
+  * **Web & SEO Discovery:** `https://www.perkfinity.net`, `/localperks`, `/codes`, `/deals/:city`, and `/store/:slug`
+* **Interactive Map & List Views:** Instant toggle between list cards and live vector map pins with real-time mileage sorting.
+* **Fast Camera QR Scanner:** Instant counter QR scanning to join member lists and redeem in-store Welcome Offers and active seasonal perks.
+* **100% Free for Consumers:** Zero subscription fees, no credit card required, and zero personal data shared with merchants.
 
 ---
 
@@ -89,7 +93,9 @@ Perkfinity operates on transparent, flat-rate monthly SaaS tiers with no percent
 * **Website Homepage:** https://www.perkfinity.net/
 * **Verified Online Promo Codes Directory:** https://www.perkfinity.net/codes
 * **Local Business & Nearby Deals Directory:** https://www.perkfinity.net/localperks
-* **Merchant Information & Pricing:** https://www.perkfinity.net/merchants
+* **Orange County Regional Deals Hub:** https://www.perkfinity.net/deals/orange-county
+* **For Businesses & Pricing:** https://www.perkfinity.net/merchants
+* **Get Started Hub:** https://www.perkfinity.net/get-started
 * **Business Onboarding Application:** https://www.perkfinity.net/apply
 * **Enterprise Inquiry Portal:** https://www.perkfinity.net/enterprise
 * **About Perkfinity:** https://www.perkfinity.net/about
@@ -100,24 +106,14 @@ Perkfinity operates on transparent, flat-rate monthly SaaS tiers with no percent
 
 ---
 
-## 7. Frequently Asked Questions (FAQ)
+## 7. Frequently Asked Questions (Summary)
 
-### For Consumers:
-**Q: Is Perkfinity free to use?**  
-A: Yes, completely free. Consumers download the app, create an account, and unlock perks with zero subscription fees and no credit card required.
+### For Consumers
+* **Is Perkfinity free?** Yes — 100% free with no credit card or paid membership tier.
+* **Do businesses see my personal contact info?** Never. Merchants never see your name, email, or phone number.
+* **How do I redeem perks?** Scan the 5.5" × 8.5" QR stand in-store with the Perkfinity app, or tap **Join Member List → Reveal Code** for online brand checkouts.
 
-**Q: Do businesses see my personal information?**  
-A: No. Perkfinity never shares names, email addresses, or phone numbers with merchants. Businesses only receive an anonymous count of their total members and redemption numbers.
-
-**Q: How does in-store redemption work?**  
-A: Members open the Perkfinity scanner, scan the countertop acrylic QR stand at the register, and show the active 3-minute validation screen to the cashier.
-
-**Q: How do online promo codes work?**  
-A: Members join an online brand's club via the app or web directory to reveal an exclusive verified discount code, which copies to their clipboard for checkout.
-
-### For Businesses:
-**Q: Does Perkfinity take a percentage of my sales?**  
-A: No. Perkfinity charges flat monthly SaaS pricing ($149, $299, $499) with 0% transaction commission fees.
-
-**Q: How do customers discover my business?**  
-A: Through four channels: (1) In-store signage converting walk-in foot traffic into members; (2) Perkfinity's public web and app directories; (3) Daily Digest announcements sent to nearby members; (4) Cross-shopping discovery from complementary local merchants.
+### For Businesses
+* **Does Perkfinity charge commissions?** Never — 0% commission on all sales and redemptions.
+* **How does Perkfinity help with Google & AI search?** Every approved merchant gets a server-rendered `/store/your-brand` SEO page with `Schema.org` structured data, local category/treatment/product keywords, and City Deal Hub indexing.
+* **What ROI metrics are tracked?** Views, joins, verified redemptions, App vs. Web/SEO traffic split, anonymized member demographics, all 7 outbound customer actions (orders/bookings, website visits, GPS directions, phone calls, reviews/socials, emails, VIP takeover clicks), CSV/print exports, and automated 1st-of-month ROI email reports (Growth & Scale).

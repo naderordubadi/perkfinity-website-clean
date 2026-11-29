@@ -867,6 +867,21 @@ function selectTier(tier,el){
   }
 }
 
+// Pre-select tier & billing cycle when arriving from /merchants pricing cards (?tier=online_scale&cycle=annual)
+(function initPlanFromQuery(){
+  const params = new URLSearchParams(location.search);
+  const tierQ = (params.get('tier') || '').toLowerCase();
+  const cycleQ = (params.get('cycle') || '').toLowerCase();
+  const tierElMap = { online_starter: 't-starter', online_growth: 't-growth', online_scale: 't-scale' };
+  if (tierQ && tierElMap[tierQ]) {
+    const el = document.getElementById(tierElMap[tierQ]);
+    if (el) selectTier(tierQ, el);
+  }
+  if (cycleQ === 'annual' || cycleQ === 'monthly') {
+    setApplyBillingCycle(cycleQ);
+  }
+})();
+
 // --- Image compression ---
 function compressImage(file,maxSize,quality){
   return new Promise((resolve,reject)=>{
