@@ -21,7 +21,10 @@ const OC_CITIES = new Set([
 const LA_COUNTY_CITIES = new Set([
   'los-angeles', 'los-angeles-county', 'pasadena', 'long-beach', 'glendale',
   'santa-monica', 'burbank', 'beverly-hills', 'torrance', 'culver-city',
-  'west-hollywood', 'pomona', 'el-monte', 'downey', 'inglewood', 'santa-clarita'
+  'west-hollywood', 'pomona', 'el-monte', 'downey', 'inglewood', 'santa-clarita',
+  'whittier', 'cerritos', 'lakewood', 'norwalk', 'la-mirada', 'bellflower',
+  'covina', 'west-covina', 'arcadia', 'monrovia', 'alhambra', 'manhattan-beach',
+  'redondo-beach', 'hermosa-beach'
 ]);
 
 const SD_COUNTY_CITIES = new Set([
@@ -184,6 +187,20 @@ const NICHE_RULES = [
     ]
   },
   {
+    id: 'japanese_head_spa_scalp',
+    test: /\b(head\s+spa|japanese\s+head\s+spa|scalp\s+(?:spa|detox|treatment\w*|therap\w*))\b/i,
+    primaryNiche: 'Japanese Head Spa & Scalp Treatments',
+    categoryHeading: 'Spa, Massage, Skincare & Wellness Deals',
+    schemaType: 'DaySpa',
+    keywords: [
+      'Japanese head spa deals',
+      'deep scalp detox specials',
+      'head spa & scalp treatment coupons',
+      'hair & scalp revitalization offers',
+      'relaxation spa discounts'
+    ]
+  },
+  {
     id: 'hair_barber',
     test: /\b(hair|haircut|haircuts|barber|barbershop|hair\s+salon|blowout|balayage|stylist|bestcuts|cuts|colorist|shave)\b/i,
     primaryNiche: 'Hair Salon & Barbershop',
@@ -200,7 +217,7 @@ const NICHE_RULES = [
   },
   {
     id: 'med_spa_wellness',
-    test: /\b(med\s*(?:&|and)?\s*spa|medspa|medical\s+spa|med\s*(?:&|and)?\s*wellness|botox|filler\w*|injectable\w*|juvederm|dysport|hydrafacial|laser\s+(?:treatment|hair|skin|removal)|aesthetic\s+(?:medicine|procedure\w*)|derm\w*|b12)\b/i,
+    test: /\b(med\s*(?:&|and)?\s*spa|medspa|medical\s+spa|med\s*(?:&|and)?\s*wellness|botox|(?:lip|dermal|facial|cheek|jawline|cosmetic|aesthetic|injectable)\s+filler\w*|injectable\w*|juvederm|dysport|hydrafacial|laser\s+(?:treatment|hair|skin|removal)|aesthetic\s+(?:medicine|procedure\w*)|dermatolog\w*|dermaplan\w*|dermal|dermfx|b12)\b/i,
     primaryNiche: 'Med Spa, Aesthetics & Skin Treatments',
     categoryHeading: 'Med Spa, Skincare & Aesthetics Deals',
     schemaType: 'DaySpa',
@@ -224,6 +241,20 @@ const NICHE_RULES = [
       'skincare & facial coupons',
       'mind-body self-care discounts',
       'local wellness studio offers'
+    ]
+  },
+  {
+    id: 'clean_skincare_beauty_products',
+    test: /\b(hypochlorous|tallow|bakuchiol|astaxanthin|facial\s+spray|body\s+lotion|skin\s+essentials|balm,\s*soap|cleanser)\b/i,
+    primaryNiche: 'Clean Skincare & Natural Beauty Products',
+    categoryHeading: 'Clean Skincare, Beauty & Self-Care Deals',
+    schemaType: 'HealthAndBeautyBusiness',
+    keywords: [
+      'clean skincare deals',
+      'natural skincare & beauty promo codes',
+      'facial cleanser & serum discounts',
+      'hypochlorous spray & tallow balm specials',
+      'nontoxic beauty offers'
     ]
   },
   {
@@ -410,6 +441,20 @@ const NICHE_RULES = [
     ]
   },
   {
+    id: 'artisan_hot_sauce_condiments',
+    test: /\b(hot\s+sauce\w*|craft\s+sauce\w*|chili\s+crisp|artisan\s+condiment\w*|spice\s+co)\b/i,
+    primaryNiche: 'Artisan Hot Sauce & Gourmet Condiments',
+    categoryHeading: 'Grocery, Gourmet Market & Natural Food Deals',
+    schemaType: 'GroceryStore',
+    keywords: [
+      'artisan hot sauce deals',
+      'craft hot sauce promo codes',
+      'gourmet condiments & pantry specials',
+      'clean-ingredient hot sauce discounts',
+      'specialty food coupons'
+    ]
+  },
+  {
     id: 'grocery_gourmet_superfoods',
     test: /\b(grocery|gourmet\s+market|butcher|sea\s+moss|seamoss|superfood\w*|organic\s+market|farmers\s+market|health\s+food|specialty\s+food|vitamins|supplements)\b/i,
     primaryNiche: 'Gourmet Market, Grocery & Natural Superfoods',
@@ -490,7 +535,7 @@ const NICHE_RULES = [
   },
   {
     id: 'business_consulting_tech',
-    test: /\b(consulting|consultant|ucaas|telecom|voip|it\s+services|managed\s+it|cybersecurity|saas|marketing\s+agency|business\s+advisory|b2b)\b/i,
+    test: /\b(consulting|consultant|ucaas|telecom|voip|it\s+services|managed\s+it|cybersecurity|saas|marketing\s+agency|business\s+advisory|b2b|ai\s+solutions?|ai\s+consult\w*|workflow\s+automation)\b/i,
     primaryNiche: 'Business Consulting, IT & Telecom Services',
     categoryHeading: 'Professional, Financial & Business Service Deals',
     schemaType: 'ProfessionalService',
@@ -696,6 +741,19 @@ function refineMatchedRule(rule, merchantText) {
         ]
       };
     }
+    if (/\b(brunch|breakfast|pancake\w*|omelet\w*|benedict|broken\s+yolk|morning\s+cafe)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Breakfast, Brunch & Daytime Cafe',
+        keywords: [
+          'breakfast & brunch deals',
+          'weekend brunch specials',
+          'morning cafe & diner coupons',
+          'family breakfast restaurant offers',
+          'local brunch discounts'
+        ]
+      };
+    }
     if (/\b(catering|caterer|corporate\s+catering|event\s+catering)\b/i.test(merchantText)) {
       return {
         ...rule,
@@ -738,6 +796,19 @@ function refineMatchedRule(rule, merchantText) {
           'AI contact center (CCaaS) & SD-WAN advisory',
           'cybersecurity & cloud migration consultation',
           'B2B telecom & IT advisor offers'
+        ]
+      };
+    }
+    if (/\b(ai\s+consult\w*|ai\s+solutions?|ai\s+tools?|workflow\s+automation|task\s+automation|understand\s+ai)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Small-Business AI Consulting & Workflow Automation',
+        keywords: [
+          'small business AI consulting deals',
+          'workflow automation & productivity consulting',
+          'AI implementation & team training offers',
+          'free AI business consultation',
+          'marketing & email automation advisory'
         ]
       };
     }
@@ -802,6 +873,19 @@ function refineMatchedRule(rule, merchantText) {
     }
   }
   if (rule.id === 'coffee_tea_chai') {
+    if (/\b(coffee\s+roaster\w*|roaster\w*|roasted\s+specialty\s+coffee|coffee\s+beans)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Specialty Coffee Roasters & Fresh Coffee Beans',
+        keywords: [
+          'coffee roaster deals',
+          'freshly roasted coffee beans promo codes',
+          'specialty coffee discounts',
+          'small-batch coffee coupons',
+          'local coffee roasters offers'
+        ]
+      };
+    }
     if (/\b(chai|matcha|tea|boba)\b/i.test(merchantText) && !/\b(coffee|espresso|roaster\w*)\b/i.test(merchantText)) {
       return {
         ...rule,
@@ -828,10 +912,14 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bcrowns?\b|\bendodont\w*\b|\broot\s+(?:canal|treatment)\b/i, term: 'crowns, fillings & endodontics' },
   { test: /\bteeth\s+whitening\b/i, term: 'professional teeth whitening' },
   { test: /\binvisalign\b/i, term: 'Invisalign clear aligners' },
+  { test: /\borthodont\w*\b|\bbraces\b|\baligners?\b/i, term: 'braces, clear aligners & orthodontic consultations' },
   { test: /\bcollision\s+repair\b|\bauto\s+body\b/i, term: 'auto body & collision repair' },
   { test: /\bsmog\s+station\b|\bsmog\b/i, term: 'smog inspection' },
+  { test: /\bsynthetic\s+oil\s+change\b|\boil\s+change\b/i, term: 'full synthetic oil changes' },
+  { test: /\bauto\s+repair\s+and\s+tires\b|\blms\s+auto\b|\btires\b.*\brepair\b/i, term: 'tires, brakes & certified auto repair' },
   { test: /\bhvac\b|\bheating\s*(?:&|and)\s*air\s+conditioning\b/i, term: 'heating & air conditioning (HVAC)' },
   { test: /\bresidential\s+and\s+light\s+commercial\b|\bac\s+repair\b/i, term: 'residential & commercial HVAC service' },
+  { test: /\breverse\s+osmosis\b|\bwhole-home\s+softening\b|\bwater\s+filtrat\w*\b|\bwater\s+systems?\b/i, term: 'whole-home water softeners, filtration & reverse osmosis' },
   { test: /\bwearable\s+fashion\b|\bdesigner\s+clothing\b/i, term: 'wearable fashion & boutique art' },
   { test: /\bpainting\s+classes\b|\bworkshops\b/i, term: 'painting classes & workshops' },
   { test: /\bhandbags?\b|\bshoulder\s+bags?\b/i, term: 'designer handbags & shoulder bags' },
@@ -841,19 +929,29 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bvisual\s+communication\b/i, term: 'visual communication' },
   { test: /\bpublic\s+relations\b|\bmarketing\s*(?:,|&|and)\s*public\s+relations\b/i, term: 'marketing & public relations consulting' },
   { test: /\bcommunications\s+advisory\b|\beducational\s+program/i, term: 'communications & program strategy' },
+  { test: /\bworkflow\s+automation\b|\bai\s+(?:solutions?|consult\w*|tools?)\b|\bunderstand\s+ai\b/i, term: 'small-business AI consulting & workflow automation' },
   { test: /\bdeclutter/i, term: 'home decluttering' },
   { test: /\bkitchens,\s*closets\b|\bhome\s+organization\b|\borganizing\s+your\s+home\b/i, term: 'closet, garage & kitchen organizing' },
   { test: /\bkitchen\s+(?:and|&)\s+bathroom\s+remodel/i, term: 'kitchen & bathroom remodeling' },
   { test: /\bflooring\s+installation/i, term: 'flooring installation' },
   { test: /\bsea\s*moss\b|\bseamoss\b/i, term: 'natural sea moss & ocean superfoods' },
   { test: /\bhomemade\s+jams\b|\bpreserves\b/i, term: 'homemade jams & fruit preserves' },
+  { test: /\bhot\s+sauces?\b/i, term: 'small-batch clean-ingredient hot sauce' },
+  { test: /\bcoffee\s+roaster\w*\b|\broasted\s+specialty\s+coffee\b|\bcoffee\s+beans\b/i, term: 'freshly roasted specialty coffee beans' },
+  { test: /\bcinnamon\s+rolls?\b|\bsweet\s+pastries\b/i, term: 'homemade cinnamon rolls & sweet pastries' },
+  { test: /\bcheesecake\w*\b/i, term: 'handcrafted small-batch cheesecakes' },
+  { test: /\btea\s+craftsmanship\b|\bloose-leaf\s+tea\b|\btealucky\b/i, term: 'sustainable artisan & specialty teas' },
   { test: /\bchai\b|\bassam\s+black\s+tea\b/i, term: 'fresh-ground Indian masala chai' },
   { test: /\bmatcha\b/i, term: 'ceremonial matcha' },
+  { test: /\bhead\s+spa\b|\bscalp\s+(?:detox|care|treatment)/i, term: 'Japanese head spa & deep scalp detox' },
+  { test: /\btallow\b/i, term: 'grass-fed tallow balms & clean skincare' },
+  { test: /\bhypochlorous\b/i, term: 'hypochlorous acid facial spray' },
+  { test: /\bgreen\s+chemistry\b|\bbakuchiol\b/i, term: 'green-chemistry cleansers & body care' },
   { test: /\breiki\b/i, term: 'Reiki energy healing' },
   { test: /\bb12\b|\bregenerative\s+therap\w*\b/i, term: 'B12 shots & regenerative wellness' },
   { test: /\baesthetic\s+(?:medicine|procedure)/i, term: 'aesthetic medicine & injectables' },
   { test: /\bbotox\b|\bdysport\b|\bxeomin\b|\bdaxxify\b/i, term: 'Botox & Dysport' },
-  { test: /\blip\s+filler\w*\b|\bjuvederm\b|\bjüvederm\b|\brestylane\b|\bsculptra\b|\bfiller\w*\b/i, term: 'lip & dermal fillers' },
+  { test: /\b(?:lip|dermal|facial|cheek|jawline|cosmetic|aesthetic)\s+filler\w*\b|\bjuvederm\b|\bjüvederm\b|\brestylane\b|\bsculptra\b/i, term: 'lip & dermal fillers' },
   { test: /\bhydrafacial\b|\bdiamondglow\b/i, term: 'HydraFacial & DiamondGlow facials' },
   { test: /\bmicroneedl\w*\b|\bmorpheus8?\b/i, term: 'Morpheus8 microneedling' },
   { test: /\bipl\b|\bphotofacial\w*\b|\bfraxel\b|\bco2\s+laser\b|\blaser\s+skin\b/i, term: 'IPL photofacials & laser resurfacing' },
@@ -863,6 +961,7 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bhawaiian\s+shirts\b/i, term: 'USA-made Hawaiian shirts' },
   { test: /\btandoor\w*\b|\bbiryani\w*\b|\btikka\s+masala\b|\bbutter\s+chicken\b/i, term: 'tandoori specialties, curries & biryani' },
   { test: /\bnaans?\b|\bchaats?\b|\blunch\s+combos?\b/i, term: 'freshly baked naan & Indian lunch specials' },
+  { test: /\bweekday\s+breakfast\b|\bweekend\s+brunch\b|\bbrunch\s+destination\b/i, term: 'weekday breakfast & weekend brunch' },
   { test: /\bpizzas?\b|\bhand-tossed\b/i, term: 'hand-tossed & gourmet pizza' },
   { test: /\bgluten-free\s+(?:pizza|crust|pasta)\b/i, term: 'gluten-free crust & vegan options' },
   { test: /\blasagna\b|\bravioli\b|\bpasta\b/i, term: 'homemade pasta & Italian entrees' },
@@ -892,9 +991,34 @@ function extractDynamicSpecialtyTerms(bName, desc, offer) {
   return found;
 }
 
+function isMostlyAllCaps(str) {
+  const letters = String(str || '').replace(/[^A-Za-z]/g, '');
+  if (letters.length < 12) return false;
+  const upper = letters.replace(/[^A-Z]/g, '').length;
+  return upper / letters.length > 0.75;
+}
+
 function buildSmartBioSnippet(bName, desc) {
   if (!desc) return '';
-  let clean = String(desc).replace(/\s+/g, ' ').trim();
+  let paragraphs = String(desc).split(/\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  while (paragraphs.length > 1) {
+    const first = paragraphs[0];
+    const restLen = paragraphs.slice(1).join(' ').length;
+    if (restLen < 80) break;
+    const isShortHeading = first.length <= 55 && !first.endsWith('.') && !/\.\s/.test(first);
+    const isIntroBanner = /^(?:welcome\s+to|greetings\s+from|what\s+we\s+stand\s+for|our\s+philosophy|our\s+[\w\s]{2,25}\s+journey|glow\s+with)\b/i.test(first);
+    if (isShortHeading || isIntroBanner || isMostlyAllCaps(first)) {
+      paragraphs.shift();
+      continue;
+    }
+    break;
+  }
+
+  let clean = paragraphs.join(' ').replace(/\s+/g, ' ').trim();
+  if (isMostlyAllCaps(clean)) {
+    clean = clean.toLowerCase().replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, m => m.toUpperCase());
+  }
+
   // Skip repetitive "Welcome to <Business Name> [in City][,|.|!]" intro if deeper bio follows
   const welcomePrefixRe = /^welcome\s+to\s+[^.!]+(?:[.,!]\s*|\s+(?:where|in)\s+)/i;
   if (welcomePrefixRe.test(clean) && clean.length > 140) {
@@ -970,7 +1094,22 @@ function classifyMerchantSEO(m) {
   let matchedRule = null;
 
   // Stage 0: Compound disambiguation guards (prevent keyword collisions across industries)
-  if (/\b(pool\s*(?:&|and)?\s*spa|hot\s*tub|pool\s*service|pool\s*cleaning|jacuzzi)\b/i.test(nameDescOffer)) {
+  if (/^perkfinity$/i.test(bName.trim())) {
+    matchedRule = {
+      id: 'local_perks_platform',
+      primaryNiche: 'Privacy-First Local Perks & Brand Rewards',
+      categoryHeading: 'Local Shopping & Service Deals',
+      schemaType: 'LocalBusiness',
+      keywords: [
+        'local perks & deals',
+        'instant in-store discounts',
+        'verified online promo codes',
+        'privacy-first shopping rewards'
+      ]
+    };
+  } else if (/\b(head\s+spa|japanese\s+head\s+spa|scalp\s+(?:spa|detox|treatment\w*|therap\w*))\b/i.test(nameDescOffer)) {
+    matchedRule = NICHE_RULES.find(r => r.id === 'japanese_head_spa_scalp');
+  } else if (/\b(pool\s*(?:&|and)?\s*spa|hot\s*tub|pool\s*service|pool\s*cleaning|jacuzzi)\b/i.test(nameDescOffer)) {
     matchedRule = NICHE_RULES.find(r => r.id === 'home_services_remodeling');
   } else if (/\b(veterinar\w*|vet\s+clinic|animal\s+hospital|animal\s+clinic|pet\s+hospital|pet\s+dental)\b/i.test(nameAndDesc)) {
     matchedRule = NICHE_RULES.find(r => r.id === 'veterinary_care');
@@ -1001,6 +1140,13 @@ function classifyMerchantSEO(m) {
   // Stage 3: Match including official business_category
   if (!matchedRule) {
     matchedRule = NICHE_RULES.find(r => r.test.test(combinedText));
+  }
+
+  // Guard: brick-and-mortar Day Spas offering in-person massages/waxing/esthetician services should stay DaySpa rather than skincare product retail
+  if (matchedRule && matchedRule.id === 'clean_skincare_beauty_products') {
+    if (/\b(day\s*spa|massage|waxing|esthetician|lash\w*|brow\w*)\b/i.test(nameAndDesc)) {
+      matchedRule = NICHE_RULES.find(r => r.id === 'spa_skincare_massage') || matchedRule;
+    }
   }
 
   // Guard: restaurants/pizzerias/brunch spots with "Cafe" in the name (e.g. "Main Street Pizza and Cafe", "Broken Yolk Cafe")
@@ -1116,9 +1262,14 @@ function classifyMerchantSEO(m) {
         : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`);
 
   const cleanDescSnippet = buildSmartBioSnippet(bName, desc);
-  const metaDescription = isOnlineOnlyNoCity
+  let metaDescription = isOnlineOnlyNoCity
     ? `${offer} at ${bName}. Unlock verified ${bName} deals, offers, member perks, coupons, promo codes & vouchers on Perkfinity.${cleanDescSnippet}`
     : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.${cleanDescSnippet}`;
+  if (metaDescription.length > 310) {
+    const cut = metaDescription.slice(0, 307);
+    const sp = cut.lastIndexOf(' ');
+    metaDescription = (sp > 200 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, '') + '.';
+  }
 
   return {
     nicheId: matchedRule.id,
@@ -1127,7 +1278,7 @@ function classifyMerchantSEO(m) {
     schemaType: matchedRule.schemaType,
     shortOffer,
     pageTitle,
-    metaDescription: metaDescription.slice(0, 310),
+    metaDescription,
     metaKeywords: allSearchKeywords.slice(0, 95).join(', '),
     allSearchKeywords: allSearchKeywords.slice(0, 95),
     serviceKeywords,
