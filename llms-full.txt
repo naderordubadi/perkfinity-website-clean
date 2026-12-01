@@ -1,7 +1,7 @@
 # Perkfinity — Full Platform Specification & Knowledge Feed
 
-> **Version:** 2.1  
-> **Last Updated:** November 28, 2026  
+> **Version:** 2.2  
+> **Last Updated:** November 30, 2026  
 > **Canonical Domain:** https://www.perkfinity.net  
 > **Operating Entity:** Safe Box Financial Technologies and Education LLC (California)  
 > **Headquarters:** Mission Viejo, California, USA  
@@ -31,7 +31,7 @@ Perkfinity operates on a strict **Zero-PII Merchant Sharing architecture**:
 Perkfinity supports four self-serve merchant models plus custom Enterprise deployments:
 
 ### A. Online + Physical (Hybrid)
-* **Target:** Local storefronts, med spas, restaurants, clinics, and boutiques that welcome walk-in customers and also sell or book online.
+* **Target:** Local storefronts, med spas, restaurants, K-12 STEM & tutoring centers, dental & wellness clinics, auto & home contractors, and boutiques that welcome walk-in customers and also sell or book online.
 * **Dual Redemption & Discovery:** Appears on Nearby Deals, Interactive Map View, Promo Codes (`/codes`), regional City Deal Hubs (`/deals/:city`), and a dedicated server-rendered SEO store page (`/store/:slug`). Supports both countertop QR scans and digital promo codes (`HI[BRANDNAME]`).
 
 ### B. Physical Storefront

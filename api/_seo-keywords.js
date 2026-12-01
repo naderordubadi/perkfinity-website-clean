@@ -554,7 +554,9 @@ function stripFreebieGiveaways(offerText, rawCat) {
 function refineMatchedRule(rule, merchantText) {
   if (!rule) return rule;
   if (rule.id === 'dental_periodontics_ortho') {
-    if (/\b(perio|periodont\w*|implant|implants|gum\s+care|gum\s+disease|gingiv\w*)\b/i.test(merchantText)) {
+    const hasPerioInName = /\b(perio|periodont\w*|implant|implants)\b/i.test(merchantText.split(/\n|\.|—/)[0] || '');
+    const isGeneralFamilyCosmetic = /\b(family\s+dentist\w*|cosmetic\s+dentist\w*|crowns|teeth\s+whitening|wisdom\s+teeth)\b/i.test(merchantText);
+    if (hasPerioInName || (!isGeneralFamilyCosmetic && /\b(perio|periodont\w*|implant|implants|gum\s+care|gum\s+disease|gingiv\w*)\b/i.test(merchantText))) {
       return {
         ...rule,
         primaryNiche: 'Periodontist, Dental Implants & Dentist',
@@ -570,7 +572,7 @@ function refineMatchedRule(rule, merchantText) {
         ]
       };
     }
-    if (/\b(orthodont\w*|invisalign|braces)\b/i.test(merchantText)) {
+    if (/\b(orthodont\w*|invisalign|braces)\b/i.test(merchantText) && !isGeneralFamilyCosmetic) {
       return {
         ...rule,
         primaryNiche: 'Orthodontist, Invisalign & Braces',
@@ -581,6 +583,20 @@ function refineMatchedRule(rule, merchantText) {
           'dentist coupons',
           'orthodontic consultation specials',
           'teeth alignment offers'
+        ]
+      };
+    }
+    if (isGeneralFamilyCosmetic) {
+      return {
+        ...rule,
+        primaryNiche: 'Family & Cosmetic Dentist, Crowns & Teeth Whitening',
+        keywords: [
+          'family dentist deals',
+          'cosmetic dentistry & teeth whitening specials',
+          'dental crowns & fillings discounts',
+          'root canal & wisdom teeth care offers',
+          'dentist coupons',
+          'new patient dental consultation deals'
         ]
       };
     }
@@ -651,6 +667,21 @@ function refineMatchedRule(rule, merchantText) {
     }
   }
   if (rule.id === 'restaurant_dining') {
+    if (/\b(pizza|pizzeria)\b/i.test(merchantText.slice(0, 80))) {
+      const hasItalian = /\b(italian|italy|pasta|lasagna)\b/i.test(merchantText);
+      return {
+        ...rule,
+        primaryNiche: hasItalian ? 'Pizza, Pasta & Italian Restaurant' : 'Pizza Restaurant & Takeout',
+        keywords: [
+          'pizza deals',
+          'pizzeria & takeout coupons',
+          'Italian restaurant & pasta specials',
+          'lunch & dinner pizza offers',
+          'family pizza & wings discounts',
+          'local restaurant vouchers'
+        ]
+      };
+    }
     if (/\b(italian|italy|pasta|risotto|trattoria|osteria|tiramisu|lasagna)\b/i.test(merchantText)) {
       return {
         ...rule,
@@ -675,6 +706,65 @@ function refineMatchedRule(rule, merchantText) {
           'party & corporate catering discounts',
           'dining & food offers',
           'local restaurant vouchers'
+        ]
+      };
+    }
+  }
+  if (rule.id === 'education_tutoring_stem') {
+    if (/\b(stem|stemtree|coding|robotics)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'K-12 STEM Classes, Coding, Robotics & Tutoring',
+        keywords: [
+          'Stemtree deals & coupons',
+          'STEM classes for kids deals',
+          'coding & robotics camp discounts',
+          'math & science tutoring specials',
+          'after-school STEM program offers',
+          'homeschool STEM enrichment deals',
+          'kids learning center coupons'
+        ]
+      };
+    }
+  }
+  if (rule.id === 'business_consulting_tech') {
+    if (/\b(ucaas|telecom|voip|ccaas|sd-wan|microsoft\s+teams|cybersecurity|cloud\s+migration)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Cloud Voice (UCaaS), Telecom & IT Advisory',
+        keywords: [
+          'UCaaS & cloud phone system deals',
+          'Microsoft Teams Voice & telecom consulting',
+          'AI contact center (CCaaS) & SD-WAN advisory',
+          'cybersecurity & cloud migration consultation',
+          'B2B telecom & IT advisor offers'
+        ]
+      };
+    }
+    if (/\b(public\s+relations|\bpr\b|marketing|communications)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Marketing, Public Relations & Business Consulting',
+        keywords: [
+          'marketing & PR consulting deals',
+          'public relations & communications strategy',
+          'business consulting specials',
+          'free marketing consultation offers'
+        ]
+      };
+    }
+  }
+  if (rule.id === 'apparel_fashion_retail') {
+    if (/\b(handbag\w*|shoulder\s+bag\w*|vegan\s+leather|quilted\s+bag\w*)\b/i.test(merchantText) && !/\b(shirt\w*|hawaiian|surf)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Designer Handbags & Luxury Accessories',
+        keywords: [
+          'designer handbag promo codes',
+          'luxury shoulder bag & tote deals',
+          'vegan leather handbag discounts',
+          'women\'s accessories coupons',
+          'online fashion boutique offers'
         ]
       };
     }
@@ -734,23 +824,33 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bdental\s+implant/i, term: 'dental implants' },
   { test: /\bpreventive\s+gum\s+care\b/i, term: 'preventive gum care' },
   { test: /\bsmile\s+transformation/i, term: 'smile restoration' },
+  { test: /\bfamily\s+dentist\w*\b|\bcosmetic\s+dentist\w*\b/i, term: 'family & cosmetic dentistry' },
+  { test: /\bcrowns?\b|\bendodont\w*\b|\broot\s+(?:canal|treatment)\b/i, term: 'crowns, fillings & endodontics' },
+  { test: /\bteeth\s+whitening\b/i, term: 'professional teeth whitening' },
   { test: /\binvisalign\b/i, term: 'Invisalign clear aligners' },
   { test: /\bcollision\s+repair\b|\bauto\s+body\b/i, term: 'auto body & collision repair' },
   { test: /\bsmog\s+station\b|\bsmog\b/i, term: 'smog inspection' },
+  { test: /\bhvac\b|\bheating\s*(?:&|and)\s*air\s+conditioning\b/i, term: 'heating & air conditioning (HVAC)' },
+  { test: /\bresidential\s+and\s+light\s+commercial\b|\bac\s+repair\b/i, term: 'residential & commercial HVAC service' },
   { test: /\bwearable\s+fashion\b|\bdesigner\s+clothing\b/i, term: 'wearable fashion & boutique art' },
   { test: /\bpainting\s+classes\b|\bworkshops\b/i, term: 'painting classes & workshops' },
-  { test: /\bhandbags\b/i, term: 'designer handbags' },
+  { test: /\bhandbags?\b|\bshoulder\s+bags?\b/i, term: 'designer handbags & shoulder bags' },
+  { test: /\bvegan\s+leather\b|\bjacquard\b|\btotes?\b/i, term: 'vegan leather & structured totes' },
   { test: /\bbrand\s+identity\b/i, term: 'brand identity design' },
   { test: /\bpackaging\s+design\b/i, term: 'packaging design' },
   { test: /\bvisual\s+communication\b/i, term: 'visual communication' },
+  { test: /\bpublic\s+relations\b|\bmarketing\s*(?:,|&|and)\s*public\s+relations\b/i, term: 'marketing & public relations consulting' },
+  { test: /\bcommunications\s+advisory\b|\beducational\s+program/i, term: 'communications & program strategy' },
   { test: /\bdeclutter/i, term: 'home decluttering' },
   { test: /\bkitchens,\s*closets\b|\bhome\s+organization\b|\borganizing\s+your\s+home\b/i, term: 'closet, garage & kitchen organizing' },
   { test: /\bkitchen\s+(?:and|&)\s+bathroom\s+remodel/i, term: 'kitchen & bathroom remodeling' },
   { test: /\bflooring\s+installation/i, term: 'flooring installation' },
   { test: /\bsea\s*moss\b|\bseamoss\b/i, term: 'natural sea moss & ocean superfoods' },
   { test: /\bhomemade\s+jams\b|\bpreserves\b/i, term: 'homemade jams & fruit preserves' },
+  { test: /\bchai\b|\bassam\s+black\s+tea\b/i, term: 'fresh-ground Indian masala chai' },
   { test: /\bmatcha\b/i, term: 'ceremonial matcha' },
   { test: /\breiki\b/i, term: 'Reiki energy healing' },
+  { test: /\bb12\b|\bregenerative\s+therap\w*\b/i, term: 'B12 shots & regenerative wellness' },
   { test: /\baesthetic\s+(?:medicine|procedure)/i, term: 'aesthetic medicine & injectables' },
   { test: /\bbotox\b|\bdysport\b|\bxeomin\b|\bdaxxify\b/i, term: 'Botox & Dysport' },
   { test: /\blip\s+filler\w*\b|\bjuvederm\b|\bjüvederm\b|\brestylane\b|\bsculptra\b|\bfiller\w*\b/i, term: 'lip & dermal fillers' },
@@ -761,14 +861,23 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bchemical\s+peel\w*\b|\bdermaplan\w*\b/i, term: 'chemical peels & facial skincare' },
   { test: /\bcoolsculpt\w*\b|\bemsculpt\b|\bbody\s+contour\w*\b/i, term: 'CoolSculpting & body contouring' },
   { test: /\bhawaiian\s+shirts\b/i, term: 'USA-made Hawaiian shirts' },
-  { test: /\btandoori\b|\bbiryani\b/i, term: 'tandoori specialties & biryani' },
-  { test: /\bitalian\b|\bitaly\b|\bpasta\b/i, term: 'Italian cuisine & dining' },
+  { test: /\btandoor\w*\b|\bbiryani\w*\b|\btikka\s+masala\b|\bbutter\s+chicken\b/i, term: 'tandoori specialties, curries & biryani' },
+  { test: /\bnaans?\b|\bchaats?\b|\blunch\s+combos?\b/i, term: 'freshly baked naan & Indian lunch specials' },
+  { test: /\bpizzas?\b|\bhand-tossed\b/i, term: 'hand-tossed & gourmet pizza' },
+  { test: /\bgluten-free\s+(?:pizza|crust|pasta)\b/i, term: 'gluten-free crust & vegan options' },
+  { test: /\blasagna\b|\bravioli\b|\bpasta\b/i, term: 'homemade pasta & Italian entrees' },
+  { test: /\bitalian\b|\bitaly\b/i, term: 'authentic Italian dining' },
   { test: /\bcatering\b/i, term: 'event & party catering' },
   { test: /\bgourmet\b/i, term: 'gourmet dining' },
-  { test: /\bsmoothie\w*\b|\bacai\b/i, term: 'smoothies & acai bowls' },
-  { test: /\bhaircut\w*\b|\bbarber/i, term: 'haircuts & grooming' },
-  { test: /\bstem\b|\bcoding\b|\brobotics\b/i, term: 'STEM & coding classes' },
-  { test: /\bvoip\b|\bucaas\b|\btelecom\b/i, term: 'UCaaS & cloud telecom' }
+  { test: /\bsmoothie\w*\b|\bacai\b/i, term: 'fresh fruit smoothies & acai bowls' },
+  { test: /\bboba\b|\bfresh\s+juices?\b/i, term: 'boba teas & fresh-squeezed juices' },
+  { test: /\bhaircut\w*\b|\bbarber/i, term: 'men\'s & women\'s haircuts & styling' },
+  { test: /\bstem\b|\bstemtree\b/i, term: 'K-12 STEM classes & one-on-one enrichment' },
+  { test: /\bcoding\b|\brobotics\b|\belectronics\b/i, term: 'coding, robotics & electronics programs' },
+  { test: /\btutor\w*\b|\bmath\w*\b.*\bscience\b/i, term: 'math & science tutoring' },
+  { test: /\bafter-school\b|\bsummer\s+camps?\b|\bhomeschool\w*\b/i, term: 'after-school programs, STEM camps & homeschooling' },
+  { test: /\bvoip\b|\bucaas\b|\btelecom\b/i, term: 'UCaaS cloud voice & telecom advisory' },
+  { test: /\bmicrosoft\s+teams\b|\bccaas\b|\bsd-wan\b|\bcybersecurity\b/i, term: 'Microsoft Teams Voice, CCaaS & SD-WAN' }
 ];
 
 function extractDynamicSpecialtyTerms(bName, desc, offer) {
@@ -894,13 +1003,14 @@ function classifyMerchantSEO(m) {
     matchedRule = NICHE_RULES.find(r => r.test.test(combinedText));
   }
 
-  // Guard: restaurants/brunch spots with "Cafe" in the name (e.g. "Broken Yolk Cafe")
+  // Guard: restaurants/pizzerias/brunch spots with "Cafe" in the name (e.g. "Main Street Pizza and Cafe", "Broken Yolk Cafe")
   if (matchedRule && matchedRule.id === 'coffee_tea_chai') {
     const coreCopy = `${bName} ${offerForMatching} ${desc}`;
+    const hasRestaurantInName = /\b(pizza|pizzeria|bistro|grill|restaurant|trattoria|taqueria|steakhouse|sushi|ramen|bbq|burger|burgers|curry)\b/i.test(bName);
     const hasExplicitCoffeeTea = /\b(coffee|espresso|roaster|roasters|chai|tea|matcha|latte|cappuccino|boba)\b/i.test(coreCopy);
     const isDiningByCategoryOrCopy = /restaurant|dining/i.test(rawCat) ||
       /\b(restaurant|dining|grill|bistro|taco|tacos|mexican|pizza|pizzeria|italian|sushi|ramen|thai|mediterranean|burger|burgers|bbq|deli|eatery|catering|brunch|breakfast|diner|pancake|pancakes|waffle|omelet|omelette|yolk|steakhouse|seafood|burrito|burritos)\b/i.test(coreCopy);
-    if (!hasExplicitCoffeeTea && isDiningByCategoryOrCopy) {
+    if (hasRestaurantInName || (!hasExplicitCoffeeTea && isDiningByCategoryOrCopy)) {
       matchedRule = NICHE_RULES.find(r => r.id === 'restaurant_dining') || matchedRule;
     }
   }

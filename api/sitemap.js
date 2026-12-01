@@ -10,7 +10,8 @@
 
 const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page');
 
-const STATIC_DEPLOY_DATE = '2026-11-09';
+const STATIC_DEPLOY_DATE = '2026-11-30';
+const SEO_TEMPLATE_DEPLOY_DATE = '2026-11-30';
 const FALLBACK_MERCHANT_DATE = '2026-11-01';
 
 const COUNTY_SLUGS = new Set([
@@ -66,7 +67,7 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
 
   localList.forEach(m => {
     if (m.business_presence === 'online') return;
-    const mod = formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE);
+    const mod = maxDate(formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE), SEO_TEMPLATE_DEPLOY_DATE);
     maxLocalDate = maxDate(maxLocalDate, mod);
     const cs = slugify(m.city);
     if (cs && !isCountySlug(cs)) {
@@ -76,7 +77,7 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
 
   let maxOnlineDate = '';
   onlineList.forEach(m => {
-    const mod = formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE);
+    const mod = maxDate(formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE), SEO_TEMPLATE_DEPLOY_DATE);
     maxOnlineDate = maxDate(maxOnlineDate, mod);
   });
 
@@ -87,12 +88,12 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     online: maxDate(maxOnlineDate, STATIC_DEPLOY_DATE)
   };
 
-  // Collect unique active storeSlug -> max updated_at across both local & online lists
+  // Collect unique active storeSlug -> max(updated_at, SEO_TEMPLATE_DEPLOY_DATE) across both local & online lists
   const storeMap = new Map();
   [...localList, ...onlineList].forEach(m => {
     const s = slugify(m.business_name);
     if (!s) return;
-    const mod = formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE);
+    const mod = maxDate(formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE), SEO_TEMPLATE_DEPLOY_DATE);
     storeMap.set(s, maxDate(storeMap.get(s), mod));
   });
 
