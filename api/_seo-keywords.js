@@ -216,8 +216,23 @@ const NICHE_RULES = [
     ]
   },
   {
+    id: 'dermatology_skin_surgery',
+    test: /\b(dermatolog\w*|mohs\s+surg\w*|skin\s+cancer\s+(?:screen\w*|surg\w*)|skin\s+surgery|skincredible)\b/i,
+    primaryNiche: 'Dermatology, Skin Surgery & Cosmetic Skincare',
+    categoryHeading: 'Dermatology, Skincare & Medical Aesthetics Deals',
+    schemaType: 'MedicalClinic',
+    keywords: [
+      'dermatologist deals',
+      'dermatology consultation specials',
+      'skin evaluation & skin cancer screening offers',
+      'medical & cosmetic dermatology discounts',
+      'laser skincare & acne treatment coupons',
+      'Botox & aesthetic skincare specials'
+    ]
+  },
+  {
     id: 'med_spa_wellness',
-    test: /\b(med\s*(?:&|and)?\s*spa|medspa|medical\s+spa|med\s*(?:&|and)?\s*wellness|botox|(?:lip|dermal|facial|cheek|jawline|cosmetic|aesthetic|injectable)\s+filler\w*|injectable\w*|juvederm|dysport|hydrafacial|laser\s+(?:treatment|hair|skin|removal)|aesthetic\s+(?:medicine|procedure\w*)|dermatolog\w*|dermaplan\w*|dermal|dermfx|b12)\b/i,
+    test: /\b(med\s*(?:&|and)?\s*spa|medspa|medical\s+spa|med\s*(?:&|and)?\s*wellness|botox|(?:lip|dermal|facial|cheek|jawline|cosmetic|aesthetic|injectable)\s+filler\w*|injectable\w*|juvederm|dysport|hydrafacial|laser\s+(?:treatment|hair|skin|removal)|aesthetic\s+(?:medicine|procedure\w*)|dermaplan\w*|dermal|dermfx|b12)\b/i,
     primaryNiche: 'Med Spa, Aesthetics & Skin Treatments',
     categoryHeading: 'Med Spa, Skincare & Aesthetics Deals',
     schemaType: 'DaySpa',
@@ -948,6 +963,8 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bhypochlorous\b/i, term: 'hypochlorous acid facial spray' },
   { test: /\bgreen\s+chemistry\b|\bbakuchiol\b/i, term: 'green-chemistry cleansers & body care' },
   { test: /\breiki\b/i, term: 'Reiki energy healing' },
+  { test: /\bdermatolog\w*\b/i, term: 'board-certified medical & surgical dermatology' },
+  { test: /\bskin\s+evaluation\b|\bskin\s+cancer\b|\bmohs\b/i, term: 'skin evaluations & skin cancer checks' },
   { test: /\bb12\b|\bregenerative\s+therap\w*\b/i, term: 'B12 shots & regenerative wellness' },
   { test: /\baesthetic\s+(?:medicine|procedure)/i, term: 'aesthetic medicine & injectables' },
   { test: /\bbotox\b|\bdysport\b|\bxeomin\b|\bdaxxify\b/i, term: 'Botox & Dysport' },
@@ -1032,8 +1049,16 @@ function buildSmartBioSnippet(bName, desc) {
     return ' ' + clean.replace(/[.,;:\s]+$/, '') + '.';
   }
   const cut = clean.slice(0, 155);
+  // Prefer ending cleanly at a complete sentence boundary if one exists after char 55
+  const sentMatches = [...cut.matchAll(/[.!?](?=\s|$)/g)];
+  const lastSent = sentMatches.length ? sentMatches[sentMatches.length - 1].index : -1;
+  if (lastSent >= 55) {
+    return ' ' + cut.slice(0, lastSent + 1).trim();
+  }
   const lastSpace = cut.lastIndexOf(' ');
-  const trimmed = (lastSpace > 90 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:\s]+$/, '');
+  const trimmed = (lastSpace > 90 ? cut.slice(0, lastSpace) : cut)
+    .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
+    .replace(/[.,;:\s]+$/, '');
   return ' ' + trimmed + '.';
 }
 
@@ -1267,8 +1292,16 @@ function classifyMerchantSEO(m) {
     : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.${cleanDescSnippet}`;
   if (metaDescription.length > 310) {
     const cut = metaDescription.slice(0, 307);
-    const sp = cut.lastIndexOf(' ');
-    metaDescription = (sp > 200 ? cut.slice(0, sp) : cut).replace(/[.,;:\s]+$/, '') + '.';
+    const sentMatches = [...cut.matchAll(/[.!?](?=\s|$)/g)];
+    const lastSent = sentMatches.length ? sentMatches[sentMatches.length - 1].index : -1;
+    if (lastSent >= 195) {
+      metaDescription = cut.slice(0, lastSent + 1).trim();
+    } else {
+      const sp = cut.lastIndexOf(' ');
+      metaDescription = (sp > 200 ? cut.slice(0, sp) : cut)
+        .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
+        .replace(/[.,;:\s]+$/, '') + '.';
+    }
   }
 
   return {
