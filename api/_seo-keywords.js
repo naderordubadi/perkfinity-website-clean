@@ -99,7 +99,7 @@ const NICHE_RULES = [
   },
   {
     id: 'dental_periodontics_ortho',
-    test: /\b(dental|dentist|dentistry|perio|periodont\w*|implant|implants|orthodont\w*|invisalign|braces|endodont\w*|root\s+canal|oral\s+surg\w*|prosthodont\w*|teeth\s+whitening|gum\s+care|gum\s+treatment|dds|dmd)\b/i,
+    test: /\b(dental|dentist|dentistry|perio|periodont\w*|implant|implants|orthodont\w*|invisalign|braces|clear\s+aligner\w*|endodont\w*|root\s+canal|oral\s*(?:&|and)?\s*(?:maxillofacial\s+)?surg\w*|maxillofacial|prosthodont\w*|porcelain\s+veneer\w*|dental\s+veneer\w*|pediatric\s+dent\w*|kids?\s+dent\w*|children'?s\s+dent\w*|pedodont\w*|emergency\s+dent\w*|sedation\s+dent\w*|teeth\s+whitening|gum\s+care|gum\s+treatment|dds|dmd)\b/i,
     primaryNiche: 'Dentist & Family Dental Care',
     categoryHeading: 'Dentist, Periodontist & Dental Care Deals',
     schemaType: 'Dentist',
@@ -614,9 +614,28 @@ function stripFreebieGiveaways(offerText, rawCat) {
 function refineMatchedRule(rule, merchantText) {
   if (!rule) return rule;
   if (rule.id === 'dental_periodontics_ortho') {
-    const hasPerioInName = /\b(perio|periodont\w*|implant|implants)\b/i.test(merchantText.split(/\n|\.|—/)[0] || '');
+    const firstLine = merchantText.split(/\n|\.|—/)[0] || '';
+    const hasPediatricInName = /\b(pediatric\s+dent\w*|kids?\s+dent\w*|children'?s\s+dent\w*|pedodont\w*)\b/i.test(firstLine);
+    const hasOralSurgInName = /\b(oral\s*(?:&|and)?\s*(?:maxillofacial\s+)?surg\w*|maxillofacial|emergency\s+dent\w*)\b/i.test(firstLine);
+    const hasPerioInName = /\b(perio|periodont\w*|implant|implants)\b/i.test(firstLine) && !hasOralSurgInName;
+    const hasOrthoInName = /\b(orthodont\w*|invisalign|braces|clear\s+aligner\w*)\b/i.test(firstLine);
     const isGeneralFamilyCosmetic = /\b(family\s+dentist\w*|cosmetic\s+dentist\w*|crowns|teeth\s+whitening|wisdom\s+teeth)\b/i.test(merchantText);
-    if (hasPerioInName || (!isGeneralFamilyCosmetic && /\b(perio|periodont\w*|implant|implants|gum\s+care|gum\s+disease|gingiv\w*)\b/i.test(merchantText))) {
+
+    if (hasPediatricInName || (!isGeneralFamilyCosmetic && /\b(pediatric\s+dent\w*|kids?\s+dent\w*|children'?s\s+dent\w*|pedodont\w*)\b/i.test(merchantText))) {
+      return {
+        ...rule,
+        primaryNiche: 'Pediatric Dentist & Kids Dental Care',
+        keywords: [
+          'pediatric dentist deals',
+          'kids dentist & dental exam coupons',
+          'children\'s teeth cleaning & fluoride specials',
+          'gentle pediatric dentistry discounts',
+          'kids dental care offers',
+          'dentist coupons'
+        ]
+      };
+    }
+    if (hasPerioInName || (!isGeneralFamilyCosmetic && !hasOralSurgInName && /\b(perio|periodont\w*|implant|implants|gum\s+care|gum\s+disease|gingiv\w*)\b/i.test(merchantText))) {
       return {
         ...rule,
         primaryNiche: 'Periodontist, Dental Implants & Dentist',
@@ -632,7 +651,7 @@ function refineMatchedRule(rule, merchantText) {
         ]
       };
     }
-    if (/\b(orthodont\w*|invisalign|braces)\b/i.test(merchantText) && !isGeneralFamilyCosmetic) {
+    if (hasOrthoInName || (/\b(orthodont\w*|invisalign|braces|clear\s+aligner\w*)\b/i.test(merchantText) && !isGeneralFamilyCosmetic)) {
       return {
         ...rule,
         primaryNiche: 'Orthodontist, Invisalign & Braces',
@@ -643,6 +662,34 @@ function refineMatchedRule(rule, merchantText) {
           'dentist coupons',
           'orthodontic consultation specials',
           'teeth alignment offers'
+        ]
+      };
+    }
+    if (hasOralSurgInName || (!isGeneralFamilyCosmetic && /\b(oral\s*(?:&|and)?\s*(?:maxillofacial\s+)?surg\w*|maxillofacial|wisdom\s+teeth\s+(?:removal|extract\w*)|tooth\s+extract\w*|sedation\s+dent\w*|emergency\s+dent\w*|endodont\w*|root\s+canal\s+specialist)\b/i.test(merchantText))) {
+      return {
+        ...rule,
+        primaryNiche: 'Oral Surgery, Wisdom Teeth & Emergency Dentist',
+        keywords: [
+          'oral surgeon & wisdom teeth deals',
+          'emergency dentist & toothache coupons',
+          'dental implants & tooth extraction specials',
+          'sedation & root canal dentistry discounts',
+          'urgent dental exam offers',
+          'dentist coupons'
+        ]
+      };
+    }
+    if (!/\bfamily\s+dent\w*\b/i.test(merchantText) && !/\b(?:wood|stone|brick|cabinet)\s+veneer/i.test(merchantText) && /\b(porcelain\s+veneer\w*|dental\s+veneer\w*|veneer\w*|smile\s+makeover\w*|lumineer\w*|full\s+mouth\s+reconstruct\w*)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Cosmetic Dentist, Veneers & Smile Makeovers',
+        keywords: [
+          'cosmetic dentist deals',
+          'porcelain veneers & smile makeover specials',
+          'professional teeth whitening coupons',
+          'aesthetic dentistry & crowns discounts',
+          'cosmetic dental consultation offers',
+          'dentist coupons'
         ]
       };
     }
@@ -923,11 +970,16 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bdental\s+implant/i, term: 'dental implants' },
   { test: /\bpreventive\s+gum\s+care\b/i, term: 'preventive gum care' },
   { test: /\bsmile\s+transformation/i, term: 'smile restoration' },
-  { test: /\bfamily\s+dentist\w*\b|\bcosmetic\s+dentist\w*\b/i, term: 'family & cosmetic dentistry' },
+  { test: /\bfamily\s+dentist\w*\b/i, term: 'family & cosmetic dentistry' },
+  { test: /^(?!.*\bfamily\s+dentist\w*\b).*\bcosmetic\s+dentist\w*\b/is, term: 'cosmetic & aesthetic dentistry' },
   { test: /\bcrowns?\b|\bendodont\w*\b|\broot\s+(?:canal|treatment)\b/i, term: 'crowns, fillings & endodontics' },
   { test: /\bteeth\s+whitening\b/i, term: 'professional teeth whitening' },
   { test: /\binvisalign\b/i, term: 'Invisalign clear aligners' },
   { test: /\borthodont\w*\b|\bbraces\b|\baligners?\b/i, term: 'braces, clear aligners & orthodontic consultations' },
+  { test: /\bpediatric\s+dent\w*\b|\bkids?\s+dent\w*\b|\bchildren'?s\s+dent\w*\b|\bpedodont\w*\b/i, term: 'pediatric dentistry & kids dental care' },
+  { test: /\boral\s*(?:&|and)?\s*(?:maxillofacial\s+)?surg\w*\b|\bmaxillofacial\b|\bwisdom\s+teeth\s+(?:removal|extract\w*)\b|\bsedation\s+dent\w*\b/i, term: 'oral surgery, wisdom teeth removal & sedation dentistry' },
+  { test: /\b(?:porcelain|dental|cosmetic)\s+veneer\w*\b|\bsmile\s+makeover\w*\b|\blumineer\w*\b/i, term: 'porcelain veneers & smile makeovers' },
+  { test: /\bemergency\s+dent\w*\b|\burgent\s+dent\w*\b|\bsame-day\s+dent\w*\b/i, term: 'same-day emergency dental care' },
   { test: /\bcollision\s+repair\b|\bauto\s+body\b/i, term: 'auto body & collision repair' },
   { test: /\bsmog\s+station\b|\bsmog\b/i, term: 'smog inspection' },
   { test: /\bsynthetic\s+oil\s+change\b|\boil\s+change\b/i, term: 'full synthetic oil changes' },
@@ -1015,6 +1067,50 @@ function isMostlyAllCaps(str) {
   return upper / letters.length > 0.75;
 }
 
+const NON_SENTENCE_ABBREV_RE = /^(?:dr|mr|mrs|ms|prof|rev|hon|st|mt|jr|sr|inc|co|ltd|corp|llc|est|vs|no|dept|ste|suite|apt|ave|blvd|rd|ln|ct|pl)$/i;
+
+function isRealSentenceEnd(str, index) {
+  const ch = str[index];
+  if (ch === '!' || ch === '?') return true;
+  if (ch !== '.') return false;
+  const before = str.slice(0, index);
+  // Ignore single uppercase initials ("Ajay B.", "Christen S.") or dotted acronyms ("U.S.", "D.D.S.")
+  if (/(?:^|[\s(])(?:[A-Z]\.)*[A-Z]$/.test(before)) return false;
+  const wordMatch = before.match(/([A-Za-z]+)$/);
+  if (wordMatch && NON_SENTENCE_ABBREV_RE.test(wordMatch[1])) return false;
+  return true;
+}
+
+function findLastRealSentenceEnd(str, minIndex) {
+  const matches = [...str.matchAll(/[.!?](?=\s|$)/g)];
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const idx = matches[i].index;
+    if (idx < minIndex) break;
+    if (isRealSentenceEnd(str, idx)) return idx;
+  }
+  return -1;
+}
+
+function findFirstRealSentenceEnd(str) {
+  const matches = [...str.matchAll(/[.!](?=\s)/g)];
+  for (const m of matches) {
+    if (isRealSentenceEnd(str, m.index)) return m.index;
+  }
+  return -1;
+}
+
+function cleanFallbackWordCut(s) {
+  return String(s || '')
+    // Strip trailing incomplete honorific ("...by Dr.") or middle-initial name stub ("...and Dr. Christen S.")
+    .replace(/\s+(?:(?:and|with|along\s+with|by)\s+)?(?:Dr|Mr|Mrs|Ms|Prof)\.\s*$/i, '')
+    .replace(/\s+(?:(?:and|with|along\s+with|by)\s+)?(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?(?:[A-Z][a-z'-]+\s+)*[A-Z]\.\s*$/, '')
+    // Strip trailing new-clause starter right after a comma/semicolon ("...Bergman, our practice")
+    .replace(/[;,]\s+(?:our|we|they|it|where|which|who)(?:\s+\w+)?\s*$/i, '')
+    // Strip dangling prepositions, conjunctions, articles, and auxiliaries
+    .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
+    .replace(/[.,;:\s]+$/, '');
+}
+
 function buildSmartBioSnippet(bName, desc) {
   if (!desc) return '';
   let paragraphs = String(desc).split(/\n+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -1039,7 +1135,7 @@ function buildSmartBioSnippet(bName, desc) {
   // Skip repetitive "Welcome to <Business Name> [in City][,|.|!]" intro if deeper bio follows
   const welcomePrefixRe = /^welcome\s+to\s+[^.!]+(?:[.,!]\s*|\s+(?:where|in)\s+)/i;
   if (welcomePrefixRe.test(clean) && clean.length > 140) {
-    const firstSentenceEnd = clean.search(/[.!]\s+/);
+    const firstSentenceEnd = findFirstRealSentenceEnd(clean);
     if (firstSentenceEnd > 0 && firstSentenceEnd < clean.length - 60) {
       clean = clean.slice(firstSentenceEnd + 1).trim();
       clean = clean.replace(/^(?:since|est\.?|established)\s+\d{4}[.,]?\s+/i, '').trim();
@@ -1050,15 +1146,12 @@ function buildSmartBioSnippet(bName, desc) {
   }
   const cut = clean.slice(0, 155);
   // Prefer ending cleanly at a complete sentence boundary if one exists after char 55
-  const sentMatches = [...cut.matchAll(/[.!?](?=\s|$)/g)];
-  const lastSent = sentMatches.length ? sentMatches[sentMatches.length - 1].index : -1;
+  const lastSent = findLastRealSentenceEnd(cut, 55);
   if (lastSent >= 55) {
     return ' ' + cut.slice(0, lastSent + 1).trim();
   }
   const lastSpace = cut.lastIndexOf(' ');
-  const trimmed = (lastSpace > 90 ? cut.slice(0, lastSpace) : cut)
-    .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
-    .replace(/[.,;:\s]+$/, '');
+  const trimmed = cleanFallbackWordCut(lastSpace > 90 ? cut.slice(0, lastSpace) : cut);
   return ' ' + trimmed + '.';
 }
 
@@ -1287,20 +1380,20 @@ function classifyMerchantSEO(m) {
         : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`);
 
   const cleanDescSnippet = buildSmartBioSnippet(bName, desc);
-  let metaDescription = isOnlineOnlyNoCity
-    ? `${offer} at ${bName}. Unlock verified ${bName} deals, offers, member perks, coupons, promo codes & vouchers on Perkfinity.${cleanDescSnippet}`
-    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.${cleanDescSnippet}`;
-  if (metaDescription.length > 310) {
-    const cut = metaDescription.slice(0, 307);
-    const sentMatches = [...cut.matchAll(/[.!?](?=\s|$)/g)];
-    const lastSent = sentMatches.length ? sentMatches[sentMatches.length - 1].index : -1;
-    if (lastSent >= 195) {
+  const baseMeta = isOnlineOnlyNoCity
+    ? `${offer} at ${bName}. Unlock verified ${bName} deals, offers, member perks, coupons, promo codes & vouchers on Perkfinity.`
+    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.`;
+  let metaDescription = `${baseMeta}${cleanDescSnippet}`;
+  if (metaDescription.length > 315) {
+    const cut = metaDescription.slice(0, 314);
+    const minBioSentIdx = baseMeta.length + 35;
+    const lastSent = findLastRealSentenceEnd(cut, minBioSentIdx);
+    if (lastSent >= minBioSentIdx) {
       metaDescription = cut.slice(0, lastSent + 1).trim();
     } else {
       const sp = cut.lastIndexOf(' ');
-      metaDescription = (sp > 200 ? cut.slice(0, sp) : cut)
-        .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
-        .replace(/[.,;:\s]+$/, '') + '.';
+      const cleaned = cleanFallbackWordCut(sp > baseMeta.length + 25 ? cut.slice(0, sp) : cut);
+      metaDescription = (cleaned.length > baseMeta.length ? cleaned : baseMeta.replace(/\.$/, '')) + '.';
     }
   }
 
