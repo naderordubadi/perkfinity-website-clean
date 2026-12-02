@@ -10117,7 +10117,7 @@
       const pColors = { pending:'#f59e0b', approved:'#3b82f6', processing:'#8b5cf6', paid:'#22c55e', voided:'#94a3b8' };
       const pRows = payouts.length ? payouts.map(p => {
         const pc = pColors[p.status]||'#94a3b8';
-        const ps = p.period_start ? new Date(p.period_start).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : '—';
+        const ps = p.period_start ? new Date(p.period_start).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}) : '—';
         const bonTotal = ((p.milestone_bonus_cents||0)+(p.retention_bonus_cents||0)+(p.special_bonus_cents||0));
         return `<tr style="border-bottom:1px solid #f1f5f9;">
           <td style="padding:8px 10px;font-size:12px;color:#1a1a2e;">${ps}</td>
@@ -11080,7 +11080,7 @@
       const pColors = { pending:'#f59e0b', approved:'#3b82f6', processing:'#8b5cf6', paid:'#22c55e', voided:'#94a3b8' };
       tbody.innerHTML = data.map(p => {
         const pc  = pColors[p.status]||'#94a3b8';
-        const ps  = p.period_start ? new Date(p.period_start).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : '—';
+        const ps  = p.period_start ? new Date(p.period_start).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}) : '—';
         const bon = ((p.milestone_bonus_cents||0)+(p.retention_bonus_cents||0)+(p.special_bonus_cents||0));
         const stripei = p.stripe_onboarding_status === 'complete' ? '🟢' : '🔴';
         const canApprove  = p.status === 'pending' && p.stripe_onboarding_status === 'complete';
@@ -11119,8 +11119,8 @@
       try { b = typeof payout.breakdown === 'string' ? JSON.parse(payout.breakdown) : payout.breakdown; } catch(e) {}
       if (!b) { showToast('No breakdown available for this payout.'); return; }
       
-      const pStart = payout.period_start ? new Date(payout.period_start).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '';
-      const pEnd = payout.period_end ? new Date(payout.period_end).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}) : '';
+      const pStart = payout.period_start ? new Date(payout.period_start).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'}) : '';
+      const pEnd = payout.period_end ? new Date(payout.period_end).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric', timeZone:'UTC'}) : '';
       const periodStr = pStart && pEnd ? `<div style="font-size:14px;color:#64748b;margin-bottom:16px;">Period: <b>${pStart} - ${pEnd}</b></div>` : '';
 
       let html = periodStr;
@@ -11331,7 +11331,7 @@
       if (!allContractorPayouts.length) { showToast('No payouts to export.'); return; }
       const headers = ['Contractor','Period','Commission','Retainer','Milestone Bonus','Retention Bonus','Special Bonus','Total','Stripe Status','Status','Payment Ref'];
       const rows = allContractorPayouts.map(p => [
-        p.contractor_name||'', p.period_start ? new Date(p.period_start).toLocaleDateString() : '',
+        p.contractor_name||'', p.period_start ? new Date(p.period_start).toLocaleDateString('en-US', {month:'short', year:'numeric', timeZone:'UTC'}) : '',
         ((p.commission_cents||0)/100).toFixed(2), ((p.retainer_cents||0)/100).toFixed(2),
         ((p.milestone_bonus_cents||0)/100).toFixed(2), ((p.retention_bonus_cents||0)/100).toFixed(2),
         ((p.special_bonus_cents||0)/100).toFixed(2), ((p.total_cents||0)/100).toFixed(2),
