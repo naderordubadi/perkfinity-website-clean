@@ -959,7 +959,19 @@
 
     function applyFilters() {
       const q = (document.getElementById('brand-search')?.value || '').toLowerCase().trim();
-      let list = allBrands.filter(b => !q || (b.business_name || b.merchant_name || 'Brand').toLowerCase().includes(q));
+      let list = allBrands.filter(b => {
+        if (!q) return true;
+        const haystack = [
+          b.business_name || b.merchant_name || '',
+          b.promo_description || '',
+          b.welcome_offer_text || '',
+          b.business_category || '',
+          b.seo_niche_headline || '',
+          b.seo_summary || '',
+          Array.isArray(b.seo_keywords) ? b.seo_keywords.join(' ') : ''
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
       if (sortAZ) list = [...list].sort((a, b) => a.business_name.localeCompare((b.business_name || b.merchant_name || 'Brand')));
       renderBrands(list, q || null);
     }

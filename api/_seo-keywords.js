@@ -1223,11 +1223,17 @@ function classifyMerchantSEO(m) {
   const zip = m.postal_code || '';
   const offer = m.welcome_offer_text || 'Exclusive Member Perk';
   const desc = m.promo_description || '';
+  const aiHeadline = (m.seo_niche_headline || '').trim();
+  const aiSummary = (m.seo_summary || '').trim();
+  const aiKeywords = Array.isArray(m.seo_keywords)
+    ? m.seo_keywords.map(k => String(k || '').trim()).filter(Boolean)
+    : [];
   const rawCat = m.business_category || (isOnlineOnlyNoCity ? 'Online Shopping & Brand Perks' : 'Local Dining & Retail');
 
   const offerForMatching = stripFreebieGiveaways(offer, rawCat);
-  const nameAndDesc = `${bName} ${desc}`;
-  const nameDescOffer = `${bName} ${desc} ${offerForMatching}`;
+  const aiContext = [aiHeadline, aiSummary, aiKeywords.join(', ')].filter(Boolean).join(' ');
+  const nameAndDesc = `${bName} ${desc} ${aiContext}`.trim();
+  const nameDescOffer = `${bName} ${desc} ${aiContext} ${offerForMatching}`.trim();
   const combinedText = `${nameDescOffer} ${rawCat}`;
 
   let matchedRule = null;
@@ -1306,15 +1312,51 @@ function classifyMerchantSEO(m) {
   }
 
   // Apply specialty sub-niche refinement (e.g., periodontist / dental implants vs general dentist)
-  matchedRule = refineMatchedRule(matchedRule, `${bName} ${desc} ${offer}`);
+  matchedRule = refineMatchedRule(matchedRule, `${bName} ${desc} ${aiContext} ${offer}`);
 
-  const dynamicTerms = extractDynamicSpecialtyTerms(bName, desc, offer);
-  const serviceKeywords = [...matchedRule.keywords];
-  dynamicTerms.forEach(term => {
-    if (!serviceKeywords.some(k => k.toLowerCase() === term.toLowerCase())) {
-      serviceKeywords.push(term);
-    }
+  const extractedTerms = extractDynamicSpecialtyTerms(bName, `${desc} ${aiContext}`.trim(), offer);
+  const dynamicTerms = [];
+  const seenDyn = new Set();
+  const pushDynamic = (t) => {
+    const clean = String(t || '').trim();
+    if (!clean) return;
+    const low = clean.toLowerCase();
+    if (seenDyn.has(low)) return;
+    seenDyn.add(low);
+    dynamicTerms.push(clean);
+  };
+  aiKeywords.forEach(pushDynamic);
+  extractedTerms.forEach(pushDynamic);
+
+  // Merge AI-extracted service keywords ahead of generic rule keywords so /store, /deals, & schema highlight real services
+  const serviceKeywords = [];
+  const seenSvc = new Set();
+  const pushSvc = (kw) => {
+    const clean = String(kw || '').trim();
+    if (!clean) return;
+    const low = clean.toLowerCase();
+    if (seenSvc.has(low)) return;
+    seenSvc.add(low);
+    serviceKeywords.push(clean);
+  };
+  aiKeywords.slice(0, 4).forEach(kw => {
+    const formatted = /\b(deals?|offers?|perks?|coupons?|vouchers?|discounts?|specials?)$/i.test(kw) ? kw : `${kw} deals`;
+    pushSvc(formatted);
   });
+  matchedRule.keywords.forEach(pushSvc);
+  dynamicTerms.forEach(pushSvc);
+
+  let effectivePrimaryNiche = matchedRule.primaryNiche;
+  if (aiHeadline && matchedRule.id !== 'local_perks_platform') {
+    let cleanedHead = aiHeadline;
+    if (city) {
+      const escCity = city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      cleanedHead = cleanedHead.replace(new RegExp(`\\s+(?:in|near|at)\\s+${escCity}\\b.*$`, 'i'), '').trim();
+    }
+    if (cleanedHead.length >= 4) {
+      effectivePrimaryNiche = cleanedHead;
+    }
+  }
 
   const shortOffer = extractShortOfferHook(offer);
   const regionHub = city ? resolveRegionHub(city, state) : null;
@@ -1391,16 +1433,16 @@ function classifyMerchantSEO(m) {
     });
 
   // Include verified sub-niche in <title> when classified (falls back cleanly for generic local_business)
-  const hasSpecificNiche = matchedRule.id !== 'local_business' && matchedRule.primaryNiche;
+  const hasSpecificNiche = (matchedRule.id !== 'local_business' || Boolean(aiHeadline)) && effectivePrimaryNiche;
   const pageTitle = isOnlineOnlyNoCity
     ? (hasSpecificNiche
-        ? `${bName} — ${matchedRule.primaryNiche} Promo Codes, Deals & Perks (${shortOffer}) | Perkfinity`
+        ? `${bName} — ${effectivePrimaryNiche} Promo Codes, Deals & Perks (${shortOffer}) | Perkfinity`
         : `${bName} — Deals, Offers, Perks, Coupons & Vouchers (${shortOffer}) | Perkfinity`)
     : (hasSpecificNiche
-        ? `${bName} — ${matchedRule.primaryNiche} Deals & Coupons in ${city}, ${state} (${shortOffer}) | Perkfinity`
+        ? `${bName} — ${effectivePrimaryNiche} Deals & Coupons in ${city}, ${state} (${shortOffer}) | Perkfinity`
         : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`);
 
-  const cleanDescSnippet = buildSmartBioSnippet(bName, desc);
+  const cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
   const baseMeta = isOnlineOnlyNoCity
     ? `${offer} at ${bName}. Unlock verified ${bName} deals, offers, member perks, coupons, promo codes & vouchers on Perkfinity.`
     : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.`;
@@ -1420,7 +1462,7 @@ function classifyMerchantSEO(m) {
 
   return {
     nicheId: matchedRule.id,
-    primaryNiche: matchedRule.primaryNiche,
+    primaryNiche: effectivePrimaryNiche,
     categoryHeading: matchedRule.categoryHeading,
     schemaType: matchedRule.schemaType,
     shortOffer,

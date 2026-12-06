@@ -1169,7 +1169,8 @@
             const matchDesc  = (m.promo_description || '').toLowerCase().includes(qLower);
             const matchOffer = (m.welcome_offer_text || '').toLowerCase().includes(qLower);
             const matchCat   = (m.business_category || '').toLowerCase().includes(qLower);
-            if (!matchName && !matchCity && !matchZip && !matchAddr && !matchDesc && !matchOffer && !matchCat) return false;
+            const matchSeo   = [m.seo_niche_headline || '', m.seo_summary || '', Array.isArray(m.seo_keywords) ? m.seo_keywords.join(' ') : ''].join(' ').toLowerCase().includes(qLower);
+            if (!matchName && !matchCity && !matchZip && !matchAddr && !matchDesc && !matchOffer && !matchCat && !matchSeo) return false;
           }
           if (allCities.length > 0) {
             const mc = (m.city || '').split(',')[0].trim().toLowerCase();
