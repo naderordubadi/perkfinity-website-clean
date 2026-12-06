@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { classifyMerchantSEO, resolveRegionHub } = require('./_seo-keywords');
+const { INDUSTRIES } = require('./_b2b-seo-config');
 const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page');
 
 const LOCALPERKS_PATH = path.resolve(__dirname, '..', 'localperks-view.html');
@@ -56,7 +57,7 @@ function extractActiveCities(merchants) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function buildBottomSeoDirectoryHtml({ summaryTitle, activeCities = [], groups = null, onlineItems = null, locName = '' }) {
+function buildBottomSeoDirectoryHtml({ summaryTitle, activeCities = [], groups = null, onlineItems = null, locName = '', locSlug = '' }) {
   const navLinks = [
     `<a href="/deals/orange-county" style="color:#5b3fa5;font-weight:600;text-decoration:none;">Orange County Deals</a>`,
     ...activeCities.map(c =>
@@ -99,8 +100,22 @@ function buildBottomSeoDirectoryHtml({ summaryTitle, activeCities = [], groups =
           </div>`;
   }
 
+  const b2bCityHref = locSlug ? `/merchants/${escapeHtml(locSlug)}` : '/merchants';
+  const b2bPlaceLabel = locName || 'your area';
+  const b2bVerticalPills = INDUSTRIES.slice(0, 6).map(ind =>
+    `<a href="/for/${ind.slug}" style="color:#5b3fa5;font-weight:700;text-decoration:none;background:#f5f3ff;border:1px solid #ddd6fe;padding:4px 10px;border-radius:999px;font-size:12px;">${ind.icon} ${escapeHtml(ind.shortName)}</a>`
+  ).join(' ');
+
   return `
     <section class="seo-directory-footer" aria-label="Verified Directory Index" style="max-width:1100px;margin:12px auto 36px;padding:0 20px;">
+      <div style="background:linear-gradient(135deg,#f8f7ff,#ecfdf5);border:1px solid #ddd6fe;border-radius:14px;padding:16px 20px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="flex:1;min-width:250px;">
+          <div style="font-size:14px;font-weight:800;color:#1e1b4b;">Own a local business or brand in ${escapeHtml(b2bPlaceLabel)}?</div>
+          <div style="font-size:12.5px;color:#475569;margin:3px 0 8px;">Get your store on Google, AI Search &amp; the Perkfinity App for $149/mo flat — 0% commission, zero hardware.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">${b2bVerticalPills}</div>
+        </div>
+        <a href="${onlineItems ? '/for/retail-ecommerce' : b2bCityHref}" style="font-size:13px;font-weight:800;color:#fff;background:#5b3fa5;padding:10px 16px;border-radius:10px;text-decoration:none;white-space:nowrap;">Grow Your Business →</a>
+      </div>
       <details style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 20px;box-shadow:0 2px 10px rgba(15,23,42,0.03);">
         <summary style="cursor:pointer;font-size:13.5px;font-weight:700;color:#475569;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <span>${escapeHtml(summaryTitle)}</span>
@@ -343,7 +358,8 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
       summaryTitle: `Explore Verified Categories & Store Directory in ${loc.name}, ${loc.state} (${enriched.length} Businesses)`,
       activeCities,
       groups,
-      locName: `${loc.name}, ${loc.state}`
+      locName: `${loc.name}, ${loc.state}`,
+      locSlug: loc.slug
     });
     html = html.replace(/<\/main>/i, bottomDirectory);
   }
@@ -556,7 +572,8 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
       const html = buildCodesPageHtml(onlineMerchants, localMerchants);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       return res.status(200).send(html);
     }
 
@@ -568,7 +585,8 @@ module.exports = async function handler(req, res) {
       } catch (e) {}
       const html = buildDirectoryPageHtml(localMerchants);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       return res.status(200).send(html);
     }
 
@@ -596,7 +614,8 @@ module.exports = async function handler(req, res) {
     const html = buildDealsPageHtml(cleanLoc, merchants);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     return res.status(200).send(html);
   } catch (err) {
     console.error('SSR deals-page error:', err);

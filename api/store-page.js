@@ -11,6 +11,7 @@
 
 const https = require('https');
 const { classifyMerchantSEO, resolveRegionHub } = require('./_seo-keywords');
+const { matchMerchantToIndustrySlug, getIndustryBySlug } = require('./_b2b-seo-config');
 
 const API_URL = 'https://perkfinity-backend.vercel.app/api/v1/public/local-merchants';
 const ONLINE_API_URL = 'https://perkfinity-backend.vercel.app/api/v1/public/online-merchants';
@@ -165,6 +166,12 @@ function buildStorePageHtml(m, allMerchants) {
 
   const seo = classifyMerchantSEO(m);
   const regionHub = resolveRegionHub(hasCity ? city : '', state);
+  const matchedIndustrySlug = matchMerchantToIndustrySlug(m);
+  const matchedIndustry = getIndustryBySlug(matchedIndustrySlug);
+  const b2bCityHref = (!isOnlineOnly && hasCity) ? `/merchants/${citySlug}` : '/merchants';
+  const b2bIndustryHref = `/for/${matchedIndustrySlug}`;
+  const b2bIndustryShort = matchedIndustry ? matchedIndustry.shortName : 'Local Business';
+  const b2bCityLabel = (!isOnlineOnly && hasCity) ? city : (regionHub.isCountyHub ? regionHub.name : 'your area');
   const initials = bName.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
   // Find other merchants in same city for bottom carousel
@@ -873,6 +880,18 @@ function buildStorePageHtml(m, allMerchants) {
       </div>
     </section>
 
+    <!-- Business Owner B2B Discovery Funnel -->
+    <section aria-label="For Business Owners" style="max-width:760px;margin:20px auto 32px;background:linear-gradient(135deg,#f5f3ff,#ecfdf5);border:1.5px solid #ddd6fe;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      <div style="flex:1;min-width:240px;">
+        <div style="font-size:13.5px;font-weight:800;color:#1e1b4b;">Own a ${escapeHtml(b2bIndustryShort)} or local business in ${escapeHtml(b2bCityLabel)}?</div>
+        <div style="font-size:12.5px;color:#475569;margin-top:3px;">Get your store on Google, AI Search &amp; the Perkfinity App with 0% commission and zero POS hardware.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a href="${escapeHtml(b2bIndustryHref)}" style="font-size:12.5px;font-weight:800;color:#5b3fa5;background:#fff;border:1px solid #c4b5fd;padding:8px 13px;border-radius:10px;text-decoration:none;">Perkfinity for ${escapeHtml(b2bIndustryShort)} →</a>
+        <a href="${escapeHtml(b2bCityHref)}" style="font-size:12.5px;font-weight:800;color:#fff;background:#5b3fa5;padding:8px 13px;border-radius:10px;text-decoration:none;">List Your Business →</a>
+      </div>
+    </section>
+
   </main>
 
   <!-- Site Footer -->
@@ -1049,7 +1068,8 @@ module.exports = async function handler(req, res) {
 
     const html = buildStorePageHtml(match, merchants);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     return res.status(200).send(html);
   } catch (err) {
     console.error('SSR store-page error:', err);

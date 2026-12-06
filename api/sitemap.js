@@ -9,9 +9,10 @@
  */
 
 const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page');
+const { INDUSTRIES, computeQualifiedB2BLocations } = require('./_b2b-seo-config');
 
-const STATIC_DEPLOY_DATE = '2026-11-30';
-const SEO_TEMPLATE_DEPLOY_DATE = '2026-11-30';
+const STATIC_DEPLOY_DATE = '2026-12-05';
+const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-05';
 const FALLBACK_MERCHANT_DATE = '2026-11-01';
 
 const COUNTY_SLUGS = new Set([
@@ -124,6 +125,21 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     addEntry(`https://www.perkfinity.net/store/${slug}`, lastmod, 'weekly', '0.85');
   });
 
+  // B2B Industry Hubs (/for/:industry) — 13 high-intent verticals
+  const b2bHubLastmod = maxDate(hubDates.all, STATIC_DEPLOY_DATE);
+  INDUSTRIES.forEach(ind => {
+    addEntry(`https://www.perkfinity.net/for/${ind.slug}`, b2bHubLastmod, 'weekly', '0.85');
+  });
+
+  // Tier A (/merchants/:location >= 1 active store) & Tier B (/for/:industry/:location >= 3 active stores)
+  const { activeCities, qualifiedCombos } = computeQualifiedB2BLocations(localList, onlineList, SEO_TEMPLATE_DEPLOY_DATE);
+  activeCities.forEach(loc => {
+    addEntry(`https://www.perkfinity.net/merchants/${loc.slug}`, loc.lastmod || b2bHubLastmod, 'weekly', '0.8');
+  });
+  qualifiedCombos.forEach(combo => {
+    addEntry(`https://www.perkfinity.net/for/${combo.industrySlug}/${combo.locationSlug}`, combo.lastmod || b2bHubLastmod, 'weekly', '0.8');
+  });
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urlEntries.join('\n')}
@@ -139,7 +155,8 @@ module.exports = async function handler(req, res) {
     ]);
     const xml = buildSitemapXml(merchants, onlineMerchants);
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     return res.status(200).send(xml);
   } catch (err) {
     console.error('SSR sitemap error:', err);
