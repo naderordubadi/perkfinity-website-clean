@@ -902,6 +902,23 @@ function refineMatchedRule(rule, merchantText) {
       };
     }
   }
+  if (rule.id === 'dermatology_skin_surgery') {
+    if (/\b(botox|dysport|filler\w*|halo|bbl|microneedl\w*|laser|coolsculpt\w*|kybella|cosmetic\s+skincare|skincredible)\b/i.test(merchantText)) {
+      return {
+        ...rule,
+        primaryNiche: 'Botox, Fillers, Laser Skincare & Dermatology',
+        keywords: [
+          'Botox deals',
+          'skincare & cosmetic dermatology deals',
+          'dermal filler & laser skincare coupons',
+          'dermatologist & skin evaluation specials',
+          'HALO & BBL laser resurfacing discounts',
+          'RF microneedling & acne treatment offers',
+          'Mohs surgery & skin cancer screening'
+        ]
+      };
+    }
+  }
   if (rule.id === 'med_spa_wellness') {
     if (/\b(hydrafacial|diamondglow|microneedl\w*|morpheus8?|ipl|photofacial\w*|fraxel|co2\s+laser|laser\s+hair|laser\s+skin|chemical\s+peel\w*|dysport|juvederm|jüvederm|restylane|sculptra|lip\s+filler\w*|dermfx)\b/i.test(merchantText)) {
       return {
@@ -1022,7 +1039,11 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\bbotox\b|\bdysport\b|\bxeomin\b|\bdaxxify\b/i, term: 'Botox & Dysport' },
   { test: /\b(?:lip|dermal|facial|cheek|jawline|cosmetic|aesthetic)\s+filler\w*\b|\bjuvederm\b|\bjüvederm\b|\brestylane\b|\bsculptra\b/i, term: 'lip & dermal fillers' },
   { test: /\bhydrafacial\b|\bdiamondglow\b/i, term: 'HydraFacial & DiamondGlow facials' },
-  { test: /\bmicroneedl\w*\b|\bmorpheus8?\b/i, term: 'Morpheus8 microneedling' },
+  { test: /\bmorpheus8?\b/i, term: 'Morpheus8 microneedling' },
+  { test: /\brf\s+microneedl\w*\b/i, term: 'RF microneedling' },
+  { test: /^(?!.*\bmorpheus8?\b)(?!.*\brf\s+microneedl\w*\b).*\bmicroneedl\w*\b/is, term: 'microneedling treatments' },
+  { test: /\bhalo\b.*\blaser|\bbbl\b.*\blaser|\blaser\s+dermatolog\w*/i, term: 'HALO & BBL laser skin resurfacing' },
+  { test: /\bkybella\b|\bpdo\s+thread|\bthread\s+lift/i, term: 'Kybella, PRF & PDO thread lifts' },
   { test: /\bipl\b|\bphotofacial\w*\b|\bfraxel\b|\bco2\s+laser\b|\blaser\s+skin\b/i, term: 'IPL photofacials & laser resurfacing' },
   { test: /\blaser\s+hair\s+removal\b/i, term: 'laser hair removal' },
   { test: /\bchemical\s+peel\w*\b|\bdermaplan\w*\b/i, term: 'chemical peels & facial skincare' },

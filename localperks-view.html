@@ -1162,11 +1162,14 @@
 
         let results = _allLocalMerchantsCache.filter(m => {
           if (qLower) {
-            const matchName = (m.business_name || m.merchant_name || '').toLowerCase().includes(qLower);
-            const matchCity = (m.city || '').toLowerCase().includes(qLower);
-            const matchZip  = (m.postal_code || '').toLowerCase().includes(qLower);
-            const matchAddr = (m.address || '').toLowerCase().includes(qLower);
-            if (!matchName && !matchCity && !matchZip && !matchAddr) return false;
+            const matchName  = (m.business_name || m.merchant_name || '').toLowerCase().includes(qLower);
+            const matchCity  = (m.city || '').toLowerCase().includes(qLower);
+            const matchZip   = (m.postal_code || '').toLowerCase().includes(qLower);
+            const matchAddr  = (m.address || '').toLowerCase().includes(qLower);
+            const matchDesc  = (m.promo_description || '').toLowerCase().includes(qLower);
+            const matchOffer = (m.welcome_offer_text || '').toLowerCase().includes(qLower);
+            const matchCat   = (m.business_category || '').toLowerCase().includes(qLower);
+            if (!matchName && !matchCity && !matchZip && !matchAddr && !matchDesc && !matchOffer && !matchCat) return false;
           }
           if (allCities.length > 0) {
             const mc = (m.city || '').split(',')[0].trim().toLowerCase();
