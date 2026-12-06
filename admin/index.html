@@ -1219,20 +1219,36 @@
             </div>
           </div>
 
-          <!-- Section 6: Dynamic Member Cap & Pre-Grants -->
+          <!-- Section 6: Dynamic Member Cap & Free Trial Days & Pre-Grants -->
           <div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:14px;padding:16px 18px;margin-bottom:20px;">
             <div style="font-size:13px;font-weight:800;color:#5b21b6;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
-              <span>⚡</span> 6. Free Member Cap &amp; VIP Pre-Grants
+              <span>⚡</span> 6. Free Trial Terms (Members / Days) &amp; VIP Pre-Grants
             </div>
             <div style="margin-bottom:14px;">
-              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Custom Free Member Cap <span style="color:#ef4444;">*</span></label>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-                <button type="button" onclick="setCapPreset(25)" class="btn-cap-preset" data-val="25" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[25] High-Ticket</button>
-                <button type="button" onclick="setCapPreset(50)" class="btn-cap-preset active" data-val="50" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);">[50] Standard</button>
-                <button type="button" onclick="setCapPreset(100)" class="btn-cap-preset" data-val="100" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[100] High-Traffic</button>
-                <button type="button" onclick="setCapPreset(250)" class="btn-cap-preset" data-val="250" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[250] Chain</button>
-                <input type="number" id="psc-member-limit" value="50" min="5" max="1000" oninput="updateCapPresetHighlight(this.value)" style="width:90px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
-                <span style="font-size:12px;color:#64748b;">Members</span>
+              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Custom Free Member Cap <span style="color:#64748b;font-weight:500;">(choose No Limit for unlimited members)</span></label>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin-bottom:8px;">
+                <button type="button" onclick="setCapPreset('')" class="btn-cap-preset" data-val="" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#64748b;white-space:nowrap;">[No Limit]</button>
+                <button type="button" onclick="setCapPreset(25)" class="btn-cap-preset" data-val="25" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[25] High-Ticket</button>
+                <button type="button" onclick="setCapPreset(50)" class="btn-cap-preset active" data-val="50" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);white-space:nowrap;">[50] Standard</button>
+                <button type="button" onclick="setCapPreset(100)" class="btn-cap-preset" data-val="100" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[100] High-Traffic</button>
+                <input type="number" id="psc-member-limit" value="50" min="1" max="5000" placeholder="No Limit" oninput="updateCapPresetHighlight(this.value)" style="width:90px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
+                <span style="font-size:12px;color:#64748b;white-space:nowrap;">Members</span>
+              </div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Free Trial Days <span style="color:#64748b;font-weight:500;">(whichever comes first if paired with Member Cap; clock starts on Claim)</span></label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <button type="button" onclick="setTrialDaysPreset('')" class="btn-days-preset active" data-val="" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);">[No Limit]</button>
+                <button type="button" onclick="setTrialDaysPreset(30)" class="btn-days-preset" data-val="30" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[30d] 1 Mo</button>
+                <button type="button" onclick="setTrialDaysPreset(60)" class="btn-days-preset" data-val="60" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[60d] 2 Mo</button>
+                <button type="button" onclick="setTrialDaysPreset(90)" class="btn-days-preset" data-val="90" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[90d] 3 Mo</button>
+                <button type="button" onclick="setTrialDaysPreset(180)" class="btn-days-preset" data-val="180" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[180d] 6 Mo</button>
+                <input type="number" id="psc-trial-days" value="" min="1" max="365" placeholder="No Limit" oninput="updateTrialDaysPresetHighlight(this.value)" style="width:95px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
+                <span style="font-size:12px;color:#64748b;">Days</span>
+              </div>
+              <div style="font-size:11px;color:#64748b;">Choose <strong>No Limit</strong> on either row to use only the other; if both have limits, whichever comes first applies.</div>
+              <div id="psc-free-forever-warn" style="display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:8px;font-size:12px;font-weight:700;color:#92400e;">
+                ⚠️ Both set to <strong>No Limit</strong> = <strong>Free Forever</strong> (store will never pause or trigger upgrade alerts).
               </div>
             </div>
 
@@ -1651,6 +1667,9 @@
             <option value="paid">💳 Paid</option>
             <option value="unpaid">🎁 Unpaid (Override)</option>
           </select>
+          <button type="button" class="toolbar-btn" id="merchant-followup-pill" onclick="toggleMerchantFollowUpFilter()" style="border-color:rgba(239,68,68,0.45);background:rgba(239,68,68,0.1);color:#f87171;font-weight:800;">
+            🚨 Needs Follow-Up (<span id="merchant-followup-count">0</span>)
+          </button>
           <div style="flex:1;"></div>
           <button class="toolbar-btn green" onclick="exportData('merchants','csv')">📄 CSV</button>
           <button class="toolbar-btn" onclick="exportData('merchants','txt')">📋 TXT</button>
@@ -1746,7 +1765,7 @@
                 <th>Store / Category</th>
                 <th>Assigned Rep</th>
                 <th>Location</th>
-                <th>Free Cap</th>
+                <th>Free Trial Terms</th>
                 <th>VIP Status</th>
                 <th>Visibility</th>
                 <th>Claim Status</th>
@@ -2609,16 +2628,31 @@
                 <label class="form-label">Custom Code Name <span style="color:var(--mutedLight);font-weight:400">(e.g. IRVINE-30)</span></label>
                 <input type="text" class="form-input" id="ac-cp-custom-code" placeholder="Enter custom code text..." style="text-transform:uppercase"/>
               </div>
-              <div style="display:flex;gap:12px">
-                <div class="form-group" style="flex:1;margin-bottom:0">
-                  <label class="form-label">Member Limit</label>
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <div class="form-group" style="flex:1;min-width:130px;margin-bottom:0">
+                  <label class="form-label">Member Limit <span style="color:var(--mutedLight);font-weight:400">(opt.)</span></label>
                   <input type="number" class="form-input" id="ac-cp-member-limit" placeholder="e.g. 25" min="1"/>
+                  <div style="display:flex;gap:6px;margin-top:6px;">
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=5">5</button>
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=25">25</button>
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=50">50</button>
+                  </div>
                 </div>
-                <div class="form-group" style="flex:1;margin-bottom:0">
-                  <label class="form-label">Valid For <span style="color:var(--mutedLight);font-weight:400">(Days)</span></label>
+                <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0">
+                  <label class="form-label">Free Trial Days <span style="color:var(--mutedLight);font-weight:400">(opt.)</span></label>
+                  <input type="number" class="form-input" id="ac-cp-trial-days" placeholder="e.g. 60" min="1" max="365"/>
+                  <div style="display:flex;gap:6px;margin-top:6px;">
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-trial-days').value=30">30d</button>
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-trial-days').value=60">60d</button>
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-trial-days').value=90">90d</button>
+                  </div>
+                </div>
+                <div class="form-group" style="flex:1;min-width:120px;margin-bottom:0">
+                  <label class="form-label">Code Valid For <span style="color:var(--mutedLight);font-weight:400">(Days)</span></label>
                   <input type="number" class="form-input" id="ac-cp-expires-days" placeholder="e.g. 30" min="1" value="30"/>
                 </div>
               </div>
+              <div style="font-size:11px;color:var(--mutedLight);margin-top:6px;">Set Member Limit, Free Trial Days, or both (whichever comes first).</div>
               <div class="form-group" style="margin-top:12px">
                 <label class="form-label">Internal Note <span style="color:var(--mutedLight);font-weight:400">(e.g. Irvine Community Launch)</span></label>
                 <input type="text" class="form-input" id="ac-cp-label" placeholder="Note" maxlength="100"/>
@@ -2652,7 +2686,7 @@
               <thead>
                 <tr>
                   <th>Code</th>
-                  <th>Member Limit</th>
+                  <th>Trial Terms</th>
                   <th>Internal Note</th>
                   <th>Status</th>
                   <th>Valid Until</th>
@@ -3234,7 +3268,7 @@
       document.getElementById('detail-title').textContent = m.business_name || 'Merchant Details';
 
       let tierLabel = '—';
-      if (m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'))) tierLabel = `Pre-Setup (${m.member_limit || 50})`;
+      if (m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'))) tierLabel = `Pre-Setup (${formatTrialTermsShort(m)})`;
       else if (m.tier === 'tier1') tierLabel = 'Connect';
       else if (m.tier === 'free_for_life') tierLabel = 'Free For Life';
       else if (m.tier === 'online_starter') tierLabel = 'Starter';
@@ -3344,12 +3378,44 @@
           ${infoRow('Status', statusLabel)}
           ${infoRow('Billing Status', m.billing_status ? m.billing_status.charAt(0).toUpperCase() + m.billing_status.slice(1).replace('_', ' ') : '—')}
           ${infoRow('Member Limit', m.member_limit || 'Unlimited')}
+          ${infoRow('Trial Terms', isMerchantTrialNotApplicable(m) ? '<span style="color:#64748b;font-weight:700;">Not Applicable — Active Paid / Lifetime Plan</span>' : formatTrialTermsShort(m))}
+          ${infoRow('Trial Ends At', isMerchantTrialNotApplicable(m) ? 'Not Applicable' : (m.trial_ends_at ? formatDate(m.trial_ends_at) : (m.is_presetup && !m.is_claimed && m.trial_days ? `${m.trial_days} days (clock starts on claim)` : '—')))}
+          ${m.trial_paused_reason ? infoRow('Trial Paused Reason', `<span style="color:#dc2626;font-weight:800;">🚨 ${escapeHtml(m.trial_paused_reason)}</span>`) : ''}
           ${infoRow('Next Billing Date', m.billing_cycle === 'lifetime' || m.tier === 'free_for_life' ? '<span style="color:var(--purple);font-weight:700;">Lifetime Plan</span>' : staleDateWarn(m.next_billing_date, m))}
           ${infoRow('Stripe Customer ID', m.stripe_customer_id || 'None')}
           ${infoRow('Stripe Subscription ID', m.stripe_subscription_id || 'None')}
           ${infoRow('Account Blocked', m.account_blocked ? 'Yes' : 'No')}
           ${infoRow('Joined', formatDate(m.created_at))}
         </div>
+
+        ${isMerchantTrialNotApplicable(m) ? `
+        <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-bottom:20px;">
+          <div style="font-size:14px;font-weight:800;color:#475569;margin-bottom:6px;">🔒 Trial Terms Override — Not Applicable</div>
+          <div style="font-size:12.5px;color:#64748b;line-height:1.5;">
+            This merchant is on an <strong>Active Paid, POUF Lifetime, Free-For-Life, or Demo</strong> plan. Free trial limits are locked so paid capacity is never capped; any billing pauses or credits for paying subscribers are managed directly in Stripe.
+          </div>
+        </div>` : `
+        <div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
+          <div style="font-size:14px;font-weight:800;color:#5b21b6;margin-bottom:8px;">⏱️ Case-by-Case Trial Terms Override</div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:12px;">
+            Adjust member cap or trial days for this trial merchant (leave blank for <strong>No Limit</strong>). Extending paused terms automatically restores visibility.${m.is_presetup ? ' Leaving both blank sets Pre-Setup to <strong>Free Forever</strong>.' : ''}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Free Member Cap</label>
+              <input type="number" id="editTrialMemberLimit_${m.id}" value="${(m.is_presetup ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit)) || ''}" min="1" placeholder="No Limit" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Free Trial Days</label>
+              <input type="number" id="editTrialDays_${m.id}" value="${m.trial_days || ''}" min="1" max="365" placeholder="No Limit" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Exact Trial End Date</label>
+              <input type="date" id="editTrialEndsAt_${m.id}" value="${m.trial_ends_at ? new Date(m.trial_ends_at).toISOString().split('T')[0] : ''}" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
+            </div>
+          </div>
+          <button type="button" id="btnSaveTrialTerms_${m.id}" onclick="saveMerchantTrialTerms('${m.id}')" style="width:100%;background:#5b21b6;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;">Save Trial Terms</button>
+        </div>`}
 
         <!-- Sales Partner section — loaded async below -->
 
@@ -3722,7 +3788,7 @@
           ${infoRow('Welcome Offer Text', a.welcome_offer_text)}
           ${infoRow('Promo Code Used', a.promo_code ? `<span style="font-family:monospace;font-weight:800;color:#5b3fa5;letter-spacing:1px;">${a.promo_code}</span>` : 'None')}
           ${infoRow('Welcome Promo Code', `<span style="font-family:monospace;font-weight:800;color:#5b3fa5;letter-spacing:1px;">${a.welcome_promo_code || '—'}</span>`)}
-          ${infoRow('Billing Starts At', a.billing_starts_at_member_count ? a.billing_starts_at_member_count + ' members' : 'On approval (no promo)')}
+          ${infoRow('Billing Starts At', formatTrialTermsShort(a))}
         </div>
 
         <!-- Plan & Billing -->
@@ -5238,11 +5304,34 @@
              </div>`
           : `<span style="color:var(--muted);font-size:11px;">— In-House</span>`;
 
+        const alert = getMerchantTrialAlert(m);
+        const capLabel = m.member_limit
+          ? `<span style="font-weight:800;color:var(--purple);font-size:12px;">${m.member_limit} cap</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
+          : (!m.trial_days
+              ? `<span style="font-weight:800;color:#10b981;font-size:12px;">♾️ Free Forever</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
+              : `<span style="font-weight:700;color:var(--muted);font-size:12px;">No Member Limit</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`);
+        const daysLabel = m.trial_days
+          ? (m.trial_ends_at
+              ? (() => {
+                  const dl = Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000);
+                  return dl <= 0
+                    ? '<div style="font-size:11px;color:#ef4444;font-weight:700;">⏰ Days expired</div>'
+                    : `<div style="font-size:11px;color:${dl <= 5 ? '#f59e0b' : 'var(--muted)'};font-weight:700;">⏱️ ${dl}d / ${m.trial_days}d left</div>`;
+                })()
+              : `<div style="font-size:11px;color:var(--muted);">⏱️ ${m.trial_days}d (starts on claim)</div>`)
+          : '';
+        const alertPill = alert.priority === 0
+          ? `<div style="margin-top:4px;"><span style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.4);font-size:10px;padding:2px 6px;border-radius:5px;font-weight:800;">🚨 ${escapeHtml(alert.label || 'Follow-Up')}</span></div>`
+          : (alert.priority === 1
+              ? `<div style="margin-top:4px;"><span style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.4);font-size:10px;padding:2px 6px;border-radius:5px;font-weight:800;">⚠️ ${escapeHtml(alert.label || 'Ending Soon')}</span></div>`
+              : '');
+
         return `
           <tr style="cursor:pointer;" onclick="showMerchantDetail('${m.id}')">
             <td>
               <div style="font-weight:800;color:#fff;font-size:14px;">${escapeHtml(m.business_name || '—')}</div>
               <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escapeHtml(m.business_category || 'General')}</div>
+              ${alertPill}
             </td>
             <td>
               ${repBadge}
@@ -5252,8 +5341,8 @@
               <div style="font-size:11px;color:var(--muted);">${escapeHtml(m.address || '')}</div>
             </td>
             <td>
-              <span style="font-weight:800;color:var(--purple);font-size:12px;">${m.member_limit || 50}</span>
-              <span style="font-size:11px;color:var(--muted);"> (${m.member_count || 0} used)</span>
+              <div>${capLabel}</div>
+              ${daysLabel}
             </td>
             <td>
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -5320,6 +5409,7 @@
         return true;
       });
 
+      filtered.sort((a, b) => getMerchantTrialAlert(a).priority - getMerchantTrialAlert(b).priority);
       renderPresetupTable(filtered);
     }
 
@@ -5487,7 +5577,8 @@
           logo_base64: _presetupImages.logo || '',
           cover_base64: _presetupImages.cover || '',
           promo_desc: document.getElementById('psc-promo-desc')?.value || '',
-          member_limit: document.getElementById('psc-member-limit')?.value || '50',
+          member_limit: document.getElementById('psc-member-limit')?.value || '',
+          trial_days: document.getElementById('psc-trial-days')?.value || '',
           is_web: document.getElementById('psc-web-sponsor')?.checked ?? true,
           is_app: document.getElementById('psc-app-sponsor')?.checked ?? true,
           is_fullpage: document.getElementById('psc-fullpage-sponsor')?.checked ?? true,
@@ -5554,7 +5645,8 @@
           const charCount = document.getElementById('psc-promo-char-count');
           if (charCount) charCount.textContent = `${draft.promo_desc.length} / 1000`;
         }
-        if (draft.member_limit) setCapPreset(parseInt(draft.member_limit) || 50);
+        if (draft.member_limit !== undefined) setCapPreset(draft.member_limit ? (parseInt(draft.member_limit, 10) || '') : '');
+        if (draft.trial_days !== undefined) setTrialDaysPreset(draft.trial_days ? (parseInt(draft.trial_days, 10) || '') : '');
         if (draft.is_web !== undefined) document.getElementById('psc-web-sponsor').checked = draft.is_web;
         if (draft.is_app !== undefined) document.getElementById('psc-app-sponsor').checked = draft.is_app;
         if (draft.is_fullpage !== undefined) document.getElementById('psc-fullpage-sponsor').checked = draft.is_fullpage;
@@ -5593,6 +5685,7 @@
         clearPresetupImage('logo');
         clearPresetupImage('cover');
         setCapPreset(50);
+        setTrialDaysPreset('');
         document.getElementById('psc-is-hidden').checked = true;
         document.getElementById('psc-web-sponsor').checked = true;
         document.getElementById('psc-app-sponsor').checked = true;
@@ -5608,6 +5701,7 @@
           clearPresetupImage('logo');
           clearPresetupImage('cover');
           setCapPreset(50);
+          setTrialDaysPreset('');
           document.getElementById('psc-is-hidden').checked = true;
           document.getElementById('psc-web-sponsor').checked = true;
           document.getElementById('psc-app-sponsor').checked = true;
@@ -5622,16 +5716,26 @@
       document.getElementById('psc-edit-merchant-id').value = '';
     }
 
+    function updatePresetupFreeForeverNotice() {
+      const warn = document.getElementById('psc-free-forever-warn');
+      if (!warn) return;
+      const cap = parseInt(document.getElementById('psc-member-limit')?.value, 10);
+      const days = parseInt(document.getElementById('psc-trial-days')?.value, 10);
+      const hasCap = Number.isFinite(cap) && cap > 0;
+      const hasDays = Number.isFinite(days) && days > 0;
+      warn.style.display = (!hasCap && !hasDays) ? 'block' : 'none';
+    }
+
     function setCapPreset(val) {
-      document.getElementById('psc-member-limit').value = val;
+      document.getElementById('psc-member-limit').value = val === undefined || val === null ? '' : val;
       updateCapPresetHighlight(val);
     }
 
     function updateCapPresetHighlight(val) {
-      const num = parseInt(val);
+      const normalized = val === undefined || val === null || val === '' ? '' : String(parseInt(val, 10));
       document.querySelectorAll('.btn-cap-preset').forEach(btn => {
-        const btnVal = parseInt(btn.getAttribute('data-val'));
-        if (btnVal === num) {
+        const btnVal = btn.getAttribute('data-val') || '';
+        if (btnVal === normalized) {
           btn.style.borderColor = 'var(--purple)';
           btn.style.background = 'rgba(139,92,246,0.1)';
           btn.style.color = 'var(--purple)';
@@ -5641,6 +5745,30 @@
           btn.style.color = '#334155';
         }
       });
+      updatePresetupFreeForeverNotice();
+    }
+
+    function setTrialDaysPreset(val) {
+      const el = document.getElementById('psc-trial-days');
+      if (el) el.value = val === undefined || val === null ? '' : val;
+      updateTrialDaysPresetHighlight(val);
+    }
+
+    function updateTrialDaysPresetHighlight(val) {
+      const normalized = val === undefined || val === null || val === '' ? '' : String(parseInt(val, 10));
+      document.querySelectorAll('.btn-days-preset').forEach(btn => {
+        const btnVal = btn.getAttribute('data-val') || '';
+        if (btnVal === normalized) {
+          btn.style.borderColor = 'var(--purple)';
+          btn.style.background = 'rgba(139,92,246,0.1)';
+          btn.style.color = 'var(--purple)';
+        } else {
+          btn.style.borderColor = '#cbd5e1';
+          btn.style.background = '#fff';
+          btn.style.color = '#334155';
+        }
+      });
+      updatePresetupFreeForeverNotice();
     }
 
     async function submitPresetupMerchant() {
@@ -5674,6 +5802,11 @@
         return trimmed;
       };
 
+      const rawMemberLimit = parseInt(document.getElementById('psc-member-limit').value, 10);
+      const rawTrialDays = parseInt(document.getElementById('psc-trial-days')?.value, 10);
+      const parsedMemberLimit = Number.isFinite(rawMemberLimit) && rawMemberLimit > 0 ? rawMemberLimit : null;
+      const parsedTrialDays = Number.isFinite(rawTrialDays) && rawTrialDays > 0 ? rawTrialDays : null;
+
       const payload = {
         business_name: document.getElementById('psc-business-name').value.trim(),
         contractor_id: document.getElementById('psc-contractor-id')?.value || null,
@@ -5693,7 +5826,8 @@
         logo_url: _presetupImages.logo || (normalizeUrl(document.getElementById('psc-logo-url').value).includes('__custom__') ? null : (normalizeUrl(document.getElementById('psc-logo-url').value) || null)),
         cover_photo_url: _presetupImages.cover || (normalizeUrl(document.getElementById('psc-cover-url').value).includes('__custom__') ? null : (normalizeUrl(document.getElementById('psc-cover-url').value) || null)),
         promo_description: document.getElementById('psc-promo-desc').value.trim(),
-        member_limit: parseInt(document.getElementById('psc-member-limit').value) || 50,
+        member_limit: parsedMemberLimit,
+        trial_days: parsedTrialDays,
         is_web_sponsored: document.getElementById('psc-web-sponsor').checked,
         is_app_sponsored: document.getElementById('psc-app-sponsor').checked,
         is_fullpage_sponsored: document.getElementById('psc-fullpage-sponsor').checked,
@@ -5834,12 +5968,13 @@
       const promoCount = document.getElementById('psc-promo-char-count');
       if (promoCount) promoCount.textContent = `${(m.promo_description || '').length} / 1000`;
 
-      // Cap and overrides
-      setCapPreset(m.member_limit || 50);
+      // Cap, days, and overrides
+      setCapPreset(m.member_limit || '');
+      setTrialDaysPreset(m.trial_days || '');
       document.getElementById('psc-web-sponsor').checked = !!m.is_web_sponsored;
       document.getElementById('psc-app-sponsor').checked = !!m.is_app_sponsored;
       document.getElementById('psc-fullpage-sponsor').checked = !!m.is_fullpage_sponsored;
-      document.getElementById('psc-is-hidden').checked = !!m.is_hidden;
+      document.getElementById('psc-is-hidden').checked = (m.trial_paused_reason && m.is_claimed) ? false : !!m.is_hidden;
 
       document.getElementById('psc-error-msg').style.display = 'none';
       document.getElementById('modal-presetup-create').style.display = 'flex';
@@ -7342,14 +7477,162 @@
     }
 
     // ── Table Rendering ─────────────────────────────────────────
+    window.merchantNeedsFollowUpOnly = false;
+    window._merchantsExplicitSort = false;
+
+    function isMerchantTrialNotApplicable(m) {
+      if (!m) return false;
+      const tier = (m.subscription_tier || m.tier || '').toLowerCase();
+      const bs = (m.billing_status || '').toLowerCase();
+      const isPaidSub = Boolean(m.stripe_subscription_id && (bs === 'active' || bs === 'pending_cancellation'));
+      const isLifetimeOrFfl = tier === 'free_for_life' || tier === 'pouf' || m.billing_cycle === 'lifetime';
+      const isDemo = Boolean(!m.is_presetup && bs === 'active' && !m.stripe_subscription_id && !m.stripe_payment_method_id && m.member_limit === null && !m.trial_days && m.billing_cycle === 'monthly');
+      return isPaidSub || isLifetimeOrFfl || isDemo;
+    }
+
+    function formatTrialTermsShort(m) {
+      if (!m) return '—';
+      if (isMerchantTrialNotApplicable(m)) return 'Not Applicable';
+      const isPs = Boolean(m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup')));
+      const cap = parseInt(isPs ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit), 10);
+      const days = parseInt(m.trial_days, 10);
+      const hasCap = Number.isFinite(cap) && cap > 0;
+      const hasDays = Number.isFinite(days) && days > 0;
+      if (hasCap && hasDays) return `${cap} members or ${days} days`;
+      if (hasCap) return `${cap} members`;
+      if (hasDays) return `${days} days`;
+      return isPs ? 'Free Forever (No Limit)' : 'On approval / Standard';
+    }
+
+    function getMerchantTrialAlert(m) {
+      if (!m) return { level: null, priority: 2, label: null };
+      if (m.trial_alert && typeof m.trial_alert.priority === 'number') return m.trial_alert;
+      const bs = (m.billing_status || '').toLowerCase();
+      const tier = (m.subscription_tier || m.tier || '').toLowerCase();
+      if (bs === 'deleted' || bs === 'cancelled' || tier === 'free_for_life' || m.billing_cycle === 'lifetime') {
+        return { level: null, priority: 2, label: null };
+      }
+      if (m.trial_paused_reason) {
+        const labels = {
+          member_cap: 'Trial Paused (Member Cap)',
+          trial_days_expired: 'Trial Paused (Days Expired)',
+          payment_failed: 'Auto-Billing Card Declined'
+        };
+        return { level: 'critical', priority: 0, label: labels[m.trial_paused_reason] || 'Trial Paused' };
+      }
+      if (bs === 'payment_failed') {
+        return { level: 'critical', priority: 0, label: 'Payment Failed — Follow Up' };
+      }
+      const hasPaidSub = Boolean(m.stripe_subscription_id && bs === 'active');
+      const isPresetup = Boolean(m.is_presetup || tier === 'presetup_50' || tier.startsWith('presetup'));
+      const cap = isPresetup ? parseInt(m.member_limit || 0, 10) : parseInt(m.billing_starts_at_member_count || 0, 10);
+      const cnt = parseInt(m.member_count || 0, 10) || 0;
+      const daysLeft = m.trial_ends_at ? Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000) : null;
+      if (!hasPaidSub && ((cap > 0 && cnt >= cap) || (daysLeft !== null && daysLeft <= 0))) {
+        return { level: 'critical', priority: 0, label: daysLeft !== null && daysLeft <= 0 ? 'Trial Days Expired' : 'Free Cap Reached' };
+      }
+      if (!hasPaidSub && ((cap > 0 && cnt >= Math.ceil(cap * 0.8)) || (daysLeft !== null && daysLeft <= 5 && daysLeft > 0))) {
+        return { level: 'warning', priority: 1, label: daysLeft !== null && daysLeft <= 5 ? `${daysLeft}d left in trial` : `${cnt}/${cap} members (≥80%)` };
+      }
+      return { level: null, priority: 2, label: null };
+    }
+
+    function toggleMerchantFollowUpFilter() {
+      window.merchantNeedsFollowUpOnly = !window.merchantNeedsFollowUpOnly;
+      const pill = document.getElementById('merchant-followup-pill');
+      if (pill) {
+        if (window.merchantNeedsFollowUpOnly) {
+          pill.style.background = '#ef4444';
+          pill.style.color = '#ffffff';
+          pill.style.borderColor = '#ef4444';
+        } else {
+          pill.style.background = 'rgba(239,68,68,0.1)';
+          pill.style.color = '#f87171';
+          pill.style.borderColor = 'rgba(239,68,68,0.45)';
+        }
+      }
+      renderTable('merchants');
+    }
+
+    async function saveMerchantTrialTerms(merchantId) {
+      const capEl = document.getElementById('editTrialMemberLimit_' + merchantId);
+      const daysEl = document.getElementById('editTrialDays_' + merchantId);
+      const endsEl = document.getElementById('editTrialEndsAt_' + merchantId);
+      const btn = document.getElementById('btnSaveTrialTerms_' + merchantId);
+
+      const capVal = capEl && capEl.value.trim() !== '' ? parseInt(capEl.value.trim(), 10) : null;
+      const daysVal = daysEl && daysEl.value.trim() !== '' ? parseInt(daysEl.value.trim(), 10) : null;
+      const endsRaw = (endsEl?.value || '').trim();
+      const endsChanged = Boolean(endsEl && endsRaw !== (endsEl.defaultValue || '').trim());
+
+      const payload = {
+        member_limit: capVal,
+        trial_days: daysVal
+      };
+      if (endsChanged) {
+        payload.trial_ends_at = endsRaw ? new Date(endsRaw + 'T23:59:59Z').toISOString() : null;
+      } else if (!daysVal && !endsRaw) {
+        payload.trial_ends_at = null;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        const res = await adminFetch(`/admin/merchants/${merchantId}/trial-terms`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.success) throw new Error(res.error || 'Failed to update trial terms');
+
+        const updateItem = (m) => {
+          if (!m) return;
+          m.member_limit = res.data.member_limit;
+          if (!m.is_presetup) m.billing_starts_at_member_count = res.data.member_limit;
+          m.trial_days = res.data.trial_days;
+          m.trial_ends_at = res.data.trial_ends_at;
+          if (res.data.unpaused) {
+            m.trial_paused_reason = null;
+            m.is_hidden = false;
+          }
+          m.trial_alert = null;
+          m.trial_alert = getMerchantTrialAlert(m);
+        };
+        updateItem(allMerchants.find(x => x.id === merchantId));
+        if (typeof _allPresetupMerchants !== 'undefined') {
+          updateItem(_allPresetupMerchants.find(x => x.id === merchantId));
+        }
+
+        renderTable('merchants');
+        if (typeof filterPresetupTable === 'function' && typeof _allPresetupMerchants !== 'undefined') {
+          filterPresetupTable();
+        }
+        showMerchantDetail(merchantId);
+        showToast(res.data.unpaused ? '✅ Trial terms updated & visibility restored' : '✅ Trial terms updated');
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Trial Terms'; }
+      }
+    }
+
     function renderTable(type) {
       let data, tbody;
       switch(type) {
         case 'merchants':
+          const visibleForFollowup = (allMerchants || []).filter(m => {
+            const bs = m.billing_status || m.status || 'active';
+            if (bs === 'deleted') return false;
+            if (m.is_presetup && !m.is_claimed) return false;
+            return getMerchantTrialAlert(m).priority < 2;
+          }).length;
+          const followBadge = document.getElementById('merchant-followup-count');
+          if (followBadge) followBadge.textContent = visibleForFollowup;
+
           data = getFilteredData('merchants');
           tbody = document.getElementById('merchants-tbody');
           tbody.innerHTML = data.map(m => {
-            const tierLabel = m.is_presetup ? `Pre-Setup (${m.member_limit || 50})`
+            const alert = getMerchantTrialAlert(m);
+            const tierLabel = m.is_presetup ? `Pre-Setup (${formatTrialTermsShort(m)})`
               : m.tier === 'tier1' ? 'Connect'
               : m.tier === 'free_for_life' ? 'Free For Life'
               : m.tier === 'online_starter' ? 'Starter'
@@ -7370,6 +7653,7 @@
             else if (m.account_blocked) { statusLabel = 'Blocked'; statusClass = 'inactive'; }
             else if (bs === 'pending_cancellation') { statusLabel = 'Pending Cancel'; statusClass = 'inactive'; }
             else if (bs === 'payment_failed') { statusLabel = 'Payment Failed'; statusClass = 'inactive'; }
+            else if (m.trial_paused_reason) { statusLabel = 'Trial Paused'; statusClass = 'inactive'; }
             else { statusLabel = 'Active'; statusClass = 'active'; }
             let billingDate = '\u2014';
             if (!isMerchantDeleted) {
@@ -7379,8 +7663,18 @@
                 billingDate = '<span style="color:#ef4444;font-weight:600;">\ud83d\udeab ' + formatDate(m.next_billing_date) + '</span>';
               } else if (m.next_billing_date) {
                 billingDate = staleDateWarn(m.next_billing_date, m);
+              } else if (m.trial_ends_at && !m.stripe_subscription_id) {
+                const dl = Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000);
+                billingDate = dl <= 0
+                  ? '<span style="color:#ef4444;font-weight:700;">⏰ Trial Expired</span>'
+                  : `<span style="color:${dl <= 5 ? '#f59e0b' : 'var(--muted)'};font-weight:700;">⏱️ ${dl}d left</span>`;
               }
             }
+            const alertLine = alert.priority === 0
+              ? `<div style="margin-top:4px;"><span style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.38);font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:800;">🚨 ${escapeHtml(alert.label || 'Follow-Up')}</span></div>`
+              : (alert.priority === 1
+                  ? `<div style="margin-top:4px;"><span style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.38);font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:800;">⚠️ ${escapeHtml(alert.label || 'Ending Soon')}</span></div>`
+                  : '');
             return `
             <tr style="cursor:pointer;" onclick="showMerchantDetail('${m.id}')">
               <td class="cb-col" onclick="event.stopPropagation()"><input type="checkbox" class="merchant-cb" data-id="${m.id}" onchange="updateBulkBar()"></td>
@@ -7391,6 +7685,7 @@
                   ${m.is_hidden ? '<span style="background:rgba(148,163,184,0.14);color:#94a3b8;border:1px solid rgba(148,163,184,0.28);font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:700;letter-spacing:0.3px;flex-shrink:0;">🙈 HIDDEN</span>' : ''}
                   ${!isMerchantDeleted ? (m.spotlight_sent_at ? `<span onclick="event.stopPropagation();annLaunchSpotlightForMerchant('${m.id}')" title="Spotlight announcement sent on ${formatDate(m.spotlight_sent_at)} — Click to re-send" style="background:rgba(107,193,122,0.15);color:#10b981;border:1px solid rgba(107,193,122,0.3);font-size:10px;padding:1px 6px;border-radius:5px;font-weight:700;cursor:pointer;flex-shrink:0;">✅ SPOTLIGHTED</span>` : `<span onclick="event.stopPropagation();annLaunchSpotlightForMerchant('${m.id}')" title="Click to compose member spotlight announcement" style="background:rgba(91,63,165,0.15);color:#a855f7;border:1px solid rgba(91,63,165,0.3);font-size:10px;padding:1px 6px;border-radius:5px;font-weight:700;cursor:pointer;flex-shrink:0;">📢 SPOTLIGHT</span>`) : ''}
                 </div>
+                ${alertLine}
               </td>
               <td>${m.location_city || m.city || '—'}</td>
               <td>${m.location_zip || '—'}</td>
@@ -7649,6 +7944,12 @@
             const merchantCutoff = new Date(Date.now() - parseInt(filters.joined) * 86400000);
             data = data.filter(m => new Date(m.created_at) >= merchantCutoff);
           }
+          if (window.merchantNeedsFollowUpOnly) {
+            data = data.filter(m => getMerchantTrialAlert(m).priority < 2);
+          }
+          if (!window._merchantsExplicitSort) {
+            data.sort((a, b) => getMerchantTrialAlert(a).priority - getMerchantTrialAlert(b).priority);
+          }
           break;
 
         case 'members':
@@ -7784,6 +8085,7 @@
 
     // ── Sorting ─────────────────────────────────────────────────
     function sortTable(type, field) {
+      if (type === 'merchants') window._merchantsExplicitSort = true;
       const key = type + '_' + field;
       const dir = sortState[key] === 'asc' ? 'desc' : 'asc';
       sortState[key] = dir;
@@ -8068,18 +8370,23 @@
 
     async function generateCommunityPromo() {
       const customCode = document.getElementById('ac-cp-custom-code').value.trim();
-      const limit = document.getElementById('ac-cp-member-limit').value;
+      const limitRaw = document.getElementById('ac-cp-member-limit').value.trim();
+      const trialDaysRaw = (document.getElementById('ac-cp-trial-days')?.value || '').trim();
       const days = document.getElementById('ac-cp-expires-days').value;
       const label = document.getElementById('ac-cp-label').value.trim();
 
-      if (!customCode || !limit || !days) {
-        return showToast('⚠️ Please fill out all community promo logic fields');
+      const limit = limitRaw ? parseInt(limitRaw, 10) : null;
+      const trialDays = trialDaysRaw ? parseInt(trialDaysRaw, 10) : null;
+
+      if (!customCode || !days || (!limit && !trialDays)) {
+        return showToast('⚠️ Enter a code name, code validity days, and at least Member Limit or Free Trial Days');
       }
 
       const payload = { 
         type: 'extended_trial',
         custom_code: customCode,
         member_limit: limit,
+        trial_days: trialDays,
         expires_in_days: days,
         label: label || null 
       };
@@ -8101,6 +8408,7 @@
         
         document.getElementById('ac-cp-custom-code').value = '';
         document.getElementById('ac-cp-member-limit').value = '';
+        if (document.getElementById('ac-cp-trial-days')) document.getElementById('ac-cp-trial-days').value = '';
         document.getElementById('ac-cp-label').value = '';
         
         showToast('✅ Community Promo Generated');
@@ -8205,7 +8513,7 @@
           }</td>
           <td style="padding:14px 12px;color:var(--muted);">${tierLabel(a.subscription_tier)}</td>
           <td style="padding:14px 12px;color:var(--muted);">${a.member_count||0}</td>
-          <td style="padding:14px 12px;color:var(--muted);">${a.billing_starts_at_member_count ? a.billing_starts_at_member_count + ' members' : 'On approval'}</td>
+          <td style="padding:14px 12px;color:var(--muted);">${formatTrialTermsShort(a)}</td>
           <td style="padding:14px 12px;">${
             a.billing_status === 'active' && !a.stripe_subscription_id && !a.stripe_payment_method_id && a.member_limit === null && a.billing_cycle === 'monthly' && a.subscription_tier !== 'free_for_life'
               ? '<span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#7c3aed22;color:#7c3aed;">🎭 Demo</span>'
@@ -8487,10 +8795,16 @@
         const statusBadge = (s) => s === 'available' ? '<span class="badge available">Available</span>' : s === 'used' ? '<span class="badge tier1">Used</span>' : '<span class="badge expired">Expired</span>';
         
         // Render Community Promos Table
+        const formatPromoTerms = (c) => {
+          if (c.member_limit && c.trial_days) return `${c.member_limit} Members or ${c.trial_days} Days`;
+          if (c.member_limit) return `${c.member_limit} Members`;
+          if (c.trial_days) return `${c.trial_days} Days`;
+          return 'Standard';
+        };
         document.getElementById('tbody-cp').innerHTML = cpCodes.map(c => `
           <tr>
             <td style="font-family:monospace;font-weight:800;color:var(--green);letter-spacing:1px">${c.code}</td>
-            <td style="font-weight:700">${c.member_limit} Members</td>
+            <td style="font-weight:700">${formatPromoTerms(c)}</td>
             <td>${c.label || '<em style="color:var(--mutedLight)">—</em>'}</td>
             <td>${statusBadge(c.status)}</td>
             <td>${fmt(c.expires_at)}</td>

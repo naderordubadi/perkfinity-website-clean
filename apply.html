@@ -1005,9 +1005,18 @@ async function applyPromo(){
       res.textContent='\u2713 Free For Life applied \u2014 no billing, ever. Unlimited members, free forever!';
       if(fflNote)fflNote.style.display='block';
     }else if(j.success&&j.data?.type==='extended_trial'){
-      promoApplied={code,member_limit:j.data.member_limit||150,isFFL:false};
+      const memLim = j.data.member_limit ? parseInt(j.data.member_limit, 10) : null;
+      const tDays = j.data.trial_days ? parseInt(j.data.trial_days, 10) : null;
+      const finalMem = (!memLim && !tDays) ? 150 : memLim;
+      promoApplied={code,member_limit:finalMem,trial_days:tDays,isFFL:false};
       res.style.cssText='display:block;background:rgba(107,193,122,.10);border:1.5px solid rgba(107,193,122,.35);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:800;color:#1e5c38;margin-top:10px';
-      res.textContent=`\u2713 Promo applied \u2014 first ${promoApplied.member_limit} members FREE before billing starts!`;
+      if (finalMem && tDays) {
+        res.textContent=`\u2713 Promo applied \u2014 first ${finalMem} members or ${tDays} days FREE (whichever comes first)!`;
+      } else if (tDays) {
+        res.textContent=`\u2713 Promo applied \u2014 first ${tDays} days FREE before billing starts!`;
+      } else {
+        res.textContent=`\u2713 Promo applied \u2014 first ${finalMem} members FREE before billing starts!`;
+      }
       if(fflNote)fflNote.style.display='none';
     }else if(j.success&&j.data?.type==='pouf'){
       if(selectedBillingCycle !== 'annual'){
@@ -1289,7 +1298,15 @@ function buildSummary(){
   html+=`<div style="background:#f8f6ff;padding:10px 14px;display:flex;align-items:center;font-size:12px;font-weight:900;color:#3F2B8A;letter-spacing:.04em">PLAN ${editBadge(2)}</div>`;
   html+=`<div style="padding:4px 14px">`;
   html+=row('Plan',tierLabel);
-  html+=row('Promo Code',promoApplied?`${promoApplied.code} (${promoApplied.member_limit} free members)`:'None');
+  const promoText = (() => {
+    if (!promoApplied) return 'None';
+    if (promoApplied.isFFL) return `${promoApplied.code} (Free For Life)`;
+    if (promoApplied.isPOUF) return `${promoApplied.code} (Pay Once Use Forever)`;
+    if (promoApplied.member_limit && promoApplied.trial_days) return `${promoApplied.code} (${promoApplied.member_limit} free members or ${promoApplied.trial_days} free days — whichever comes first)`;
+    if (promoApplied.trial_days) return `${promoApplied.code} (${promoApplied.trial_days} free days)`;
+    return `${promoApplied.code} (${promoApplied.member_limit} free members)`;
+  })();
+  html+=row('Promo Code',promoText);
 
   html+=`</div></div>`;
   html+=`<div style="border:1.5px solid rgba(230,230,240,.95);border-radius:14px;overflow:hidden;margin-bottom:12px">`;

@@ -686,16 +686,68 @@
     }
 
     // ── Merchants ────────────────────────────────────────────────────
-    const merchants = merchantsR?.data || [];
+    const rawMerchants = merchantsR?.data || [];
+    const getRepTrialAlert = (m) => {
+      if (!m) return { level: null, priority: 2, label: null, daysRemaining: null };
+      if (m.trial_alert && typeof m.trial_alert.priority === 'number') return m.trial_alert;
+      const bs = (m.billing_status || '').toLowerCase();
+      const tier = (m.tier || '').toLowerCase();
+      if (bs === 'deleted' || bs === 'cancelled' || tier === 'free_for_life' || m.billing_cycle === 'lifetime') {
+        return { level: null, priority: 2, label: null, daysRemaining: null };
+      }
+      if (m.trial_paused_reason) {
+        const map = {
+          member_cap: 'Trial Paused (Member Cap)',
+          trial_days_expired: 'Trial Paused (Days Expired)',
+          payment_failed: 'Card Declined — Paused'
+        };
+        return { level: 'critical', priority: 0, label: map[m.trial_paused_reason] || 'Trial Paused', daysRemaining: 0 };
+      }
+      if (bs === 'payment_failed') return { level: 'critical', priority: 0, label: 'Payment Failed', daysRemaining: null };
+      const hasPaidSub = Boolean(m.stripe_subscription_id && bs === 'active');
+      const isPresetup = Boolean(m.is_presetup || tier === 'presetup_50' || tier.startsWith('presetup'));
+      const cap = isPresetup ? parseInt(m.member_limit || 0, 10) : parseInt(m.billing_starts_at_member_count || 0, 10);
+      const cnt = parseInt(m.member_count || 0, 10) || 0;
+      const dl = m.trial_ends_at ? Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000) : null;
+      if (!hasPaidSub && ((cap > 0 && cnt >= cap) || (dl !== null && dl <= 0))) {
+        return { level: 'critical', priority: 0, label: dl !== null && dl <= 0 ? 'Trial Days Expired' : 'Free Cap Reached', daysRemaining: dl };
+      }
+      if (!hasPaidSub && ((cap > 0 && cnt >= Math.ceil(cap * 0.8)) || (dl !== null && dl <= 5 && dl > 0))) {
+        return { level: 'warning', priority: 1, label: dl !== null && dl <= 5 ? `${dl}d left in trial` : `${cnt}/${cap} members (≥80%)`, daysRemaining: dl };
+      }
+      return { level: null, priority: 2, label: null, daysRemaining: dl };
+    };
+    const formatRepTrialTerms = (m) => {
+      const cap = parseInt(m.is_presetup ? m.member_limit : (m.billing_starts_at_member_count || 0), 10);
+      const days = parseInt(m.trial_days || 0, 10);
+      if (cap > 0 && days > 0) return `${cap} cap / ${days}d`;
+      if (cap > 0) return `${cap} cap`;
+      if (days > 0) return `${days}d`;
+      return '';
+    };
+    const merchants = [...rawMerchants].sort((a, b) => getRepTrialAlert(a).priority - getRepTrialAlert(b).priority);
     window.allRepMerchants = merchants;
     document.getElementById('kpi-merchants').textContent = merchants.length;
     if (merchants.length) {
-      document.getElementById('merchants-content').innerHTML = `
+      const redAlerts = merchants.filter(m => getRepTrialAlert(m).priority === 0).length;
+      const amberAlerts = merchants.filter(m => getRepTrialAlert(m).priority === 1).length;
+      const followUpBanner = (redAlerts + amberAlerts > 0) ? `
+        <div style="margin-bottom:14px;padding:12px 16px;border-radius:12px;border:1.5px solid ${redAlerts > 0 ? 'rgba(239,68,68,0.45)' : 'rgba(245,158,11,0.45)'};background:${redAlerts > 0 ? 'rgba(239,68,68,0.08)' : 'rgba(245,158,11,0.08)'};display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;">
+          <div>
+            <strong>${redAlerts > 0 ? '🚨 Follow-Up Needed:' : '⚠️ Trial Milestones Approaching:'}</strong>
+            ${redAlerts > 0 ? `<span style="color:#dc2626;font-weight:800;margin-left:6px;">${redAlerts} Critical (Red)</span>` : ''}
+            ${amberAlerts > 0 ? `<span style="color:#d97706;font-weight:800;margin-left:8px;">${amberAlerts} Ending Soon (Amber)</span>` : ''}
+          </div>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:600;">Pinned to top of your merchant list</span>
+        </div>` : '';
+
+      document.getElementById('merchants-content').innerHTML = `${followUpBanner}
         <div style="overflow-x:auto;">
           <table class="tbl">
-            <thead><tr><th>Business</th><th>Tier</th><th>Type</th><th>Pay Frequency</th><th>Est. Gross</th><th>Est. Commission</th><th>Status</th><th>Members</th><th>Since</th>${window._roiRepsEnabled ? '<th>Actions</th>' : ''}</tr></thead>
+            <thead><tr><th>Business</th><th>Tier</th><th>Type</th><th>Pay Frequency</th><th>Est. Gross</th><th>Est. Commission</th><th>Status</th><th>Members / Trial</th><th>Since</th>${window._roiRepsEnabled ? '<th>Actions</th>' : ''}</tr></thead>
             <tbody>
               ${merchants.map(m => {
+                const alert = getRepTrialAlert(m);
                 const tierMap = { tier1:'Starter', free_for_life:'Free For Life', online_starter:'Starter', online_growth:'Growth', online_scale:'Scale', enterprise:'Enterprise', trial:'Starter', free_trial:'Starter', presetup_50: 'Pre-Setup' };
                 const typeMap = { monthly:'Monthly', annual:'Annual', lifetime:'POUF' };
                 let freq = (m.billing_cycle === 'monthly') ? 'Recurring' : (m.billing_cycle === 'lifetime' || m.billing_cycle === 'annual') ? 'Single' : '—';
@@ -720,25 +772,43 @@
                 const grossFmt = isPresetupUnclaimed ? '<span style="color:#b45309;font-size:11px;font-weight:600;">$0 (Pre-Setup)</span>' : (estGross ? `$${estGross.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}` : '—');
                 const commFmt = isPresetupUnclaimed ? '<span style="color:#b45309;font-size:11px;font-weight:600;">$0 (Pre-Setup)</span>' : (estComm ? `$${estComm.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}` : '—');
 
-                const displayStatus = isPresetupUnclaimed ? 'UNCLAIMED' : ((m.application_status === 'pending') ? 'PENDING' : (m.billing_status || '—').toUpperCase());
+                const displayStatus = isPresetupUnclaimed ? 'UNCLAIMED' : (m.trial_paused_reason ? 'PAUSED' : ((m.application_status === 'pending') ? 'PENDING' : (m.billing_status || '—').toUpperCase()));
                 const badgeClass = isPresetupUnclaimed ? 'pending' : (displayStatus === 'ACTIVE' ? 'active' : displayStatus === 'PENDING' ? 'pending' : 'inactive');
 
                 const contactEmail = m.owner_email || m.public_email || '';
                 const isPresetup = m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'));
-                const displayTier = isPresetup ? `Pre-Setup (${m.member_limit || 50})` : (tierMap[m.tier] || (m.tier||'—').toUpperCase());
+                const termsShort = formatRepTrialTerms(m);
+                const displayTier = isPresetup
+                  ? `Pre-Setup (${termsShort || 'Unlimited'})`
+                  : ((tierMap[m.tier] || (m.tier||'—').toUpperCase()) + (!m.stripe_subscription_id && termsShort ? ` (${termsShort})` : ''));
+                const alertTag = alert.priority === 0
+                  ? `<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(239,68,68,0.14);color:#dc2626;border:1px solid rgba(239,68,68,0.35);font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:800;">🚨 ${alert.label || 'Follow-Up Needed'}</span></div>`
+                  : (alert.priority === 1
+                      ? `<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(245,158,11,0.14);color:#d97706;border:1px solid rgba(245,158,11,0.35);font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:800;">⚠️ ${alert.label || 'Ending Soon'}</span></div>`
+                      : '');
+                const effectiveCap = isPresetup ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit);
+                const memDisplay = effectiveCap && !m.stripe_subscription_id ? `${m.member_count || 0} / ${effectiveCap}` : `${m.member_count || 0}`;
+                const daysSub = (m.trial_days && !m.stripe_subscription_id)
+                  ? (m.trial_ends_at
+                      ? (() => {
+                          const dl = Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000);
+                          return dl <= 0 ? '<div style="font-size:10.5px;color:#dc2626;font-weight:700;">⏰ Expired</div>' : `<div style="font-size:10.5px;color:${dl <= 5 ? '#d97706' : 'var(--muted)'};font-weight:600;">⏱️ ${dl}d left</div>`;
+                        })()
+                      : `<div style="font-size:10.5px;color:var(--muted);">⏱️ ${m.trial_days}d on claim</div>`)
+                  : '';
 
                 return `<tr>
-                  <td style="font-weight:700;">${m.business_name || '—'}</td>
+                  <td style="font-weight:700;">${m.business_name || '—'}${alertTag}</td>
                   <td><span class="badge badge-${m.tier}">${displayTier}</span></td>
                   <td><span style="font-size:12px;font-weight:700;color:var(--muted);">${typeMap[m.billing_cycle] || (m.billing_cycle||'—').toUpperCase()}</span></td>
                   <td><span style="font-size:12px;font-weight:700;color:var(--muted);">${freq}</span></td>
                   <td style="font-size:12px;font-weight:700;">${grossFmt}</td>
                   <td style="font-size:12px;font-weight:800;color:#22c55e;">${commFmt}</td>
                   <td><span class="badge badge-${badgeClass}">${displayStatus}</span></td>
-                  <td style="font-size:12px;font-weight:700;color:var(--text);">${m.member_count || 0}</td>
+                  <td style="font-size:12px;font-weight:700;color:var(--text);">${memDisplay}${daysSub}</td>
                   <td style="color:var(--muted);">${fmtDate(m.attributed_at)}</td>
                   ${window._roiRepsEnabled ? `<td>
-                    <button onclick="openMerchantTrafficModal('${m.merchant_id}', '${encodeURIComponent(m.business_name || '')}', '${m.tier || ''}', '${encodeURIComponent(contactEmail)}', ${m.member_limit || 50})" style="padding:6px 12px;border-radius:8px;border:1px solid #7c5cc2;background:rgba(124,92,194,0.12);color:#7c5cc2;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;transition:all 0.2s ease;">
+                    <button onclick="openMerchantTrafficModal('${m.merchant_id}', '${encodeURIComponent(m.business_name || '')}', '${m.tier || ''}', '${encodeURIComponent(contactEmail)}', ${m.member_limit || 'null'}, ${m.trial_days || 'null'})" style="padding:6px 12px;border-radius:8px;border:1px solid #7c5cc2;background:rgba(124,92,194,0.12);color:#7c5cc2;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;transition:all 0.2s ease;">
                       📊 Traffic &amp; ROI
                     </button>
                   </td>` : ''}
@@ -1227,7 +1297,7 @@
   window.currentTrafficPeriod = '30d';
   window.currentTrafficMetrics = null;
 
-  async function openMerchantTrafficModal(merchantId, encodedName, tier, encodedEmail, memberLimit = 50) {
+  async function openMerchantTrafficModal(merchantId, encodedName, tier, encodedEmail, memberLimit = null, trialDays = null) {
     if (window._roiRepsEnabled === false) {
       showToast('⚠️ Traffic & ROI feature is currently disabled.');
       return;
@@ -1249,7 +1319,8 @@
       enterprise: 'Enterprise'
     };
     const isPresetup = tier === 'presetup_50' || (tier && tier.startsWith('presetup'));
-    const displayTier = isPresetup ? `Pre-Setup (${memberLimit || 50})` : (tierMap[tier] || (tier ? tier.toUpperCase() : 'STARTER'));
+    const presetupTerms = (memberLimit && trialDays) ? `${memberLimit} cap / ${trialDays}d` : (memberLimit ? `${memberLimit} cap` : (trialDays ? `${trialDays}d` : 'Unlimited'));
+    const displayTier = isPresetup ? `Pre-Setup (${presetupTerms})` : (tierMap[tier] || (tier ? tier.toUpperCase() : 'STARTER'));
 
     window.currentTrafficMerchant = {
       id: merchantId,
@@ -1257,6 +1328,7 @@
       tier: tier,
       displayTier: displayTier,
       memberLimit: memberLimit,
+      trialDays: trialDays,
       email: merchantEmail
     };
     window.currentTrafficPeriod = '30d';

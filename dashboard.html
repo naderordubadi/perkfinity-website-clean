@@ -2291,9 +2291,10 @@
 
       <!-- ─── PRE-SETUP HYBRID FREE TURNKEY SCENE (TASK 8) ─── -->
       <div id="scene-presetup-hybrid" class="scene" style="display:none">
-        <div class="alert alert-success">
+        <div id="psh-paused-banner" style="display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.55;"></div>
+        <div class="alert alert-success" id="psh-top-alert">
           <span class="icon">🏬</span>
-          <div>Your <strong>Turnkey Hybrid Plan</strong> is active! Free tier with dynamic capacity.</div>
+          <div>Your <strong>Turnkey Hybrid Plan</strong> is active! Free tier with dynamic trial capacity.</div>
         </div>
         <div class="billing-section">
           <h3>Your Plan</h3>
@@ -2315,6 +2316,14 @@
                 <div class="usage-fill" id="psh-usage-fill" style="width:0%"></div>
               </div>
               <div class="usage-note" id="psh-usage-note">📊 50 free member capacity</div>
+              <div id="psh-days-widget" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(31,32,48,.12);">
+                <div style="font-size:13px;font-weight:700;color:var(--muted)">Free Trial Days</div>
+                <div class="usage-count" id="psh-days-count">0 <span>days left</span></div>
+                <div class="usage-bar">
+                  <div class="usage-fill" id="psh-days-fill" style="width:0%;background:linear-gradient(90deg,#7c3aed,#5b3fa5);"></div>
+                </div>
+                <div class="usage-note" id="psh-days-note">⏱️ Time remaining in free trial</div>
+              </div>
             </div>
           </div>
         </div>
@@ -5152,10 +5161,15 @@
         }
 
         // ── Online brand: promo threshold billing display ─────────
-        if (['online', 'hybrid'].includes(d.business_presence) && d.billing_starts_at_member_count) {
-          const threshold = d.billing_starts_at_member_count;
+        if (['online', 'hybrid'].includes(d.business_presence) && !d.is_presetup && d.tier !== 'presetup_50' && !d.has_subscription && (d.billing_starts_at_member_count || d.trial_ends_at || d.trial_days)) {
+          const threshold = d.billing_starts_at_member_count || null;
           const current = d.member_count || 0;
-          const pct = Math.min(100, Math.round((current / threshold) * 100));
+          const pct = threshold ? Math.min(100, Math.round((current / threshold) * 100)) : 0;
+          const trialDaysTotal = d.trial_days || null;
+          const daysLeft = d.trial_ends_at ? Math.max(0, Math.ceil((new Date(d.trial_ends_at).getTime() - Date.now()) / 86400000)) : trialDaysTotal;
+          const daysUsed = (trialDaysTotal && daysLeft !== null) ? Math.max(0, trialDaysTotal - daysLeft) : 0;
+          const daysPct = (trialDaysTotal && daysLeft !== null) ? Math.min(100, Math.round((daysUsed / trialDaysTotal) * 100)) : 0;
+
           document.querySelectorAll('.scene').forEach(s => s.style.display = 'none');
           const promoEl = document.getElementById('scene-online-promo');
           if (promoEl) {
@@ -5165,7 +5179,7 @@
             const limitEl = promoEl.querySelector('.promo-member-limit');
             if (bar) bar.style.width = pct + '%';
             if (countEl) countEl.textContent = current;
-            if (limitEl) limitEl.textContent = threshold;
+            if (limitEl) limitEl.textContent = threshold || '∞';
           } else {
             const billingWrap = document.querySelector('.billing-wrap') || document.querySelector('[id^="scene-"]')?.parentElement;
             if (billingWrap) {
@@ -5199,17 +5213,48 @@
                     onclick="document.getElementById('promo-upgrade-warning').style.display='none';document.getElementById('promo-upgrade-link').style.display=''">Never Mind</button>
                 </div>` : '';
 
-              billingWrap.innerHTML = `
-                <div style="background:#fff;border:1px solid rgba(230,230,240,.95);border-radius:20px;padding:32px 28px;max-width:640px;margin:0 auto;box-shadow:0 10px 22px rgba(27,27,45,.08);">
-                  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#5B3FA5;margin-bottom:8px;">Online Business — Promo Billing</div>
-                  <div style="font-size:22px;font-weight:800;color:#3F2B8A;margin-bottom:4px;">Free Until ${threshold} Members</div>
-                  <p style="font-size:14px;color:rgba(31,32,48,.65);font-weight:700;margin:0 0 24px;">Your subscription activates automatically when you reach <strong>${threshold} members</strong>. You have <strong>${current}</strong> members so far.</p>
+              const headlineText = (threshold && trialDaysTotal)
+                ? `Free Until ${threshold} Members or ${trialDaysTotal} Days (Whichever Comes First)`
+                : (threshold ? `Free Until ${threshold} Members` : `Free for ${trialDaysTotal} Days`);
+              const subCopy = (threshold && trialDaysTotal)
+                ? `Your subscription activates automatically when you reach <strong>${threshold} members</strong> OR on <strong>${d.trial_ends_at ? new Date(d.trial_ends_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : trialDaysTotal + ' days'}</strong> — whichever comes first.`
+                : (threshold
+                    ? `Your subscription activates automatically when you reach <strong>${threshold} members</strong>. You have <strong>${current}</strong> members so far.`
+                    : `Your subscription activates automatically after <strong>${trialDaysTotal} free days</strong> (${d.trial_ends_at ? new Date(d.trial_ends_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : daysLeft + ' days remaining'}).`);
+
+              const pausedBanner = d.trial_paused_reason ? `
+                <div style="background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:13px;line-height:1.5;">
+                  <strong>🚨 Trial Paused — Action Required.</strong> Your public Perkfinity storefront &amp; new member signups are paused (${d.trial_paused_reason === 'payment_failed' ? 'card declined during automatic billing' : 'free trial ended'}). Update your payment method below to reactivate immediately.
+                </div>` : '';
+
+              const membersProgressHtml = threshold ? `
+                <div style="margin-bottom:18px;">
                   <div style="background:rgba(91,63,165,.06);border-radius:12px;overflow:hidden;height:12px;margin-bottom:8px;">
                     <div style="width:${pct}%;height:100%;background:linear-gradient(135deg,#5B3FA5,#7A57D6);border-radius:12px;transition:width .4s ease;"></div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:rgba(31,32,48,.55);margin-bottom:28px;">
-                    <span>${current} members</span><span>${threshold} members (billing starts)</span>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:rgba(31,32,48,.55);">
+                    <span>${current} members joined</span><span>${threshold} members (billing starts)</span>
                   </div>
+                </div>` : '';
+
+              const daysProgressHtml = (d.trial_ends_at || trialDaysTotal) ? `
+                <div style="margin-bottom:24px;">
+                  <div style="background:rgba(124,58,237,.08);border-radius:12px;overflow:hidden;height:12px;margin-bottom:8px;">
+                    <div style="width:${daysPct}%;height:100%;background:linear-gradient(135deg,#7c3aed,#a855f7);border-radius:12px;transition:width .4s ease;"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:rgba(31,32,48,.55);">
+                    <span>⏱️ ${daysLeft !== null ? daysLeft + ' days remaining' : 'Trial timer active'}</span><span>${trialDaysTotal ? trialDaysTotal + ' days total' : 'Trial end'}</span>
+                  </div>
+                </div>` : '';
+
+              billingWrap.innerHTML = `
+                <div style="background:#fff;border:1px solid rgba(230,230,240,.95);border-radius:20px;padding:32px 28px;max-width:640px;margin:0 auto;box-shadow:0 10px 22px rgba(27,27,45,.08);">
+                  ${pausedBanner}
+                  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#5B3FA5;margin-bottom:8px;">Online Business — Flexible Free Trial</div>
+                  <div style="font-size:22px;font-weight:800;color:#3F2B8A;margin-bottom:6px;">${headlineText}</div>
+                  <p style="font-size:14px;color:rgba(31,32,48,.65);font-weight:700;margin:0 0 22px;">${subCopy}</p>
+                  ${membersProgressHtml}
+                  ${daysProgressHtml}
                   <hr style="border:none;border-top:1px solid rgba(230,230,240,.8);margin:0 0 20px;">
                   <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:rgba(31,32,48,.4);margin-bottom:12px;">Manage</div>
                   <div class="action-link" onclick="goToCustomerPortal()">
@@ -5387,25 +5432,77 @@
           const memberLimit = d.member_limit || 100;
 
           if (sceneName === 'presetup-hybrid') {
-            const mLimit = d.member_limit || 50;
+            const mLimit = d.member_limit ? parseInt(d.member_limit, 10) : null;
             const mCount = d.member_count || 0;
-            const subtextEl = document.getElementById('psh-price-subtext');
-            if (subtextEl) subtextEl.innerText = `until ${mLimit} members`;
-            const featEl = document.getElementById('psh-feature-limit');
-            if (featEl) featEl.innerText = `Free Tier — up to ${mLimit} active members`;
-            const countEl = document.getElementById('psh-usage-count');
-            if (countEl) countEl.innerHTML = `${mCount} <span>/ ${mLimit}</span>`;
-            const fillEl = document.getElementById('psh-usage-fill');
-            if (fillEl) {
-              let pct = (mCount / mLimit) * 100;
-              if (pct > 100) pct = 100;
-              fillEl.style.width = pct + "%";
+            const tDays = d.trial_days ? parseInt(d.trial_days, 10) : null;
+            const tEnds = d.trial_ends_at ? new Date(d.trial_ends_at) : null;
+
+            const pausedBanner = document.getElementById('psh-paused-banner');
+            const topAlert = document.getElementById('psh-top-alert');
+            if (pausedBanner) {
+              if (d.trial_paused_reason) {
+                const reasonDesc = d.trial_paused_reason === 'trial_days_expired'
+                  ? 'Your free trial period has ended.'
+                  : `You reached your free capacity of ${mLimit || mCount} members.`;
+                pausedBanner.innerHTML = `<strong>🚨 Public SEO Listing &amp; New Member Signups Paused:</strong> ${reasonDesc} Existing members can still redeem their saved welcome offer &amp; perks in-store. Upgrade your plan below to immediately restore public directory visibility and unlimited new signups.`;
+                pausedBanner.style.display = 'block';
+                if (topAlert) topAlert.style.display = 'none';
+              } else {
+                pausedBanner.style.display = 'none';
+                if (topAlert) topAlert.style.display = 'flex';
+              }
             }
+
+            const subtextEl = document.getElementById('psh-price-subtext');
+            if (subtextEl) {
+              if (mLimit && tDays) subtextEl.innerText = `until ${mLimit} members or ${tDays} days (whichever comes first)`;
+              else if (tDays) subtextEl.innerText = `for ${tDays} days (unlimited members)`;
+              else if (mLimit) subtextEl.innerText = `until ${mLimit} members`;
+              else subtextEl.innerText = `no member or day limit`;
+            }
+            const featEl = document.getElementById('psh-feature-limit');
+            if (featEl) {
+              if (mLimit && tDays) featEl.innerText = `Free Tier — up to ${mLimit} active members or ${tDays} days`;
+              else if (tDays) featEl.innerText = `Free Tier — ${tDays}-day full trial (unlimited members)`;
+              else if (mLimit) featEl.innerText = `Free Tier — up to ${mLimit} active members`;
+              else featEl.innerText = `Free Tier — unlimited active members (no expiration)`;
+            }
+
+            const countEl = document.getElementById('psh-usage-count');
+            const fillEl = document.getElementById('psh-usage-fill');
             const noteEl = document.getElementById('psh-usage-note');
-            if (noteEl) {
-              let diff = mLimit - mCount;
-              if (diff < 0) diff = 0;
-              noteEl.innerHTML = `📊 ${diff} more free member capacity remaining`;
+            if (mLimit) {
+              if (countEl) countEl.innerHTML = `${mCount} <span>/ ${mLimit}</span>`;
+              if (fillEl) fillEl.style.width = Math.min(100, (mCount / mLimit) * 100) + '%';
+              if (noteEl) noteEl.innerHTML = `📊 ${Math.max(0, mLimit - mCount)} more free member capacity remaining`;
+            } else {
+              if (countEl) countEl.innerHTML = `${mCount} <span>active</span>`;
+              if (fillEl) fillEl.style.width = '100%';
+              if (noteEl) noteEl.innerHTML = tDays ? `📊 Unlimited members during your ${tDays}-day trial` : `📊 Unlimited free member capacity`;
+            }
+
+            const daysWidget = document.getElementById('psh-days-widget');
+            if (daysWidget) {
+              if (tDays || tEnds) {
+                daysWidget.style.display = 'block';
+                const dCountEl = document.getElementById('psh-days-count');
+                const dFillEl = document.getElementById('psh-days-fill');
+                const dNoteEl = document.getElementById('psh-days-note');
+                if (tEnds) {
+                  const dl = Math.max(0, Math.ceil((tEnds.getTime() - Date.now()) / 86400000));
+                  const tot = tDays || dl || 1;
+                  const usedPct = Math.min(100, Math.max(0, Math.round(((tot - dl) / tot) * 100)));
+                  if (dCountEl) dCountEl.innerHTML = `${dl} <span>/ ${tot} days left</span>`;
+                  if (dFillEl) dFillEl.style.width = usedPct + '%';
+                  if (dNoteEl) dNoteEl.innerHTML = dl <= 0 ? '⏰ Trial days expired — upgrade below' : `📅 Ends ${tEnds.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+                } else {
+                  if (dCountEl) dCountEl.innerHTML = `${tDays} <span>days</span>`;
+                  if (dFillEl) dFillEl.style.width = '0%';
+                  if (dNoteEl) dNoteEl.innerHTML = '⏱️ Clock starts when your account is claimed';
+                }
+              } else {
+                daysWidget.style.display = 'none';
+              }
             }
           }
 
