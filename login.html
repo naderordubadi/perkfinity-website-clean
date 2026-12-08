@@ -232,7 +232,8 @@
             errorBox.style.display = 'block';
           } else {
             localStorage.removeItem('perkfinity_setup_incomplete');
-            window.location.href = '/dashboard';
+            const tabParam = new URLSearchParams(window.location.search).get('tab');
+            window.location.href = tabParam ? `/dashboard?tab=${encodeURIComponent(tabParam)}` : '/dashboard';
           }
         } else {
           throw new Error(data.message || 'Invalid email or password');

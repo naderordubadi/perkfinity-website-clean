@@ -1219,36 +1219,47 @@
             </div>
           </div>
 
-          <!-- Section 6: Dynamic Member Cap & Free Trial Days & Pre-Grants -->
+          <!-- Section 6: Dynamic Member Cap & Free Trial Days & Card-on-Claim -->
           <div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:14px;padding:16px 18px;margin-bottom:20px;">
             <div style="font-size:13px;font-weight:800;color:#5b21b6;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
-              <span>⚡</span> 6. Free Trial Terms (Members / Days) &amp; VIP Pre-Grants
+              <span>⚡</span> 6. Card on Claim, Free Trial Terms &amp; VIP Pre-Grants
+            </div>
+            <div style="background:#ffffff;border:1.5px solid #c4b5fd;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+              <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin:0;">
+                <input type="checkbox" id="psc-require-card" checked onchange="onPresetupRequireCardChange()" style="width:18px;height:18px;margin-top:2px;accent-color:var(--purple);flex-shrink:0;"/>
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:#1e1b4b;">💳 Require Payment Card on Claim <span style="background:#ede9fe;color:#5b21b6;font-size:10.5px;padding:2px 7px;border-radius:999px;margin-left:4px;">DEFAULT ON</span></div>
+                  <div style="font-size:11.5px;color:#475569;line-height:1.45;margin-top:3px;">
+                    <strong>ON:</strong> Merchant completes 2-step Claim — defaults to <strong>[0d] Pay Now</strong> (charges Starter Monthly $149/mo or Annual $1,519.80/yr immediately on Claim), or select 30–90 free trial days ($0 due today).<br>
+                    <strong>OFF:</strong> Waives card at Claim (defaults to 60-day free trial; store pauses cleanly when trial ends).
+                  </div>
+                </div>
+              </label>
             </div>
             <div style="margin-bottom:14px;">
-              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Custom Free Member Cap <span style="color:#64748b;font-weight:500;">(choose No Limit for unlimited members)</span></label>
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin-bottom:8px;">
-                <button type="button" onclick="setCapPreset('')" class="btn-cap-preset" data-val="" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#64748b;white-space:nowrap;">[No Limit]</button>
-                <button type="button" onclick="setCapPreset(25)" class="btn-cap-preset" data-val="25" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[25] High-Ticket</button>
-                <button type="button" onclick="setCapPreset(50)" class="btn-cap-preset active" data-val="50" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);white-space:nowrap;">[50] Standard</button>
-                <button type="button" onclick="setCapPreset(100)" class="btn-cap-preset" data-val="100" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[100] High-Traffic</button>
-                <input type="number" id="psc-member-limit" value="50" min="1" max="5000" placeholder="No Limit" oninput="updateCapPresetHighlight(this.value)" style="width:90px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
+              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Member Capacity Limit <span style="color:#64748b;font-weight:500;">(defaults to 500-member Starter limit; custom caps pause new joins without surprise early charges)</span></label>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" onclick="setCapPreset(500)" class="btn-cap-preset active" data-val="500" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);white-space:nowrap;">[Starter 500 (Default)]</button>
+                <button type="button" onclick="setCapPreset(25)" class="btn-cap-preset" data-val="25" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[25] Special Cap</button>
+                <button type="button" onclick="setCapPreset(50)" class="btn-cap-preset" data-val="50" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[50] Special Cap</button>
+                <input type="number" id="psc-member-limit" value="500" min="1" max="5000" placeholder="No Limit" oninput="updateCapPresetHighlight(this.value)" style="width:84px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
                 <span style="font-size:12px;color:#64748b;white-space:nowrap;">Members</span>
               </div>
             </div>
             <div style="margin-bottom:14px;">
-              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Free Trial Days <span style="color:#64748b;font-weight:500;">(whichever comes first if paired with Member Cap; clock starts on Claim)</span></label>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
-                <button type="button" onclick="setTrialDaysPreset('')" class="btn-days-preset active" data-val="" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);">[No Limit]</button>
-                <button type="button" onclick="setTrialDaysPreset(30)" class="btn-days-preset" data-val="30" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[30d] 1 Mo</button>
-                <button type="button" onclick="setTrialDaysPreset(60)" class="btn-days-preset" data-val="60" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[60d] 2 Mo</button>
-                <button type="button" onclick="setTrialDaysPreset(90)" class="btn-days-preset" data-val="90" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[90d] 3 Mo</button>
-                <button type="button" onclick="setTrialDaysPreset(180)" class="btn-days-preset" data-val="180" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;">[180d] 6 Mo</button>
-                <input type="number" id="psc-trial-days" value="" min="1" max="365" placeholder="No Limit" oninput="updateTrialDaysPresetHighlight(this.value)" style="width:95px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
-                <span style="font-size:12px;color:#64748b;">Days</span>
+              <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">Free Trial Days <span style="color:#64748b;font-weight:500;">(defaults to [0d] Pay Now = bill immediately on Claim; or pick free trial days)</span></label>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                <button type="button" id="psc-days-nolimit-btn" onclick="setTrialDaysPreset('')" class="btn-days-preset" data-val="" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[No Limit / FFL]</button>
+                <button type="button" id="psc-days-paynow-btn" onclick="setTrialDaysPreset(0)" class="btn-days-preset active" data-val="0" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:800;border:1.5px solid var(--purple);background:rgba(139,92,246,0.1);cursor:pointer;color:var(--purple);white-space:nowrap;">[0d] Pay Now</button>
+                <button type="button" onclick="setTrialDaysPreset(30)" class="btn-days-preset" data-val="30" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[30d] 1 Mo</button>
+                <button type="button" onclick="setTrialDaysPreset(60)" class="btn-days-preset" data-val="60" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[60d] 2 Mo</button>
+                <button type="button" onclick="setTrialDaysPreset(90)" class="btn-days-preset" data-val="90" style="padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;border:1.5px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;white-space:nowrap;">[90d] 3 Mo</button>
+                <input type="number" id="psc-trial-days" value="0" min="0" max="365" placeholder="No Limit" oninput="updateTrialDaysPresetHighlight(this.value)" style="width:72px;padding:6px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;font-weight:700;text-align:center;"/>
+                <span style="font-size:12px;color:#64748b;white-space:nowrap;">Days</span>
               </div>
-              <div style="font-size:11px;color:#64748b;">Choose <strong>No Limit</strong> on either row to use only the other; if both have limits, whichever comes first applies.</div>
-              <div id="psc-free-forever-warn" style="display:none;margin-top:8px;padding:8px 12px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:8px;font-size:12px;font-weight:700;color:#92400e;">
-                ⚠️ Both set to <strong>No Limit</strong> = <strong>Free Forever</strong> (store will never pause or trigger upgrade alerts).
+              <div id="psc-card-days-required-note" style="font-size:11.5px;color:#5b21b6;font-weight:600;margin-top:4px;">🔒 Choose <strong>[0d] Pay Now</strong> to bill Starter immediately on Claim, or set trial days (e.g. 60d) for a $0-due-today free trial.</div>
+              <div id="psc-free-forever-warn" style="display:none;margin-top:8px;padding:10px 12px;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;font-size:12px;font-weight:700;color:#991b1b;line-height:1.45;">
+                🚨 <strong>FREE-FOR-LIFE WARNING:</strong> Card on Claim is OFF and both Trial Days &amp; Member Limit are blank. This business will receive <strong>UNLIMITED Free-For-Life</strong> access and will <strong>NEVER</strong> pause or be billed. Set Trial Days (e.g. 60d) unless intentionally granting Free-For-Life!
               </div>
             </div>
 
@@ -1275,7 +1286,7 @@
           <div id="psc-error-msg" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;"></div>
 
           <div style="display:flex;justify-content:flex-end;gap:12px;">
-            <button type="button" onclick="closePresetupModal()" class="toolbar-btn" style="padding:10px 22px;">Cancel</button>
+            <button type="button" onclick="closePresetupModal(true)" class="toolbar-btn" style="padding:10px 22px;">Cancel</button>
             <button type="submit" id="psc-submit-btn" class="btn btn-purple" style="padding:10px 28px;font-weight:800;background:var(--purple);color:#fff;border:none;border-radius:10px;cursor:pointer;">
               🚀 Create Turnkey Profile &amp; Generate Print
             </button>
@@ -1746,6 +1757,7 @@
           <input type="text" class="toolbar-search" id="presetup-search" placeholder="Search store name, category, city, zip..." oninput="filterPresetupTable()" style="min-width:240px;"/>
           <select class="toolbar-select" id="presetup-filter-claimed" onchange="filterPresetupTable()">
             <option value="unclaimed" selected>⏳ Unclaimed Only</option>
+            <option value="awaiting_card">💳 Awaiting Card (Step 1 Done)</option>
             <option value="claimed">✅ Claimed Only</option>
             <option value="">All Statuses</option>
           </select>
@@ -2629,11 +2641,11 @@
                 <input type="text" class="form-input" id="ac-cp-custom-code" placeholder="Enter custom code text..." style="text-transform:uppercase"/>
               </div>
               <div style="display:flex;gap:12px;flex-wrap:wrap">
-                <div class="form-group" style="flex:1;min-width:130px;margin-bottom:0">
-                  <label class="form-label">Member Limit <span style="color:var(--mutedLight);font-weight:400">(opt.)</span></label>
-                  <input type="number" class="form-input" id="ac-cp-member-limit" placeholder="e.g. 25" min="1"/>
+                <div class="form-group" style="flex:1;min-width:140px;margin-bottom:0">
+                  <label class="form-label">Member Limit <span style="color:var(--mutedLight);font-weight:400">(blank = 500)</span></label>
+                  <input type="number" class="form-input" id="ac-cp-member-limit" placeholder="500 (Plan Default)" min="1"/>
                   <div style="display:flex;gap:6px;margin-top:6px;">
-                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=5">5</button>
+                    <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=''">500 Default</button>
                     <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=25">25</button>
                     <button type="button" class="toolbar-btn" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('ac-cp-member-limit').value=50">50</button>
                   </div>
@@ -2652,7 +2664,7 @@
                   <input type="number" class="form-input" id="ac-cp-expires-days" placeholder="e.g. 30" min="1" value="30"/>
                 </div>
               </div>
-              <div style="font-size:11px;color:var(--mutedLight);margin-top:6px;">Set Member Limit, Free Trial Days, or both (whichever comes first).</div>
+              <div style="font-size:11px;color:var(--mutedLight);margin-top:6px;">Leave Member Limit blank for standard plan ceiling (500 Starter / 2,500 Growth); custom caps pause joins at the cap without early auto-charges.</div>
               <div class="form-group" style="margin-top:12px">
                 <label class="form-label">Internal Note <span style="color:var(--mutedLight);font-weight:400">(e.g. Irvine Community Launch)</span></label>
                 <input type="text" class="form-input" id="ac-cp-label" placeholder="Note" maxlength="100"/>
@@ -3268,7 +3280,10 @@
       document.getElementById('detail-title').textContent = m.business_name || 'Merchant Details';
 
       let tierLabel = '—';
-      if (m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'))) tierLabel = `Pre-Setup (${formatTrialTermsShort(m)})`;
+      if (m.tier === 'online_starter' && m.stripe_subscription_id) tierLabel = m.is_presetup ? 'Starter (Claimed Pre-Setup)' : 'Starter';
+      else if (m.tier === 'online_growth' && m.stripe_subscription_id) tierLabel = m.is_presetup ? 'Growth (Claimed Pre-Setup)' : 'Growth';
+      else if (m.tier === 'online_scale' && m.stripe_subscription_id) tierLabel = m.is_presetup ? 'Scale (Claimed Pre-Setup)' : 'Scale';
+      else if (m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'))) tierLabel = `Pre-Setup (${formatTrialTermsShort(m)})`;
       else if (m.tier === 'tier1') tierLabel = 'Connect';
       else if (m.tier === 'free_for_life') tierLabel = 'Free For Life';
       else if (m.tier === 'online_starter') tierLabel = 'Starter';
@@ -3378,8 +3393,10 @@
           ${infoRow('Status', statusLabel)}
           ${infoRow('Billing Status', m.billing_status ? m.billing_status.charAt(0).toUpperCase() + m.billing_status.slice(1).replace('_', ' ') : '—')}
           ${infoRow('Member Limit', m.member_limit || 'Unlimited')}
+          ${m.is_presetup ? infoRow('Card on Claim', m.require_card_on_claim ? '<span style="color:#5b21b6;font-weight:800;">💳 Required on Claim (Starter)</span>' : '<span style="color:#64748b;font-weight:700;">🔓 Skipped (No Card Required)</span>') : ''}
+          ${isAdminPresetupAwaitingCard(m) ? infoRow('Claim Progress', '<span style="color:#d97706;font-weight:800;">💳 Step 1 Saved — Awaiting Card</span>') : ''}
           ${infoRow('Trial Terms', isMerchantTrialNotApplicable(m) ? '<span style="color:#64748b;font-weight:700;">Not Applicable — Active Paid / Lifetime Plan</span>' : formatTrialTermsShort(m))}
-          ${infoRow('Trial Ends At', isMerchantTrialNotApplicable(m) ? 'Not Applicable' : (m.trial_ends_at ? formatDate(m.trial_ends_at) : (m.is_presetup && !m.is_claimed && m.trial_days ? `${m.trial_days} days (clock starts on claim)` : '—')))}
+          ${infoRow('Trial Ends At', isMerchantTrialNotApplicable(m) ? 'Not Applicable' : (m.trial_ends_at ? formatDate(m.trial_ends_at) : (m.is_presetup && !m.is_claimed && m.trial_days !== null && m.trial_days !== undefined ? (Number(m.trial_days) === 0 ? 'Immediate Billing on Claim (0d trial)' : `${m.trial_days} days (clock starts on claim)`) : '—')))}
           ${m.trial_paused_reason ? infoRow('Trial Paused Reason', `<span style="color:#dc2626;font-weight:800;">🚨 ${escapeHtml(m.trial_paused_reason)}</span>`) : ''}
           ${infoRow('Next Billing Date', m.billing_cycle === 'lifetime' || m.tier === 'free_for_life' ? '<span style="color:var(--purple);font-weight:700;">Lifetime Plan</span>' : staleDateWarn(m.next_billing_date, m))}
           ${infoRow('Stripe Customer ID', m.stripe_customer_id || 'None')}
@@ -3398,16 +3415,16 @@
         <div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
           <div style="font-size:14px;font-weight:800;color:#5b21b6;margin-bottom:8px;">⏱️ Case-by-Case Trial Terms Override</div>
           <div style="font-size:12px;color:#64748b;margin-bottom:12px;">
-            Adjust member cap or trial days for this trial merchant (leave blank for <strong>No Limit</strong>). Extending paused terms automatically restores visibility.${m.is_presetup ? ' Leaving both blank sets Pre-Setup to <strong>Free Forever</strong>.' : ''}
+            Adjust member cap or trial days for this trial merchant (leaving Member Cap blank with Trial Days set uses the plan default — <strong>500 for Starter</strong>). Extending paused terms automatically restores visibility.${m.is_presetup ? (m.require_card_on_claim ? ' <strong>Note:</strong> Trial Days cannot be cleared while Card on Claim is required.' : ' Leaving both blank sets Pre-Setup to <strong>Free Forever</strong>.') : ''}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
             <div>
-              <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Free Member Cap</label>
-              <input type="number" id="editTrialMemberLimit_${m.id}" value="${(m.is_presetup ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit)) || ''}" min="1" placeholder="No Limit" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
+              <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Member Cap</label>
+              <input type="number" id="editTrialMemberLimit_${m.id}" value="${(m.is_presetup ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit)) || ''}" min="1" placeholder="${m.is_presetup ? '500 (Default)' : 'Plan Default (500/2500)'}" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
             </div>
             <div>
               <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Free Trial Days</label>
-              <input type="number" id="editTrialDays_${m.id}" value="${m.trial_days || ''}" min="1" max="365" placeholder="No Limit" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
+              <input type="number" id="editTrialDays_${m.id}" value="${m.trial_days !== null && m.trial_days !== undefined ? m.trial_days : ''}" min="${m.is_presetup && !m.is_claimed && m.require_card_on_claim ? 0 : 1}" max="365" placeholder="No Limit" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;color:#1e293b;box-sizing:border-box;"/>
             </div>
             <div>
               <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Exact Trial End Date</label>
@@ -4067,8 +4084,8 @@
 
     function getMemberMerchantTierLabel(m) {
       if (!m) return '—';
-      const isPresetup = m.is_presetup || m.subscription_tier === 'presetup_50' || (m.subscription_tier && m.subscription_tier.startsWith('presetup'));
-      if (isPresetup) return `Pre-Setup (${m.member_limit || 50})`;
+      const isPresetup = (m.subscription_tier === 'presetup_50' || (m.subscription_tier && m.subscription_tier.startsWith('presetup'))) || (m.is_presetup && !m.stripe_subscription_id && m.subscription_tier !== 'online_starter' && m.subscription_tier !== 'online_growth' && m.subscription_tier !== 'online_scale');
+      if (isPresetup) return `Pre-Setup (${m.member_limit || (m.trial_days !== null && m.trial_days !== undefined ? 500 : 'FFL')})`;
       if (m.subscription_tier === 'free_for_life') return 'Free For Life';
       const tMap = { tier1:'Connect', online_starter:'Starter', online_growth:'Growth', online_scale:'Scale', enterprise:'Enterprise' };
       if (tMap[m.subscription_tier]) return tMap[m.subscription_tier];
@@ -4084,8 +4101,8 @@
       const presBadge = p => p === 'online' ? '<span style="font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;padding:2px 7px;border-radius:6px;border:1px solid #dbeafe;">🌐 Online</span>' : p === 'hybrid' ? '<span style="font-size:11px;font-weight:700;color:#d97706;background:#fffbeb;padding:2px 7px;border-radius:6px;border:1px solid #fef3c7;">📱 Hybrid</span>' : p === 'mobile' ? '<span style="font-size:11px;font-weight:700;color:#059669;background:#ecfdf5;padding:2px 7px;border-radius:6px;border:1px solid #d1fae5;">🚐 Mobile</span>' : '<span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;padding:2px 7px;border-radius:6px;border:1px solid #e2e8f0;">📍 Local</span>';
       
       const tierBadge = m => {
-        const isPresetup = m.is_presetup || m.subscription_tier === 'presetup_50' || (m.subscription_tier && m.subscription_tier.startsWith('presetup'));
-        if (isPresetup) return `<span class="badge tier1" style="font-size:10px;padding:2px 6px;">Pre-Setup (${m.member_limit || 50})</span>`;
+        const isPresetup = (m.subscription_tier === 'presetup_50' || (m.subscription_tier && m.subscription_tier.startsWith('presetup'))) || (m.is_presetup && !m.stripe_subscription_id && m.subscription_tier !== 'online_starter' && m.subscription_tier !== 'online_growth' && m.subscription_tier !== 'online_scale');
+        if (isPresetup) return `<span class="badge tier1" style="font-size:10px;padding:2px 6px;">Pre-Setup (${m.member_limit || (m.trial_days !== null && m.trial_days !== undefined ? 500 : 'FFL')})</span>`;
         if (m.subscription_tier === 'free_for_life') return '<span class="badge ffl" style="font-size:10px;padding:2px 6px;">FFL</span>';
         const tMap = { tier1:'Connect', online_starter:'Starter', online_growth:'Growth', online_scale:'Scale', enterprise:'Enterprise' };
         if (tMap[m.subscription_tier]) return `<span class="badge tier1" style="font-size:10px;padding:2px 6px;">${tMap[m.subscription_tier]}</span>`;
@@ -4942,9 +4959,9 @@
       }
 
       tbody.innerHTML = merchants.map((m, idx) => {
-        const isPresetup = m.is_presetup || (m.subscription_tier && m.subscription_tier.startsWith('presetup'));
+        const isPresetup = (m.subscription_tier && m.subscription_tier.startsWith('presetup')) || (m.is_presetup && !m.stripe_subscription_id);
         const tierName = isPresetup
-          ? `Pre-Setup (${m.member_limit || 50})`
+          ? `Pre-Setup (${m.member_limit || (m.trial_days !== null && m.trial_days !== undefined ? 500 : 'FFL')})`
           : (m.subscription_tier || 'Free / Starter').replace(/online_/g, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
         const isDetailed = ['growth', 'scale', 'enterprise', 'online_growth', 'online_scale', 'hybrid_growth', 'hybrid_scale'].includes(m.subscription_tier || '');
         const tierBadge = isDetailed
@@ -5023,7 +5040,7 @@
 
           let formattedTier = 'Free / Starter';
           if (isPresetup) {
-            formattedTier = `Pre-Setup (${memberLimit || 50})`;
+            formattedTier = `Pre-Setup (${memberLimit || 500})`;
           } else if (tierRaw === 'tier1') {
             formattedTier = 'Connect';
           } else if (tierRaw === 'free_for_life') {
@@ -5286,6 +5303,7 @@
 
       tbody.innerHTML = rows.map(m => {
         const isClaimed = !!m.is_claimed;
+        const isAwaitingCard = isAdminPresetupAwaitingCard(m);
         const isHidden = !!m.is_hidden;
         const vipBadges = [];
         if (m.is_web_sponsored) vipBadges.push('<span style="background:rgba(139,92,246,0.15);color:var(--purple);padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">🌐 Web</span>');
@@ -5293,7 +5311,7 @@
         if (m.is_fullpage_sponsored) vipBadges.push('<span style="background:rgba(245,158,11,0.15);color:#f59e0b;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">⭐ Takeover</span>');
 
         const tempEmail = m.temp_email || '—';
-        const tempPassword = m.temp_password_plain || (isClaimed ? '*(Claimed & Updated)*' : '—');
+        const tempPassword = m.temp_password_plain || (isClaimed ? '*(Claimed & Updated)*' : (isAwaitingCard ? '*(Step 1 Saved — Awaiting Card)*' : '—'));
 
         const repBadge = m.contractor_name
           ? `<div style="display:inline-flex;flex-direction:column;gap:2px;">
@@ -5305,21 +5323,31 @@
           : `<span style="color:var(--muted);font-size:11px;">— In-House</span>`;
 
         const alert = getMerchantTrialAlert(m);
-        const capLabel = m.member_limit
-          ? `<span style="font-weight:800;color:var(--purple);font-size:12px;">${m.member_limit} cap</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
-          : (!m.trial_days
-              ? `<span style="font-weight:800;color:#10b981;font-size:12px;">♾️ Free Forever</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
-              : `<span style="font-weight:700;color:var(--muted);font-size:12px;">No Member Limit</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`);
-        const daysLabel = m.trial_days
-          ? (m.trial_ends_at
-              ? (() => {
-                  const dl = Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000);
-                  return dl <= 0
-                    ? '<div style="font-size:11px;color:#ef4444;font-weight:700;">⏰ Days expired</div>'
-                    : `<div style="font-size:11px;color:${dl <= 5 ? '#f59e0b' : 'var(--muted)'};font-weight:700;">⏱️ ${dl}d / ${m.trial_days}d left</div>`;
-                })()
-              : `<div style="font-size:11px;color:var(--muted);">⏱️ ${m.trial_days}d (starts on claim)</div>`)
-          : '';
+        const isPaidConvertedPresetup = Boolean(m.stripe_subscription_id || m.billing_cycle === 'lifetime');
+        const paidTierNames = { online_starter: 'Starter', online_growth: 'Growth', online_scale: 'Scale', tier1: 'Connect' };
+        const hasAnyDaysSetting = m.trial_days !== null && m.trial_days !== undefined && m.trial_days !== '';
+        const isZeroDayPayNow = !isPaidConvertedPresetup && hasAnyDaysSetting && Number(m.trial_days) === 0;
+        const capLabel = isPaidConvertedPresetup
+          ? `<span style="font-weight:800;color:#10b981;font-size:12px;">💚 Paid ${paidTierNames[m.subscription_tier] || 'Plan'}</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0}${m.member_limit && m.member_limit < 999999 ? '/' + m.member_limit : ''} members)</span>`
+          : (m.member_limit
+              ? `<span style="font-weight:800;color:var(--purple);font-size:12px;">${m.member_limit} cap</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
+              : (!hasAnyDaysSetting
+                  ? `<span style="font-weight:800;color:#10b981;font-size:12px;">♾️ Free Forever</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`
+                  : `<span style="font-weight:700;color:var(--muted);font-size:12px;">No Member Limit</span> <span style="font-size:11px;color:var(--muted);">(${m.member_count || 0} used)</span>`));
+        const daysLabel = isPaidConvertedPresetup
+          ? `<div style="font-size:11px;color:#10b981;font-weight:700;">Active ${m.billing_cycle === 'lifetime' ? 'Lifetime' : (m.billing_cycle === 'annual' ? 'Annual' : 'Monthly')} Subscription</div>`
+          : (isZeroDayPayNow
+              ? '<div style="font-size:11px;color:#10b981;font-weight:800;">💳 Immediate Pay on Claim (0d)</div>'
+              : (m.trial_days
+                  ? (m.trial_ends_at
+                      ? (() => {
+                          const dl = Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000);
+                          return dl <= 0
+                            ? '<div style="font-size:11px;color:#ef4444;font-weight:700;">⏰ Days expired</div>'
+                            : `<div style="font-size:11px;color:${dl <= 5 ? '#f59e0b' : 'var(--muted)'};font-weight:700;">⏱️ ${dl}d / ${m.trial_days}d left</div>`;
+                        })()
+                      : `<div style="font-size:11px;color:var(--muted);">⏱️ ${m.trial_days}d (starts on claim)</div>`)
+                  : ''));
         const alertPill = alert.priority === 0
           ? `<div style="margin-top:4px;"><span style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.4);font-size:10px;padding:2px 6px;border-radius:5px;font-weight:800;">🚨 ${escapeHtml(alert.label || 'Follow-Up')}</span></div>`
           : (alert.priority === 1
@@ -5355,9 +5383,14 @@
               </button>
             </td>
             <td>
-              <span style="display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;background:${isClaimed ? 'rgba(107,193,122,0.15)' : 'rgba(245,158,11,0.15)'};color:${isClaimed ? 'var(--green)' : 'var(--amber)'};">
-                ${isClaimed ? '✅ Claimed' : '⏳ Unclaimed'}
-              </span>
+              ${isClaimed
+                ? `<span style="display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(107,193,122,0.15);color:var(--green);">✅ Claimed</span>
+                   ${m.stripe_payment_method_id ? '<div style="font-size:10px;color:#a78bfa;font-weight:700;margin-top:3px;">💳 Card on File</div>' : ''}`
+                : (isAwaitingCard
+                    ? `<span style="display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.45);">💳 Awaiting Card</span>
+                       <div style="font-size:10px;color:var(--mutedLight);margin-top:3px;">Step 1 details saved</div>`
+                    : `<span style="display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(245,158,11,0.15);color:var(--amber);">⏳ Unclaimed</span>
+                       <div style="font-size:10px;color:${m.require_card_on_claim ? '#a78bfa' : 'var(--muted)'};font-weight:700;margin-top:3px;">${m.require_card_on_claim ? '💳 Card Req.' : '🔓 No Card Req.'}</div>`)}
             </td>
             <td onclick="event.stopPropagation();" style="font-family:monospace;font-size:11px;">
               <div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;">
@@ -5395,6 +5428,7 @@
       const filtered = _allPresetupMerchants.filter(m => {
         if (claimedFilter === 'claimed' && !m.is_claimed) return false;
         if (claimedFilter === 'unclaimed' && m.is_claimed) return false;
+        if (claimedFilter === 'awaiting_card' && !isAdminPresetupAwaitingCard(m)) return false;
         if (visFilter === 'hidden' && !m.is_hidden) return false;
         if (visFilter === 'live' && m.is_hidden) return false;
 
@@ -5552,6 +5586,17 @@
       `;
     }
 
+    function hasPresetupDraftMerchantContent(draft) {
+      if (!draft || typeof draft !== 'object') return false;
+      const merchantFields = [
+        'business_name', 'contractor_id', 'category', 'contact_name',
+        'address', 'city', 'zip', 'offer_select', 'offer_custom', 'terms',
+        'public_phone', 'public_email', 'website', 'review_url', 'order_url',
+        'logo_url', 'cover_url', 'logo_base64', 'cover_base64', 'promo_desc'
+      ];
+      return merchantFields.some(k => String(draft[k] || '').trim() !== '');
+    }
+
     function savePresetupDraft() {
       if (document.getElementById('psc-edit-merchant-id')?.value) return; // Do not overwrite new merchant draft while editing
       try {
@@ -5577,13 +5622,18 @@
           logo_base64: _presetupImages.logo || '',
           cover_base64: _presetupImages.cover || '',
           promo_desc: document.getElementById('psc-promo-desc')?.value || '',
-          member_limit: document.getElementById('psc-member-limit')?.value || '',
-          trial_days: document.getElementById('psc-trial-days')?.value || '',
+          require_card_on_claim: document.getElementById('psc-require-card')?.checked ?? true,
+          member_limit: document.getElementById('psc-member-limit')?.value ?? '500',
+          trial_days: document.getElementById('psc-trial-days')?.value ?? '0',
           is_web: document.getElementById('psc-web-sponsor')?.checked ?? true,
           is_app: document.getElementById('psc-app-sponsor')?.checked ?? true,
           is_fullpage: document.getElementById('psc-fullpage-sponsor')?.checked ?? true,
           is_hidden: document.getElementById('psc-is-hidden')?.checked ?? true
         };
+        if (!hasPresetupDraftMerchantContent(draft)) {
+          sessionStorage.removeItem('perkfinity_presetup_draft');
+          return;
+        }
         sessionStorage.setItem('perkfinity_presetup_draft', JSON.stringify(draft));
       } catch (e) {}
     }
@@ -5593,7 +5643,10 @@
         const raw = sessionStorage.getItem('perkfinity_presetup_draft');
         if (!raw) return false;
         const draft = JSON.parse(raw);
-        if (!draft) return false;
+        if (!draft || !hasPresetupDraftMerchantContent(draft)) {
+          sessionStorage.removeItem('perkfinity_presetup_draft');
+          return false;
+        }
 
         if (draft.business_name) document.getElementById('psc-business-name').value = draft.business_name;
         if (draft.contractor_id) populatePresetupContractors(draft.contractor_id);
@@ -5645,8 +5698,24 @@
           const charCount = document.getElementById('psc-promo-char-count');
           if (charCount) charCount.textContent = `${draft.promo_desc.length} / 1000`;
         }
-        if (draft.member_limit !== undefined) setCapPreset(draft.member_limit ? (parseInt(draft.member_limit, 10) || '') : '');
-        if (draft.trial_days !== undefined) setTrialDaysPreset(draft.trial_days ? (parseInt(draft.trial_days, 10) || '') : '');
+        if (draft.require_card_on_claim !== undefined && document.getElementById('psc-require-card')) {
+          document.getElementById('psc-require-card').checked = !!draft.require_card_on_claim;
+        }
+        if (draft.member_limit !== undefined) {
+          const capStr = String(draft.member_limit).trim();
+          const capNum = capStr === '' ? NaN : parseInt(capStr, 10);
+          setCapPreset(Number.isFinite(capNum) && capNum > 0 ? capNum : '');
+        } else {
+          setCapPreset(500);
+        }
+        if (draft.trial_days !== undefined) {
+          const dStr = String(draft.trial_days).trim();
+          const dNum = dStr === '' ? NaN : parseInt(dStr, 10);
+          setTrialDaysPreset(Number.isFinite(dNum) && dNum >= 0 ? dNum : '', false);
+        } else {
+          setTrialDaysPreset(0, false);
+        }
+        onPresetupRequireCardChange(false);
         if (draft.is_web !== undefined) document.getElementById('psc-web-sponsor').checked = draft.is_web;
         if (draft.is_app !== undefined) document.getElementById('psc-app-sponsor').checked = draft.is_app;
         if (draft.is_fullpage !== undefined) document.getElementById('psc-fullpage-sponsor').checked = draft.is_fullpage;
@@ -5658,6 +5727,7 @@
     }
 
     function openPresetupModal(clearDraft = false) {
+      window._editingPaidPresetup = false;
       document.getElementById('psc-edit-merchant-id').value = '';
       document.getElementById('psc-modal-title').innerHTML = '<span>🏬</span> Create Turnkey Pre-Setup Merchant';
       document.getElementById('psc-modal-subtitle').textContent = 'Pre-configure a hybrid merchant profile, 5.5"×8.5" QR stand, and credential sticker before handoff.';
@@ -5675,55 +5745,98 @@
         }
       };
 
-      if (clearDraft) {
-        sessionStorage.removeItem('perkfinity_presetup_draft');
+      const applyFreshPresetupDefaults = () => {
         document.getElementById('form-presetup-create').reset();
-        ensureRepsLoaded();
         document.getElementById('psc-custom-offer-row').style.display = 'none';
         document.getElementById('psc-offer-char-count').textContent = '0/60';
         document.getElementById('psc-promo-char-count').textContent = '0 / 1000';
         clearPresetupImage('logo');
         clearPresetupImage('cover');
-        setCapPreset(50);
-        setTrialDaysPreset('');
+        if (document.getElementById('psc-require-card')) document.getElementById('psc-require-card').checked = true;
+        setCapPreset(500);
+        setTrialDaysPreset(0);
+        onPresetupRequireCardChange(false);
         document.getElementById('psc-is-hidden').checked = true;
         document.getElementById('psc-web-sponsor').checked = true;
         document.getElementById('psc-app-sponsor').checked = true;
         document.getElementById('psc-fullpage-sponsor').checked = true;
+      };
+
+      if (clearDraft) {
+        sessionStorage.removeItem('perkfinity_presetup_draft');
+        applyFreshPresetupDefaults();
+        ensureRepsLoaded();
       } else {
         const restored = restorePresetupDraft();
         ensureRepsLoaded();
         if (!restored) {
-          document.getElementById('form-presetup-create').reset();
-          document.getElementById('psc-custom-offer-row').style.display = 'none';
-          document.getElementById('psc-offer-char-count').textContent = '0/60';
-          document.getElementById('psc-promo-char-count').textContent = '0 / 1000';
-          clearPresetupImage('logo');
-          clearPresetupImage('cover');
-          setCapPreset(50);
-          setTrialDaysPreset('');
-          document.getElementById('psc-is-hidden').checked = true;
-          document.getElementById('psc-web-sponsor').checked = true;
-          document.getElementById('psc-app-sponsor').checked = true;
-          document.getElementById('psc-fullpage-sponsor').checked = true;
+          applyFreshPresetupDefaults();
         }
       }
       document.getElementById('psc-error-msg').style.display = 'none';
     }
 
-    function closePresetupModal() {
+    function closePresetupModal(clearDraft = false) {
+      window._editingPaidPresetup = false;
+      if (clearDraft) {
+        sessionStorage.removeItem('perkfinity_presetup_draft');
+      }
       document.getElementById('modal-presetup-create').style.display = 'none';
       document.getElementById('psc-edit-merchant-id').value = '';
+    }
+
+    function onPresetupRequireCardChange(autoRestoreDefaultDays = true) {
+      const reqCard = !!document.getElementById('psc-require-card')?.checked;
+      const noLimitBtn = document.getElementById('psc-days-nolimit-btn');
+      const payNowBtn = document.getElementById('psc-days-paynow-btn');
+      const reqNote = document.getElementById('psc-card-days-required-note');
+      const daysEl = document.getElementById('psc-trial-days');
+      if (noLimitBtn) {
+        noLimitBtn.disabled = reqCard;
+        noLimitBtn.style.opacity = reqCard ? '0.45' : '1';
+        noLimitBtn.style.cursor = reqCard ? 'not-allowed' : 'pointer';
+        noLimitBtn.title = reqCard ? 'Turn off "Require Payment Card on Claim" first to use No Limit / Free-For-Life' : 'Clear Trial Days (Free-For-Life if Member Limit is also blank)';
+      }
+      if (payNowBtn) {
+        payNowBtn.disabled = !reqCard;
+        payNowBtn.style.opacity = !reqCard ? '0.45' : '1';
+        payNowBtn.style.cursor = !reqCard ? 'not-allowed' : 'pointer';
+        payNowBtn.title = !reqCard ? 'Enable "Require Payment Card on Claim" to bill Starter immediately on Claim' : '0-Day Free Trial — Bill Starter immediately on Claim';
+      }
+      if (daysEl) {
+        daysEl.min = reqCard ? '0' : '1';
+      }
+      if (reqNote) {
+        reqNote.style.display = reqCard ? 'block' : 'none';
+      }
+      // When Require Card is ON, pre-selected default is [0d] Pay Now (restored if empty).
+      // When Require Card is toggled OFF, automatically switch 0 -> 60 days so Free-For-Life is never granted by accident!
+      const rawStr = String(daysEl?.value ?? '').trim();
+      const curDays = rawStr === '' ? NaN : parseInt(rawStr, 10);
+      if (reqCard && (!Number.isFinite(curDays) || curDays < 0)) {
+        // When upgrading a legacy 50-cap Pre-Setup (that had blank trial_days) to Require Card + [0d] Pay Now, bump 50 -> 500 Starter default automatically
+        if (autoRestoreDefaultDays && String(document.getElementById('psc-member-limit')?.value ?? '').trim() === '50') {
+          setCapPreset(500);
+        }
+        setTrialDaysPreset(0);
+      } else if (!reqCard && curDays === 0) {
+        setTrialDaysPreset(60);
+      } else if (!reqCard && autoRestoreDefaultDays && (!Number.isFinite(curDays) || curDays <= 0) && !document.getElementById('psc-edit-merchant-id')?.value) {
+        setTrialDaysPreset(60);
+      }
+      updatePresetupFreeForeverNotice();
     }
 
     function updatePresetupFreeForeverNotice() {
       const warn = document.getElementById('psc-free-forever-warn');
       if (!warn) return;
+      const reqCard = !!document.getElementById('psc-require-card')?.checked;
       const cap = parseInt(document.getElementById('psc-member-limit')?.value, 10);
-      const days = parseInt(document.getElementById('psc-trial-days')?.value, 10);
+      const rawDaysStr = String(document.getElementById('psc-trial-days')?.value ?? '').trim();
+      const days = rawDaysStr === '' ? NaN : parseInt(rawDaysStr, 10);
       const hasCap = Number.isFinite(cap) && cap > 0;
-      const hasDays = Number.isFinite(days) && days > 0;
-      warn.style.display = (!hasCap && !hasDays) ? 'block' : 'none';
+      const hasDays = Number.isFinite(days) && days >= 0;
+      warn.style.display = (!reqCard && !hasCap && !hasDays) ? 'block' : 'none';
     }
 
     function setCapPreset(val) {
@@ -5748,9 +5861,26 @@
       updatePresetupFreeForeverNotice();
     }
 
-    function setTrialDaysPreset(val) {
+    function setTrialDaysPreset(val, syncCapOnFflToggle = true) {
+      const reqCard = !!document.getElementById('psc-require-card')?.checked;
+      if (reqCard && (val === '' || val === null || val === undefined)) {
+        return; // Block clearing Trial Days while Require Card on Claim is ON
+      }
+      if (!reqCard && (val === 0 || val === '0')) {
+        return; // 0-Day Immediate Billing requires Require Card on Claim ON
+      }
+      const isClearingDays = (val === '' || val === null || val === undefined);
       const el = document.getElementById('psc-trial-days');
-      if (el) el.value = val === undefined || val === null ? '' : val;
+      if (el) el.value = isClearingDays ? '' : val;
+      if (syncCapOnFflToggle) {
+        const capEl = document.getElementById('psc-member-limit');
+        const curCap = String(capEl?.value ?? '').trim();
+        if (isClearingDays && curCap === '500') {
+          setCapPreset(''); // Clicking [No Limit / FFL] also clears default 500 cap so FFL activates cleanly
+        } else if (!isClearingDays && curCap === '') {
+          setCapPreset(500); // Selecting a day preset restores the Starter 500 default when Member Limit was blank
+        }
+      }
       updateTrialDaysPresetHighlight(val);
     }
 
@@ -5802,10 +5932,36 @@
         return trimmed;
       };
 
+      const requireCardOnClaim = !!document.getElementById('psc-require-card')?.checked;
       const rawMemberLimit = parseInt(document.getElementById('psc-member-limit').value, 10);
-      const rawTrialDays = parseInt(document.getElementById('psc-trial-days')?.value, 10);
+      const rawDaysStr = String(document.getElementById('psc-trial-days')?.value ?? '').trim();
+      const rawTrialDays = rawDaysStr === '' ? NaN : parseInt(rawDaysStr, 10);
       const parsedMemberLimit = Number.isFinite(rawMemberLimit) && rawMemberLimit > 0 ? rawMemberLimit : null;
-      const parsedTrialDays = Number.isFinite(rawTrialDays) && rawTrialDays > 0 ? rawTrialDays : null;
+      const parsedTrialDays = Number.isFinite(rawTrialDays) && rawTrialDays >= 0 ? rawTrialDays : null;
+
+      if (!window._editingPaidPresetup) {
+        if (requireCardOnClaim && parsedTrialDays === null) {
+          errEl.textContent = 'Select [0d] Pay Now or enter Free Trial Days (e.g., 60) when "Require Payment Card on Claim" is enabled.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        if (!requireCardOnClaim && parsedTrialDays === 0) {
+          errEl.textContent = '0-Day Immediate Billing requires "Require Payment Card on Claim" to be enabled.';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        if (!requireCardOnClaim && parsedTrialDays === null && !parsedMemberLimit) {
+          const confirmFfl = confirm(
+            '⚠️ FREE-FOR-LIFE CONFIRMATION:\n\n' +
+            'Card on Claim is OFF and both Free Trial Days and Member Limit are blank.\n' +
+            'This merchant will receive UNLIMITED Free-For-Life access and never pause or be billed.\n\n' +
+            'Click OK ONLY if you intentionally want to grant Free-For-Life.'
+          );
+          if (!confirmFfl) return;
+        }
+      }
 
       const payload = {
         business_name: document.getElementById('psc-business-name').value.trim(),
@@ -5826,6 +5982,7 @@
         logo_url: _presetupImages.logo || (normalizeUrl(document.getElementById('psc-logo-url').value).includes('__custom__') ? null : (normalizeUrl(document.getElementById('psc-logo-url').value) || null)),
         cover_photo_url: _presetupImages.cover || (normalizeUrl(document.getElementById('psc-cover-url').value).includes('__custom__') ? null : (normalizeUrl(document.getElementById('psc-cover-url').value) || null)),
         promo_description: document.getElementById('psc-promo-desc').value.trim(),
+        require_card_on_claim: requireCardOnClaim,
         member_limit: parsedMemberLimit,
         trial_days: parsedTrialDays,
         is_web_sponsored: document.getElementById('psc-web-sponsor').checked,
@@ -5968,9 +6125,23 @@
       const promoCount = document.getElementById('psc-promo-char-count');
       if (promoCount) promoCount.textContent = `${(m.promo_description || '').length} / 1000`;
 
-      // Cap, days, and overrides
-      setCapPreset(m.member_limit || '');
-      setTrialDaysPreset(m.trial_days || '');
+      // Cap, days, card-on-claim, and overrides
+      window._editingPaidPresetup = Boolean(m.stripe_subscription_id || m.billing_cycle === 'lifetime');
+      if (document.getElementById('psc-require-card')) {
+        document.getElementById('psc-require-card').checked = !!m.require_card_on_claim;
+      }
+      const hasEditDaysSetting = m.trial_days !== null && m.trial_days !== undefined && m.trial_days !== '';
+      setCapPreset(m.member_limit ? m.member_limit : (hasEditDaysSetting ? 500 : ''));
+      if (window._editingPaidPresetup) {
+        const daysInput = document.getElementById('psc-trial-days');
+        if (daysInput) daysInput.value = '';
+        updateTrialDaysPresetHighlight('');
+        const warnEl = document.getElementById('psc-free-forever-warn');
+        if (warnEl) warnEl.style.display = 'none';
+      } else {
+        setTrialDaysPreset(hasEditDaysSetting ? m.trial_days : '', false);
+        onPresetupRequireCardChange(false);
+      }
       document.getElementById('psc-web-sponsor').checked = !!m.is_web_sponsored;
       document.getElementById('psc-app-sponsor').checked = !!m.is_app_sponsored;
       document.getElementById('psc-fullpage-sponsor').checked = !!m.is_fullpage_sponsored;
@@ -6037,8 +6208,8 @@
         `"${(m.city||'').replace(/"/g,'""')}"`,
         `"${m.state||''}"`,
         `"${m.postal_code||''}"`,
-        m.member_limit || 50,
-        m.is_claimed ? 'Yes' : 'No',
+        m.member_limit || (m.trial_days !== null && m.trial_days !== undefined ? 500 : 'FFL'),
+        m.is_claimed ? 'Yes' : (isAdminPresetupAwaitingCard(m) ? 'Awaiting Card' : 'No'),
         m.is_hidden ? 'Yes' : 'No',
         `"${m.temp_email||''}"`,
         `"${m.temp_password_plain||''}"`,
@@ -6763,7 +6934,11 @@
                   <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:10px;">👉 3-Step Owner Claim Instructions:</div>
                   <ol style="margin-left:18px;font-size:13px;color:#14532d;line-height:1.6;font-weight:600;">
                     <li>Log into <strong>perkfinity.net/login.html</strong> using the temporary credentials above.</li>
-                    <li>Fill out your real owner name, personal email, cell phone, and set a new password on the <strong>Claim Profile</strong> screen.</li>
+                    <li>${m.require_card_on_claim
+                      ? ((m.trial_days !== null && m.trial_days !== undefined && Number(m.trial_days) === 0)
+                          ? `Enter your owner details, select Monthly ($149/mo) or Annual ($1,519.80/yr — Save 15%), and activate your <strong>Perkfinity Starter subscription</strong> on the <strong>Claim Profile</strong> screen.`
+                          : `Enter your owner details, select Monthly or Annual, and activate your <strong>${m.trial_days || 60}-day free trial</strong> ($0 due today) on the <strong>Claim Profile</strong> screen.`)
+                      : `Fill out your real owner name, personal email, cell phone, and set a new password on the <strong>Claim Profile</strong> screen.`}</li>
                     <li>Place your physical acrylic QR stand on the counter and start rewarding members immediately!</li>
                   </ol>
                 </div>
@@ -7490,14 +7665,27 @@
       return isPaidSub || isLifetimeOrFfl || isDemo;
     }
 
+    function isAdminPresetupAwaitingCard(m) {
+      if (!m) return false;
+      return Boolean(
+        (m.is_presetup || m.tier === 'presetup_50' || (m.tier && String(m.tier).startsWith('presetup'))) &&
+        !m.is_claimed &&
+        m.require_card_on_claim &&
+        m.claim_details_saved_at
+      );
+    }
+
     function formatTrialTermsShort(m) {
       if (!m) return '—';
       if (isMerchantTrialNotApplicable(m)) return 'Not Applicable';
       const isPs = Boolean(m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup')));
       const cap = parseInt(isPs ? m.member_limit : (m.billing_starts_at_member_count || m.member_limit), 10);
-      const days = parseInt(m.trial_days, 10);
+      const rawDaysStr = m.trial_days === null || m.trial_days === undefined ? '' : String(m.trial_days).trim();
+      const days = rawDaysStr === '' ? NaN : parseInt(rawDaysStr, 10);
+      if (isPs && days === 0) return '0 days (Pay Immediately on Claim)';
       const hasCap = Number.isFinite(cap) && cap > 0;
       const hasDays = Number.isFinite(days) && days > 0;
+      if (hasDays && cap === 500 && !m.billing_starts_at_member_count) return `${days} days (500 Starter cap)`;
       if (hasCap && hasDays) return `${cap} members or ${days} days`;
       if (hasCap) return `${cap} members`;
       if (hasDays) return `${days} days`;
@@ -7523,9 +7711,14 @@
       if (bs === 'payment_failed') {
         return { level: 'critical', priority: 0, label: 'Payment Failed — Follow Up' };
       }
+      if (isAdminPresetupAwaitingCard(m)) {
+        return { level: 'warning', priority: 1, label: 'Step 1 Claimed — Awaiting Card' };
+      }
       const hasPaidSub = Boolean(m.stripe_subscription_id && bs === 'active');
       const isPresetup = Boolean(m.is_presetup || tier === 'presetup_50' || tier.startsWith('presetup'));
-      const cap = isPresetup ? parseInt(m.member_limit || 0, 10) : parseInt(m.billing_starts_at_member_count || 0, 10);
+      const hasSavedCard = Boolean(m.stripe_payment_method_id);
+      const rawCap = isPresetup ? parseInt(m.member_limit || 0, 10) : parseInt(m.billing_starts_at_member_count || 0, 10);
+      const cap = (isPresetup && hasSavedCard && rawCap === 500) ? 0 : rawCap;
       const cnt = parseInt(m.member_count || 0, 10) || 0;
       const daysLeft = m.trial_ends_at ? Math.ceil((new Date(m.trial_ends_at).getTime() - Date.now()) / 86400000) : null;
       if (!hasPaidSub && ((cap > 0 && cnt >= cap) || (daysLeft !== null && daysLeft <= 0))) {
@@ -7587,7 +7780,11 @@
         const updateItem = (m) => {
           if (!m) return;
           m.member_limit = res.data.member_limit;
-          if (!m.is_presetup) m.billing_starts_at_member_count = res.data.member_limit;
+          if (res.data.billing_starts_at_member_count !== undefined) {
+            m.billing_starts_at_member_count = res.data.billing_starts_at_member_count;
+          } else if (!m.is_presetup && m.billing_starts_at_member_count !== null) {
+            m.billing_starts_at_member_count = res.data.member_limit;
+          }
           m.trial_days = res.data.trial_days;
           m.trial_ends_at = res.data.trial_ends_at;
           if (res.data.unpaused) {
@@ -10397,7 +10594,7 @@
           ? new Date(m.commission_end_date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
           : '—';
         const isPresetup = m.is_presetup || m.tier === 'presetup_50' || (m.tier && m.tier.startsWith('presetup'));
-        const displayTier = isPresetup ? `Pre-Setup (${m.member_limit || 50})` : (tierMap[m.tier] || m.tier || '—');
+        const displayTier = isPresetup ? `Pre-Setup (${m.member_limit || (m.trial_days !== null && m.trial_days !== undefined ? 500 : 'FFL')})` : (tierMap[m.tier] || m.tier || '—');
         return `<tr style="border-bottom:1px solid #f1f5f9;">
           <td style="padding:8px 10px;font-weight:600;font-size:12px;"><a href="#" onclick="fetchAndShowMerchantDetail('${m.merchant_id}'); return false;" style="color:#2563eb;text-decoration:none;cursor:pointer;">${m.business_name||'—'}</a></td>
           <td style="padding:8px 10px;font-size:12px;color:#1a1a2e;font-weight:700;">${m.member_count || 0}</td>

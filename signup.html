@@ -1934,9 +1934,13 @@
 
       async function createSetupIntent() {
         try {
+          const setupAuthToken = currentAccessToken || localStorage.getItem('perkfinity_token') || '';
           const res = await fetch(`${BACKEND_URL}/api/v1/stripe/create-setup-intent`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(setupAuthToken ? { 'Authorization': `Bearer ${setupAuthToken}` } : {})
+            },
             body: JSON.stringify({ merchant_id: currentMerchantId })
           });
           const data = await res.json();

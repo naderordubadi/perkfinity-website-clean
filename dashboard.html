@@ -897,6 +897,7 @@
     }
   </style>
   <script src="/config.js"></script>
+  <script src="https://js.stripe.com/v3/"></script>
 </head>
 
 <body>
@@ -2293,17 +2294,17 @@
       <div id="scene-presetup-hybrid" class="scene" style="display:none">
         <div id="psh-paused-banner" style="display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;line-height:1.55;"></div>
         <div class="alert alert-success" id="psh-top-alert">
-          <span class="icon">🏬</span>
-          <div>Your <strong>Turnkey Hybrid Plan</strong> is active! Free tier with dynamic trial capacity.</div>
+          <span class="icon" id="psh-top-alert-icon">🏬</span>
+          <div id="psh-top-alert-text">Your <strong>Turnkey Hybrid Plan</strong> is active! Free tier with dynamic trial capacity.</div>
         </div>
         <div class="billing-section">
           <h3>Your Plan</h3>
           <div class="plan-card">
             <div class="plan-details">
               <span class="plan-badge tier1" id="psh-badge">🏬 Turnkey Hybrid Plan</span>
-              <div class="plan-price" style="color:var(--greenDark)">Free <span id="psh-price-subtext">until 50 members</span></div>
+              <div class="plan-price" style="color:var(--greenDark)">Free <span id="psh-price-subtext">up to 500 members</span></div>
               <ul class="plan-features">
-                <li id="psh-feature-limit">Free Tier — up to 50 active members</li>
+                <li id="psh-feature-limit">Free Tier — up to 500 active members</li>
                 <li>Countertop QR Stand &amp; in-person enrollment</li>
                 <li>Online brand discovery &amp; digital promo codes</li>
                 <li>Member loyalty analytics &amp; push notification engagement</li>
@@ -2311,11 +2312,11 @@
             </div>
             <div class="usage-widget">
               <div style="font-size:13px;font-weight:700;color:var(--muted)">Active Members</div>
-              <div class="usage-count" id="psh-usage-count">0 <span>/ 50</span></div>
+              <div class="usage-count" id="psh-usage-count">0 <span>/ 500</span></div>
               <div class="usage-bar">
                 <div class="usage-fill" id="psh-usage-fill" style="width:0%"></div>
               </div>
-              <div class="usage-note" id="psh-usage-note">📊 50 free member capacity</div>
+              <div class="usage-note" id="psh-usage-note">📊 500 member capacity</div>
               <div id="psh-days-widget" style="display:none;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(31,32,48,.12);">
                 <div style="font-size:13px;font-weight:700;color:var(--muted)">Free Trial Days</div>
                 <div class="usage-count" id="psh-days-count">0 <span>days left</span></div>
@@ -2328,8 +2329,74 @@
           </div>
         </div>
 
+        <!-- Card-on-File Starter Free Trial Management (Post-Trial Monthly <-> Annual Switch, Card Portal & 1-Click Cancel) -->
+        <div class="billing-section" id="psh-card-trial-manage" style="display:none;">
+          <h3>Scheduled Post-Trial Billing &amp; Trial Controls</h3>
+          <p id="psh-card-trial-summary" style="font-size:13.5px;color:var(--muted);font-weight:600;margin:0 0 14px;line-height:1.55;">
+            You are currently in your free trial ($0.00 charged today). Switch freely between Monthly and Annual billing anytime before your trial ends:
+          </p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px;">
+            <div id="psh-scheduled-monthly" onclick="switchTrialBillingCycle('monthly')"
+              style="border:2px solid var(--purple);background:rgba(91,63,165,0.06);border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .15s;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:800;color:var(--purpleDark);">Starter Monthly</span>
+                <span id="psh-scheduled-monthly-pill" style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--purple);color:#fff;">SELECTED</span>
+              </div>
+              <div style="font-size:22px;font-weight:900;color:var(--ink);margin:4px 0 2px;">$149<span style="font-size:12.5px;font-weight:600;color:var(--muted);">/mo</span></div>
+              <div style="font-size:11.5px;color:var(--muted);font-weight:600;">Billed month-to-month after free trial</div>
+            </div>
+
+            <div id="psh-scheduled-annual" onclick="switchTrialBillingCycle('annual')"
+              style="position:relative;border:2px solid var(--border);background:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .15s;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:800;color:var(--purpleDark);">Starter Annual <span style="color:#16a34a;font-size:11px;">(Save 15%)</span></span>
+                <span id="psh-scheduled-annual-pill" style="display:none;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--purple);color:#fff;">SELECTED</span>
+              </div>
+              <div style="font-size:22px;font-weight:900;color:var(--ink);margin:4px 0 2px;">$1,519.80<span style="font-size:12.5px;font-weight:600;color:var(--muted);">/yr</span></div>
+              <div style="font-size:11.5px;color:#16a34a;font-weight:700;">$126.65/mo · Save $268.20/year</div>
+            </div>
+          </div>
+
+          <div id="psh-cycle-switch-feedback" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;color:#14532d;border-radius:10px;padding:10px 14px;font-size:12.5px;font-weight:700;margin-bottom:14px;"></div>
+
+          <div class="action-link" onclick="goToCustomerPortal()">
+            <div class="left">
+              <div class="icon-wrap">💳</div>
+              <div>
+                <h4>Update Payment Method</h4>
+                <p>Change or update the card on file via Stripe's secure portal</p>
+              </div>
+            </div>
+            <div class="arrow">→</div>
+          </div>
+
+          <div class="action-link" id="psh-cancel-trial-link" onclick="document.getElementById('psh-cancel-trial-warning').style.display='block';this.style.display='none'" style="margin-top:8px;">
+            <div class="left">
+              <div class="icon-wrap" style="background:rgba(220,53,69,.08)">🚫</div>
+              <div>
+                <h4 style="color:var(--red)">Cancel Free Trial</h4>
+                <p>Stop automatic renewal ($0.00 charged) and pause your public store — data is preserved</p>
+              </div>
+            </div>
+            <div class="arrow" style="color:var(--red)">→</div>
+          </div>
+
+          <div id="psh-cancel-trial-warning" class="cancel-warning" style="display:none;">
+            <h4>⚠️ Cancel your free trial?</h4>
+            <ul>
+              <li>Your card on file will <strong>NOT be charged ($0.00)</strong></li>
+              <li>Your public directory listing and active campaigns will pause immediately</li>
+              <li>Your member list and account data are preserved — you can reactivate anytime</li>
+            </ul>
+            <button id="psh-promo-cancel-confirm-btn" class="btn btn-red-outline btn-sm" onclick="doPromoCancel('psh-promo-cancel-confirm-btn')">Yes, Cancel Free Trial</button>
+            <button class="btn btn-outline btn-sm" style="margin-left:8px"
+              onclick="document.getElementById('psh-cancel-trial-warning').style.display='none';document.getElementById('psh-cancel-trial-link').style.display=''">Keep Free Trial</button>
+          </div>
+        </div>
+
         <div class="billing-section" id="psh-upgrade-box">
-          <h3>Available Upgrades</h3>
+          <h3 id="psh-upgrade-heading">Available Upgrades</h3>
 
           <!-- Billing cycle toggle -->
           <div style="text-align:center;margin-bottom:20px;">
@@ -3524,19 +3591,27 @@
     </div>
   </div>
 
-  <!-- ── Mandatory Claim Profile Modal (Task 8) ── -->
+  <!-- ── Mandatory 2-Step Claim Profile & Starter Trial Activation Modal (MPB Task 5) ── -->
   <div id="modal-claim-profile" class="modal"
-    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.85); backdrop-filter:blur(8px); z-index:10000; justify-content:center; align-items:center; padding:16px;">
-    <div style="background:white; width:100%; max-width:540px; border-radius:20px; box-shadow:0 25px 60px rgba(0,0,0,0.3); overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#5B3FA5 0%,#7C5FD6 100%); padding:28px 32px 24px; color:white;">
-        <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; opacity:0.85; margin-bottom:4px;">Action Required</div>
-        <h2 style="font-size:22px; font-weight:900; margin:0 0 6px; letter-spacing:-0.4px;">🏬 Claim Your Business Profile</h2>
-        <p style="font-size:13px; opacity:0.9; margin:0; line-height:1.4;">
+    style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(15,23,42,0.86); backdrop-filter:blur(8px); z-index:10000; justify-content:center; align-items:center; padding:16px; overflow-y:auto;">
+    <div style="background:white; width:100%; max-width:580px; max-height:92vh; overflow-y:auto; border-radius:20px; box-shadow:0 25px 60px rgba(0,0,0,0.35);">
+      <div style="background:linear-gradient(135deg,#5B3FA5 0%,#7C5FD6 100%); padding:24px 28px 20px; color:white;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div id="claim-step-eyebrow" style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Action Required</div>
+          <button type="button" onclick="handleLogout()" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:8px; cursor:pointer;">Sign Out</button>
+        </div>
+        <h2 id="claim-modal-heading" style="font-size:21px; font-weight:900; margin:0 0 6px; letter-spacing:-0.4px;">🏬 Claim Your Business Profile</h2>
+        <p id="claim-modal-subtext" style="font-size:13px; opacity:0.92; margin:0; line-height:1.45;">
           Welcome to Perkfinity! Complete your owner profile and set your private password to unlock your business dashboard.
         </p>
+        <div id="claim-step-pills" style="display:none; gap:8px; margin-top:14px;">
+          <div id="claim-pill-step1" style="flex:1; padding:6px 10px; border-radius:8px; font-size:11.5px; font-weight:800; text-align:center; background:#ffffff; color:#5B3FA5;">1. Owner Details</div>
+          <div id="claim-pill-step2" style="flex:1; padding:6px 10px; border-radius:8px; font-size:11.5px; font-weight:800; text-align:center; background:rgba(255,255,255,0.18); color:rgba(255,255,255,0.85);">2. Free Trial &amp; Payment</div>
+        </div>
       </div>
 
-      <form id="form-claim-profile" onsubmit="event.preventDefault();submitClaimProfile();" style="padding:28px 32px;">
+      <!-- ── PAGE 1: Owner Profile & Private Password ── -->
+      <form id="form-claim-profile" onsubmit="event.preventDefault();submitClaimProfile();" style="padding:24px 28px;">
         <div style="margin-bottom:14px;">
           <label style="display:block; font-size:12px; font-weight:700; color:#374151; margin-bottom:4px;">Full Name / Owner Name <span style="color:#ef4444;">*</span></label>
           <input type="text" id="claim-name" required placeholder="e.g. Tony Stark"
@@ -3577,6 +3652,84 @@
           🚀 Claim Profile &amp; Unlock Dashboard
         </button>
       </form>
+
+      <!-- ── PAGE 2: Starter Monthly/Annual + Private Billing Address + Stripe Card + CA ARL Consent ── -->
+      <form id="form-claim-payment" onsubmit="event.preventDefault();submitClaimStep2Payment();" style="display:none; padding:22px 28px 26px;">
+        <div id="claim-step2-resume-banner" style="display:none; background:#f0fdf4; border:1.5px solid #86efac; color:#14532d; padding:10px 14px; border-radius:10px; font-size:12.5px; font-weight:600; line-height:1.45; margin-bottom:14px;"></div>
+
+        <!-- Free Trial / Immediate Starter Hero Pill -->
+        <div style="background:linear-gradient(135deg,#f5f3ff,#ede9fe); border:1.5px solid #c4b5fd; border-radius:12px; padding:13px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div id="claim-trial-hero-title" style="font-size:14.5px; font-weight:900; color:#3b0764;">🎉 60-Day Free Trial — Starter Plan</div>
+            <div id="claim-trial-hero-sub" style="font-size:12px; color:#5b21b6; font-weight:600; margin-top:2px;">Up to 500 active members · QR stand + online promo discovery</div>
+          </div>
+          <div id="claim-due-today-pill" style="background:#16a34a; color:#fff; font-size:12px; font-weight:900; padding:6px 12px; border-radius:999px; white-space:nowrap;">$0.00 DUE TODAY</div>
+        </div>
+
+        <!-- Starter Plan Cycle Selector (Strictly Starter Monthly vs Starter Annual — NO Promo/POUF box) -->
+        <div style="margin-bottom:16px;">
+          <label id="claim-cycle-label" style="display:block; font-size:12px; font-weight:800; color:#374151; margin-bottom:8px;">Select Billing Cycle After Free Trial Ends</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div id="claim-cycle-monthly" onclick="selectClaimBillingCycle('monthly')"
+              style="border:2px solid #5B3FA5; background:rgba(91,63,165,0.06); border-radius:12px; padding:12px 14px; cursor:pointer; transition:all .15s;">
+              <div style="font-size:12.5px; font-weight:800; color:#374151;">Starter Monthly</div>
+              <div style="font-size:20px; font-weight:900; color:#111827; margin:3px 0 2px;">$149<span style="font-size:12px; font-weight:600; color:#6b7280;">/mo</span></div>
+              <div style="font-size:11px; color:#6b7280; font-weight:600;">Flexible month-to-month</div>
+            </div>
+            <div id="claim-cycle-annual" onclick="selectClaimBillingCycle('annual')"
+              style="position:relative; border:2px solid #cbd5e1; background:#ffffff; border-radius:12px; padding:12px 14px; cursor:pointer; transition:all .15s;">
+              <span style="position:absolute; top:-9px; right:10px; background:#16a34a; color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">SAVE 15%</span>
+              <div style="font-size:12.5px; font-weight:800; color:#374151;">Starter Annual</div>
+              <div style="font-size:20px; font-weight:900; color:#111827; margin:3px 0 2px;">$1,519.80<span style="font-size:12px; font-weight:600; color:#6b7280;">/yr</span></div>
+              <div style="font-size:11px; color:#16a34a; font-weight:700;">$126.65/mo · Save $268.20/yr</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Private Billing Address & ZIP (Strictly Non-Public) -->
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:14px 15px; margin-bottom:15px;">
+          <div style="font-size:12.5px; font-weight:800; color:#1e293b; margin-bottom:3px;">🔒 Billing Address &amp; ZIP Code <span style="color:#ef4444;">*</span></div>
+          <div style="font-size:11.5px; color:#475569; line-height:1.45; margin-bottom:10px;">
+            <strong>Private — for billing &amp; tax verification only.</strong> This address will <strong>never</strong> be published or displayed publicly on your store profile.
+          </div>
+          <div style="margin-bottom:9px;">
+            <input type="text" id="claim-billing-address" required placeholder="Billing Street Address (e.g. 123 Main St, Suite 200)"
+              style="width:100%; padding:9.5px 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box; background:#fff; outline:none;">
+          </div>
+          <div style="display:grid; grid-template-columns:2fr 1fr 1.2fr; gap:8px;">
+            <input type="text" id="claim-billing-city" required placeholder="City"
+              style="width:100%; padding:9.5px 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box; background:#fff; outline:none;">
+            <input type="text" id="claim-billing-state" required maxlength="2" value="CA" placeholder="CA"
+              style="width:100%; padding:9.5px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box; background:#fff; text-transform:uppercase; text-align:center; outline:none;">
+            <input type="text" id="claim-billing-zip" required maxlength="10" placeholder="ZIP Code"
+              oninput="this.value = this.value.replace(/[^0-9-]/g, '')"
+              style="width:100%; padding:9.5px 12px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:13px; box-sizing:border-box; background:#fff; outline:none;">
+          </div>
+        </div>
+
+        <!-- Stripe Card Element -->
+        <div style="margin-bottom:14px;">
+          <label style="display:block; font-size:12px; font-weight:800; color:#374151; margin-bottom:6px;">Credit or Debit Card <span style="color:#ef4444;">*</span></label>
+          <div id="claim-card-element" style="padding:12px 14px; border:1.5px solid #cbd5e1; border-radius:10px; background:#fff;"></div>
+          <div id="claim-card-security-note" style="font-size:11px; color:#64748b; margin-top:5px;">🔐 Secured by Stripe · $0.00 charged today</div>
+        </div>
+
+        <!-- California Auto-Renewal Law (ARL) Clear Disclosure & Affirmative Consent -->
+        <div style="background:#fffbeb; border:1.5px solid #fde68a; border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:12px; color:#78350f; line-height:1.5;">
+          <div id="claim-arl-summary" style="margin-bottom:9px;"></div>
+          <label style="display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-weight:700; color:#1e293b; margin:0;">
+            <input type="checkbox" id="claim-arl-consent" style="width:17px; height:17px; margin-top:2px; accent-color:#5B3FA5; flex-shrink:0;">
+            <span id="claim-arl-checkbox-label" style="font-size:12px; line-height:1.45;"></span>
+          </label>
+        </div>
+
+        <div id="claim-step2-error-msg" style="display:none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:14px;"></div>
+
+        <button type="submit" id="btn-submit-claim-payment" class="btn"
+          style="width:100%; padding:13px; background:linear-gradient(135deg,#5B3FA5 0%,#7C5FD6 100%); color:white; border:none; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(91,63,165,0.35);">
+          🚀 Start Free Trial ($0 Due Today) &amp; Unlock Dashboard
+        </button>
+      </form>
     </div>
   </div>
 
@@ -3592,7 +3745,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       const token = localStorage.getItem('perkfinity_token');
       if (!token) {
-        window.location.href = 'login.html';
+        const tabParam = new URLSearchParams(window.location.search).get('tab');
+        window.location.href = tabParam ? `login.html?tab=${encodeURIComponent(tabParam)}` : 'login.html';
         return;
       }
 
@@ -3613,6 +3767,7 @@
         // Clean the URL immediately so a reload doesn’t re-trigger
         history.replaceState({}, '', window.location.pathname);
         if (sessionId && mId) {
+          window._confirmingReactivationCheckout = true;
           (async () => {
             try {
               const r = await fetch(`${BACKEND_URL}/api/v1/stripe/confirm-reactivation`, {
@@ -3621,19 +3776,26 @@
                 body: JSON.stringify({ merchant_id: mId, session_id: sessionId })
               });
               const j = await r.json();
+              window._confirmingReactivationCheckout = false;
               if (j.success) {
+                const claimModalEl = document.getElementById('modal-claim-profile');
+                if (claimModalEl) claimModalEl.style.display = 'none';
                 // Show success banner then reload billing state
                 const banner = document.createElement('div');
                 banner.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#6BC17A;color:#fff;padding:14px 28px;border-radius:12px;font-weight:800;font-size:15px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.15)';
-                banner.textContent = '✅ Subscription reactivated! Your account is now active.';
+                banner.textContent = '✅ Subscription activated! Your account is now active.';
                 document.body.appendChild(banner);
                 setTimeout(() => banner.remove(), 4000);
+                loadProfile();
                 switchTab('billing');
                 setTimeout(loadBilling, 500);
               } else {
+                loadProfile();
                 alert('❌ Reactivation could not be confirmed: ' + (j.error || 'Unknown error'));
               }
             } catch (e) {
+              window._confirmingReactivationCheckout = false;
+              loadProfile();
               alert('❌ Network error confirming reactivation. Please refresh and check Billing tab.');
             }
           })();
@@ -3745,9 +3907,21 @@
         if (json.success && json.data) {
           const d = json.data;
 
-          // Check if merchant is an unclaimed pre-setup account (Task 8)
-          if (d.is_presetup && !d.is_claimed) {
-            showClaimModal(d);
+          // Check if merchant is an unclaimed pre-setup account OR a claimed card-required pre-setup whose card was removed mid-trial
+          window._cachedClaimProfile = d;
+          const isPresetupUnclaimed = Boolean(d.is_presetup && !d.is_claimed);
+          const isPresetupCardRemovedMidTrial = Boolean(
+            d.is_presetup &&
+            d.is_claimed &&
+            d.require_card_on_claim &&
+            !d.stripe_payment_method_id &&
+            !d.stripe_subscription_id &&
+            d.subscription_tier !== 'free_for_life' &&
+            d.billing_cycle !== 'lifetime' &&
+            !['cancelled', 'deleted', 'pending_cancellation'].includes((d.billing_status || '').toLowerCase())
+          );
+          if (!window._confirmingReactivationCheckout && (isPresetupUnclaimed || isPresetupCardRemovedMidTrial)) {
+            showClaimModal(d, { cardRecoveryMode: isPresetupCardRemovedMidTrial });
           }
 
           // Gate: block if no stripe_payment_method_id on file for any non-FFL,
@@ -3758,6 +3932,7 @@
           //   stripe_payment_method_id was stored — they are already active and should not
           //   be routed back to the payment capture screen.
           const setupIncomplete = (
+            !d.is_presetup &&
             !d.stripe_payment_method_id &&
             !d.onboarding_complete &&
             d.subscription_tier !== 'free_for_life' &&
@@ -3862,9 +4037,13 @@
           document.getElementById('tab-billing').style.display = 'block';
           loadBilling();
         } else {
-          // Normal flow — check if welcome offer is missing first
-          if (window._welcomeOfferRequired) {
+          // Normal flow — respect ?tab=billing (and other deep-linked tabs) while keeping welcome-offer guard for non-billing tabs
+          const requestedTab = (new URLSearchParams(window.location.search).get('tab') || '').toLowerCase();
+          const allowedDeepTabs = ['members', 'promotion', 'print-sign', 'boost', 'traffic', 'profile', 'billing'];
+          if (window._welcomeOfferRequired && requestedTab !== 'billing') {
             switchTab('profile');
+          } else if (requestedTab && allowedDeepTabs.includes(requestedTab)) {
+            switchTab(requestedTab);
           } else {
             switchTab('members');
           }
@@ -4516,8 +4695,8 @@
         return;
       }
 
-      // Prevent switching tabs if welcome offer is missing
-      if (window._welcomeOfferRequired && tabId !== 'profile') {
+      // Prevent switching tabs if welcome offer is missing (except Billing so owners can always manage or cancel trial)
+      if (window._welcomeOfferRequired && tabId !== 'profile' && tabId !== 'billing') {
         alert('Welcome offer description is required. Please fill it out below and save changes before switching tabs.');
         return;
       }
@@ -5063,12 +5242,63 @@
       }
     }
 
-    // ── Cancel promo-phase billing (no active subscription yet) ───
-    async function doPromoCancel() {
+    // ── Switch post-trial billing cycle (Monthly <-> Annual) during free trial ───
+    async function switchTrialBillingCycle(targetCycle, feedbackElId = 'psh-cycle-switch-feedback') {
       const merchantId = localStorage.getItem('perkfinity_merchant_id');
       const token = localStorage.getItem('perkfinity_token');
       if (!merchantId || !token) return;
-      const btn = document.getElementById('promo-cancel-confirm-btn');
+      const nextCycle = targetCycle === 'annual' ? 'annual' : 'monthly';
+      if (window._lastBillingCycle === nextCycle) return;
+
+      const fb = feedbackElId ? document.getElementById(feedbackElId) : null;
+      if (fb) {
+        fb.style.display = 'block';
+        fb.style.background = '#f5f3ff';
+        fb.style.borderColor = '#c4b5fd';
+        fb.style.color = '#4c1d95';
+        fb.textContent = 'Updating post-trial billing cycle...';
+      }
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/v1/merchants/${merchantId}/billing/cycle`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ billing_cycle: nextCycle })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || 'Could not update billing cycle.');
+        }
+        window._lastBillingCycle = nextCycle;
+        await loadBilling();
+        const refreshedFb = feedbackElId ? document.getElementById(feedbackElId) : null;
+        if (refreshedFb) {
+          refreshedFb.style.display = 'block';
+          refreshedFb.style.background = '#f0fdf4';
+          refreshedFb.style.borderColor = '#86efac';
+          refreshedFb.style.color = '#14532d';
+          refreshedFb.textContent = `✓ ${json.message || 'Scheduled post-trial billing cycle updated ($0.00 charged today).'}`;
+        }
+      } catch (err) {
+        if (fb) {
+          fb.style.display = 'block';
+          fb.style.background = '#fef2f2';
+          fb.style.borderColor = '#fecaca';
+          fb.style.color = '#b91c1c';
+          fb.textContent = err.message || 'Could not update billing cycle.';
+        } else {
+          alert(err.message || 'Could not update billing cycle.');
+        }
+      }
+    }
+
+    // ── Cancel promo-phase billing (no active subscription yet) ───
+    async function doPromoCancel(btnId = 'promo-cancel-confirm-btn') {
+      const merchantId = localStorage.getItem('perkfinity_merchant_id');
+      const token = localStorage.getItem('perkfinity_token');
+      if (!merchantId || !token) return;
+      const btn = document.getElementById(btnId) || document.getElementById('promo-cancel-confirm-btn');
+      const origLabel = btn ? btn.textContent : 'Yes, Cancel Account';
       if (btn) { btn.disabled = true; btn.textContent = 'Cancelling…'; }
       try {
         const res = await fetch(`${BACKEND_URL}/api/v1/merchants/${merchantId}/billing/cancel-promo`, {
@@ -5080,11 +5310,11 @@
           await loadBilling();
         } else {
           alert('Cancellation failed: ' + (json.error || 'Unknown error'));
-          if (btn) { btn.disabled = false; btn.textContent = 'Yes, Cancel Account'; }
+          if (btn) { btn.disabled = false; btn.textContent = origLabel; }
         }
       } catch (e) {
         alert('Error connecting to billing system.');
-        if (btn) { btn.disabled = false; btn.textContent = 'Yes, Cancel Account'; }
+        if (btn) { btn.disabled = false; btn.textContent = origLabel; }
       }
     }
 
@@ -5161,7 +5391,7 @@
         }
 
         // ── Online brand: promo threshold billing display ─────────
-        if (['online', 'hybrid'].includes(d.business_presence) && !d.is_presetup && d.tier !== 'presetup_50' && !d.has_subscription && (d.billing_starts_at_member_count || d.trial_ends_at || d.trial_days)) {
+        if (['online', 'hybrid'].includes(d.business_presence) && !d.is_presetup && d.tier !== 'presetup_50' && !d.has_subscription && !d.account_blocked && !['payment_failed', 'cancelled', 'deleted'].includes(d.billing_status) && (d.billing_starts_at_member_count || d.trial_ends_at || d.trial_days)) {
           const threshold = d.billing_starts_at_member_count || null;
           const current = d.member_count || 0;
           const pct = threshold ? Math.min(100, Math.round((current / threshold) * 100)) : 0;
@@ -5247,6 +5477,29 @@
                   </div>
                 </div>` : '';
 
+              const promoPricingMap = {
+                online_starter: { name: 'Starter', monthly: '$149/mo', annual: '$1,519.80/yr' },
+                online_growth:  { name: 'Growth',  monthly: '$299/mo', annual: '$3,049.80/yr' },
+                online_scale:   { name: 'Scale',   monthly: '$499/mo', annual: '$5,089.80/yr' }
+              };
+              const curPromoPricing = promoPricingMap[d.tier] || promoPricingMap.online_starter;
+              const isPromoAnnual = d.billing_cycle === 'annual';
+              const promoCycleSwitchHtml = (d.billing_cycle !== 'lifetime' && d.tier !== 'free_for_life') ? `
+                <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+                  <div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:8px;">Scheduled Post-Trial Cycle (${curPromoPricing.name}) — Switch Anytime ($0 Charged Today)</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" onclick="switchTrialBillingCycle('monthly','promo-cycle-switch-feedback')"
+                      style="padding:9px 10px;border-radius:10px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:2px solid ${!isPromoAnnual ? '#5B3FA5' : '#cbd5e1'};background:${!isPromoAnnual ? 'rgba(91,63,165,0.08)' : '#fff'};color:#1e293b;">
+                      Monthly (${curPromoPricing.monthly})${!isPromoAnnual ? ' ✓' : ''}
+                    </button>
+                    <button type="button" onclick="switchTrialBillingCycle('annual','promo-cycle-switch-feedback')"
+                      style="padding:9px 10px;border-radius:10px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:2px solid ${isPromoAnnual ? '#5B3FA5' : '#cbd5e1'};background:${isPromoAnnual ? 'rgba(91,63,165,0.08)' : '#fff'};color:#1e293b;">
+                      Annual (${curPromoPricing.annual} · Save 15%)${isPromoAnnual ? ' ✓' : ''}
+                    </button>
+                  </div>
+                  <div id="promo-cycle-switch-feedback" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid #86efac;font-size:12px;font-weight:700;"></div>
+                </div>` : '';
+
               billingWrap.innerHTML = `
                 <div style="background:#fff;border:1px solid rgba(230,230,240,.95);border-radius:20px;padding:32px 28px;max-width:640px;margin:0 auto;box-shadow:0 10px 22px rgba(27,27,45,.08);">
                   ${pausedBanner}
@@ -5257,6 +5510,7 @@
                   ${daysProgressHtml}
                   <hr style="border:none;border-top:1px solid rgba(230,230,240,.8);margin:0 0 20px;">
                   <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:rgba(31,32,48,.4);margin-bottom:12px;">Manage</div>
+                  ${promoCycleSwitchHtml}
                   <div class="action-link" onclick="goToCustomerPortal()">
                     <div class="left">
                       <div class="icon-wrap">💳</div>
@@ -5300,15 +5554,15 @@
         const isDemo = d.billing_status === 'active' && !d.has_subscription && !d.has_stripe;
         const isPouf = d.billing_cycle === 'lifetime';
 
-        if (!isPouf && !isDemo && d.tier !== 'free_for_life' && d.billing_status !== 'trial') {
-          if (d.tier === 'tier1' && !d.has_stripe) {
+        if (!isPouf && !isDemo && d.tier !== 'free_for_life' && !['cancelled', 'deleted', 'pending_cancellation'].includes(d.billing_status)) {
+          if (d.tier === 'tier1' && d.billing_status !== 'trial' && !d.has_stripe) {
             // Tier 1 merchant who never completed payment — redirect to finish signup
             localStorage.setItem('perkfinity_setup_incomplete', 'true');
             window.location.href = 'signup.html?resume=true';
             return;
           }
-          if (['online_starter', 'online_growth', 'online_scale'].includes(d.tier) && !d.has_stripe) {
-            // Starter/Growth/Scale merchant who never completed payment — redirect to resume online checkout
+          if (!d.is_presetup && ['online_starter', 'online_growth', 'online_scale'].includes(d.tier) && (!d.has_stripe || d.has_payment_method === false)) {
+            // Non-presetup Starter/Growth/Scale merchant who never completed payment or deleted card in Stripe Portal
             localStorage.removeItem('perkfinity_setup_incomplete');
             const isHybrid = d.business_presence === 'hybrid';
             window.location.href = `apply.html?resume=step4&reason=payment_missing${isHybrid ? '&type=hybrid' : ''}`;
@@ -5323,10 +5577,10 @@
           sceneName = 'failed';
         } else if (d.tier === 'free_for_life') {
           sceneName = 'free-for-life';
+        } else if ((d.tier === 'presetup_50' || d.is_presetup) && !d.has_subscription && d.billing_cycle !== 'lifetime') {
+          sceneName = 'presetup-hybrid';
         } else if (['online_starter', 'online_growth', 'online_scale'].includes(d.tier)) {
           sceneName = 'online-active';
-        } else if (d.tier === 'presetup_50' || d.is_presetup) {
-          sceneName = 'presetup-hybrid';
         } else if (d.tier === 'trial' || d.tier === 'free') {
           let limit = d.member_limit || 100;
           let count = d.member_count || 0;
@@ -5381,6 +5635,14 @@
 
           // Customize scene-blocked for payment failure vs voluntary cancellation
           if (sceneName === 'blocked' && d.billing_status === 'payment_failed') {
+            const isAnnualFail = d.billing_cycle === 'annual';
+            const failTierNames = { tier1: 'Connect', online_starter: 'Starter', online_growth: 'Growth', online_scale: 'Scale', presetup_50: 'Starter' };
+            const failPriceAnnual = { tier1: '$305.89/yr', online_starter: '$1,519.80/yr', online_growth: '$3,049.80/yr', online_scale: '$5,089.80/yr', presetup_50: '$1,519.80/yr' };
+            const failPriceMonthly = { tier1: '$29.99/mo', online_starter: '$149/mo', online_growth: '$299/mo', online_scale: '$499/mo', presetup_50: '$149/mo' };
+            const failPlanLabel = failTierNames[d.tier] || 'Starter';
+            const failPriceLabel = isAnnualFail
+              ? (failPriceAnnual[d.tier] || '$1,519.80/yr')
+              : (failPriceMonthly[d.tier] || '$149/mo');
             const alertEl = sceneEl.querySelector('.alert');
             if (alertEl) {
               alertEl.style.background = 'rgba(220,53,69,.12)';
@@ -5388,29 +5650,28 @@
               alertEl.innerHTML = `
                 <span class="icon">&#9888;&#65039;</span>
                 <div>
-                  <strong>Payment Failed &#8212; Action Required.</strong> Your card was declined when we tried to upgrade your account.
-                  <br>Update your payment method below to restore full access.
+                  <strong>Payment Failed &#8212; Action Required.</strong> Your card on file was declined when billing your <strong>${failPlanLabel}</strong> plan.
+                  <br>Update your payment method below to restore your public listing, campaigns, and member signups.
                 </div>
               `;
             }
             const heading = sceneEl.querySelector('h3');
             if (heading) heading.textContent = 'Payment Update Required';
             const subtitle = sceneEl.querySelector('p');
-            if (subtitle) subtitle.textContent = 'Your card was declined when your account reached the member limit and we tried to upgrade you to Connect. Update your payment method and click Reactivate to restore all campaigns and member redemptions.';
+            if (subtitle) subtitle.textContent = `Your card was declined when billing your Perkfinity ${failPlanLabel} subscription (${failPriceLabel}). Update your payment method and click Reactivate to restore your public storefront, active campaigns, and member redemptions immediately.`;
             const existBanner = sceneEl.querySelector('.payment-fail-banner');
-            if (!existBanner) {
-              const reactivateBtn = sceneEl.querySelector('.btn-green');
-              if (reactivateBtn) {
-                reactivateBtn.insertAdjacentHTML('beforebegin', `
-                  <div class="payment-fail-banner" style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:16px 20px;max-width:440px;margin:0 auto 24px;text-align:left;">
-                    <div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:8px;">To restore your account:</div>
-                    <ol style="margin:0;padding-left:20px;font-size:13px;color:#991b1b;line-height:2;">
-                      <li>Click <strong>Update Payment Method</strong> below to save a new card</li>
-                      <li>Click <strong>Reactivate Subscription</strong> to resume at $29.99/mo</li>
-                    </ol>
-                  </div>
-                `);
-              }
+            if (existBanner) existBanner.remove();
+            const reactivateBtn = sceneEl.querySelector('.btn-green');
+            if (reactivateBtn) {
+              reactivateBtn.insertAdjacentHTML('beforebegin', `
+                <div class="payment-fail-banner" style="background:#fef2f2;border:1.5px solid #fecaca;border-radius:12px;padding:16px 20px;max-width:440px;margin:0 auto 24px;text-align:left;">
+                  <div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:8px;">To restore your account:</div>
+                  <ol style="margin:0;padding-left:20px;font-size:13px;color:#991b1b;line-height:2;">
+                    <li>Click <strong>Update Payment Method</strong> below to save a valid card</li>
+                    <li>Click <strong>Reactivate Subscription</strong> to resume ${failPlanLabel} at ${failPriceLabel}</li>
+                  </ol>
+                </div>
+              `);
             }
           }
 
@@ -5436,6 +5697,72 @@
             const mCount = d.member_count || 0;
             const tDays = d.trial_days ? parseInt(d.trial_days, 10) : null;
             const tEnds = d.trial_ends_at ? new Date(d.trial_ends_at) : null;
+            const hasCardOnFileTrial = Boolean(d.has_payment_method && !d.has_subscription);
+            const isAnnualTrial = d.billing_cycle === 'annual';
+            const scheduledRateStr = isAnnualTrial ? 'Starter Annual ($1,519.80/yr)' : 'Starter Monthly ($149.00/mo)';
+            const firstChargeLabel = tEnds
+              ? tEnds.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+              : (tDays ? `${tDays} days after claim` : 'trial end');
+
+            const badgeEl = document.getElementById('psh-badge');
+            const topIconEl = document.getElementById('psh-top-alert-icon');
+            const topTextEl = document.getElementById('psh-top-alert-text');
+            if (hasCardOnFileTrial) {
+              if (badgeEl) badgeEl.textContent = '🌱 Starter Plan — Free Trial';
+              if (topIconEl) topIconEl.textContent = '🌱';
+              if (topTextEl) {
+                topTextEl.innerHTML = `Your <strong>Starter Free Trial</strong> is active ($0.00 charged today). Scheduled automatic renewal: <strong>${scheduledRateStr}</strong> on <strong>${firstChargeLabel}</strong> unless canceled beforehand.`;
+              }
+            } else {
+              if (badgeEl) badgeEl.textContent = '🏬 Turnkey Hybrid Plan';
+              if (topIconEl) topIconEl.textContent = '🏬';
+              if (topTextEl) {
+                topTextEl.innerHTML = `Your <strong>Turnkey Hybrid Plan</strong> is active! Free tier with dynamic trial capacity.`;
+              }
+            }
+
+            // Toggle Card-on-File Trial Manage box (Monthly <-> Annual switch + Stripe Portal + 1-click Cancel Trial)
+            const cardManageBox = document.getElementById('psh-card-trial-manage');
+            const upgHeading = document.getElementById('psh-upgrade-heading');
+            if (cardManageBox) {
+              if (hasCardOnFileTrial) {
+                cardManageBox.style.display = 'block';
+                const sumEl = document.getElementById('psh-card-trial-summary');
+                if (sumEl) {
+                  sumEl.innerHTML = `First scheduled charge date: <strong>${firstChargeLabel}</strong>. Switch freely between Monthly and Annual billing anytime during your free trial (<strong>$0.00 charged today</strong>):`;
+                }
+                const mBox = document.getElementById('psh-scheduled-monthly');
+                const aBox = document.getElementById('psh-scheduled-annual');
+                const mPill = document.getElementById('psh-scheduled-monthly-pill');
+                const aPill = document.getElementById('psh-scheduled-annual-pill');
+                if (mBox && aBox) {
+                  mBox.style.border = !isAnnualTrial ? '2px solid var(--purple)' : '2px solid var(--border)';
+                  mBox.style.background = !isAnnualTrial ? 'rgba(91,63,165,0.06)' : '#fff';
+                  aBox.style.border = isAnnualTrial ? '2px solid var(--purple)' : '2px solid var(--border)';
+                  aBox.style.background = isAnnualTrial ? 'rgba(91,63,165,0.06)' : '#fff';
+                }
+                if (mPill) mPill.style.display = !isAnnualTrial ? 'inline-block' : 'none';
+                if (aPill) aPill.style.display = isAnnualTrial ? 'inline-block' : 'none';
+                const fbEl = document.getElementById('psh-cycle-switch-feedback');
+                if (fbEl) fbEl.style.display = 'none';
+                const warnEl = document.getElementById('psh-cancel-trial-warning');
+                const cancelLinkEl = document.getElementById('psh-cancel-trial-link');
+                if (warnEl) warnEl.style.display = 'none';
+                if (cancelLinkEl) cancelLinkEl.style.display = '';
+
+                if (upgHeading) upgHeading.textContent = 'Upgrade Early or Start Paid Plan Now';
+                setPshBillingCycle(isAnnualTrial ? 'annual' : 'monthly');
+                // Pre-select Growth if already enjoying full 500-member Starter trial; keep Starter selected if paused at an Option A custom cap < 500
+                if (mLimit && mLimit >= 500 && d.trial_paused_reason !== 'member_cap') {
+                  selectPshTier('online_growth');
+                } else {
+                  selectPshTier('online_starter');
+                }
+              } else {
+                cardManageBox.style.display = 'none';
+                if (upgHeading) upgHeading.textContent = 'Available Upgrades';
+              }
+            }
 
             const pausedBanner = document.getElementById('psh-paused-banner');
             const topAlert = document.getElementById('psh-top-alert');
@@ -5455,14 +5782,16 @@
 
             const subtextEl = document.getElementById('psh-price-subtext');
             if (subtextEl) {
-              if (mLimit && tDays) subtextEl.innerText = `until ${mLimit} members or ${tDays} days (whichever comes first)`;
+              if (hasCardOnFileTrial && tDays) subtextEl.innerText = `for ${tDays} days (up to ${mLimit || 500} active members)`;
+              else if (mLimit && tDays) subtextEl.innerText = `until ${mLimit} members or ${tDays} days (whichever comes first)`;
               else if (tDays) subtextEl.innerText = `for ${tDays} days (unlimited members)`;
               else if (mLimit) subtextEl.innerText = `until ${mLimit} members`;
               else subtextEl.innerText = `no member or day limit`;
             }
             const featEl = document.getElementById('psh-feature-limit');
             if (featEl) {
-              if (mLimit && tDays) featEl.innerText = `Free Tier — up to ${mLimit} active members or ${tDays} days`;
+              if (hasCardOnFileTrial && tDays) featEl.innerText = `Starter Free Trial — up to ${mLimit || 500} active members (${tDays} days)`;
+              else if (mLimit && tDays) featEl.innerText = `Free Tier — up to ${mLimit} active members or ${tDays} days`;
               else if (tDays) featEl.innerText = `Free Tier — ${tDays}-day full trial (unlimited members)`;
               else if (mLimit) featEl.innerText = `Free Tier — up to ${mLimit} active members`;
               else featEl.innerText = `Free Tier — unlimited active members (no expiration)`;
@@ -5474,7 +5803,7 @@
             if (mLimit) {
               if (countEl) countEl.innerHTML = `${mCount} <span>/ ${mLimit}</span>`;
               if (fillEl) fillEl.style.width = Math.min(100, (mCount / mLimit) * 100) + '%';
-              if (noteEl) noteEl.innerHTML = `📊 ${Math.max(0, mLimit - mCount)} more free member capacity remaining`;
+              if (noteEl) noteEl.innerHTML = `📊 ${Math.max(0, mLimit - mCount)} more member capacity remaining`;
             } else {
               if (countEl) countEl.innerHTML = `${mCount} <span>active</span>`;
               if (fillEl) fillEl.style.width = '100%';
@@ -5494,7 +5823,12 @@
                   const usedPct = Math.min(100, Math.max(0, Math.round(((tot - dl) / tot) * 100)));
                   if (dCountEl) dCountEl.innerHTML = `${dl} <span>/ ${tot} days left</span>`;
                   if (dFillEl) dFillEl.style.width = usedPct + '%';
-                  if (dNoteEl) dNoteEl.innerHTML = dl <= 0 ? '⏰ Trial days expired — upgrade below' : `📅 Ends ${tEnds.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+                  if (dNoteEl) {
+                    const endShort = tEnds.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    dNoteEl.innerHTML = dl <= 0
+                      ? '⏰ Trial days expired — upgrade below'
+                      : (hasCardOnFileTrial ? `📅 First billing date: ${endShort} (${isAnnualTrial ? '$1,519.80/yr' : '$149/mo'})` : `📅 Ends ${endShort}`);
+                  }
                 } else {
                   if (dCountEl) dCountEl.innerHTML = `${tDays} <span>days</span>`;
                   if (dFillEl) dFillEl.style.width = '0%';
@@ -5524,14 +5858,16 @@
             document.getElementById('near-member-count-hero').innerText = d.member_count || 0;
           }
 
-          const usageCount = sceneEl.querySelector('.usage-count');
-          if (usageCount) usageCount.innerHTML = `${d.member_count || 0} <span>/ ${memberLimit}</span>`;
+          if (sceneName !== 'presetup-hybrid') {
+            const usageCount = sceneEl.querySelector('.usage-count');
+            if (usageCount) usageCount.innerHTML = `${d.member_count || 0} <span>/ ${memberLimit}</span>`;
 
-          const usageBar = sceneEl.querySelector('.usage-fill');
-          if (usageBar) {
-            let pct = ((d.member_count || 0) / (d.member_limit || 100)) * 100;
-            if (pct > 100) pct = 100;
-            usageBar.style.width = pct + "%";
+            const usageBar = sceneEl.querySelector('.usage-fill');
+            if (usageBar) {
+              let pct = ((d.member_count || 0) / (d.member_limit || 100)) * 100;
+              if (pct > 100) pct = 100;
+              usageBar.style.width = pct + "%";
+            }
           }
 
           const usageNote = sceneEl.querySelector('.usage-note');
@@ -8181,11 +8517,264 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       }
     }
 
-    // ── Task 8: Turnkey Claim Functions ─────────────────────────
-    function showClaimModal(d) {
+    // ── Task 8 & MPB Task 5: 2-Step Turnkey Claim + Stripe Card Capture Functions ──
+    let _claimStripe = null;
+    let _claimCardElement = null;
+    let _claimBillingCycle = 'monthly';
+    let _claimProfileState = null;
+    let _claimCardRecoveryMode = false;
+
+    function ensureClaimStripeMounted() {
+      if (_claimCardElement) return true;
+      const pk = (typeof PerkfinityConfig !== 'undefined' && PerkfinityConfig.STRIPE_PK) ? PerkfinityConfig.STRIPE_PK : null;
+      if (typeof Stripe === 'undefined' || !pk) return false;
+      _claimStripe = Stripe(pk);
+      const elements = _claimStripe.elements();
+      _claimCardElement = elements.create('card', {
+        hidePostalCode: true,
+        style: {
+          base: {
+            fontSize: '14.5px',
+            fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
+            color: '#111827',
+            '::placeholder': { color: '#94a3b8' }
+          },
+          invalid: { color: '#dc2626' }
+        }
+      });
+      _claimCardElement.mount('#claim-card-element');
+      return true;
+    }
+
+    function getClaimTrialDays(d) {
+      if (!d || d.trial_days === null || d.trial_days === undefined || d.trial_days === '') return 60;
+      const parsed = parseInt(d.trial_days, 10);
+      return (Number.isFinite(parsed) && parsed >= 0) ? parsed : 60;
+    }
+
+    function computeClaimFirstChargeDateLabel(d) {
+      if (d && d.trial_ends_at) {
+        const existingEnd = new Date(d.trial_ends_at);
+        if (!Number.isNaN(existingEnd.getTime())) {
+          return existingEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        }
+      }
+      const tDays = getClaimTrialDays(d);
+      const target = new Date(Date.now() + tDays * 86400000);
+      return target.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function updateClaimArlDisclosure() {
+      const d = _claimProfileState || {};
+      const tDays = getClaimTrialDays(d);
+      const isImmediatePay = !_claimCardRecoveryMode && tDays === 0;
+      const cap = (parseInt(d.member_limit, 10) > 0) ? parseInt(d.member_limit, 10) : 500;
+      const firstChargeDate = computeClaimFirstChargeDateLabel(d);
+      const isAnnual = _claimBillingCycle === 'annual';
+      const todayAmountStr = isAnnual ? '$1,519.80' : '$149.00';
+      const rateStr = isAnnual ? '$1,519.80/year' : '$149.00/month';
+      const periodNoun = isAnnual ? 'year' : 'month';
+
+      const heroTitle = document.getElementById('claim-trial-hero-title');
+      if (heroTitle) {
+        heroTitle.textContent = _claimCardRecoveryMode
+          ? `💳 Keep Your Starter Free Trial Active`
+          : (isImmediatePay ? `🌱 Perkfinity Starter Plan` : `🎉 ${tDays}-Day Free Trial — Starter Plan`);
+      }
+      const heroSub = document.getElementById('claim-trial-hero-sub');
+      if (heroSub) {
+        heroSub.textContent = isImmediatePay
+          ? `Up to ${cap} active members · Countertop QR stand + online promo discovery`
+          : `Up to ${cap} active members · First billing date: ${firstChargeDate}`;
+      }
+      const duePill = document.getElementById('claim-due-today-pill');
+      if (duePill) {
+        duePill.textContent = isImmediatePay ? `${todayAmountStr} DUE TODAY` : '$0.00 DUE TODAY';
+        duePill.style.background = isImmediatePay ? '#5B3FA5' : '#16a34a';
+      }
+      const cycleLbl = document.getElementById('claim-cycle-label');
+      if (cycleLbl) {
+        cycleLbl.textContent = isImmediatePay ? 'Select Your Starter Billing Cycle' : 'Select Billing Cycle After Free Trial Ends';
+      }
+      const secNote = document.getElementById('claim-card-security-note');
+      if (secNote) {
+        secNote.textContent = isImmediatePay
+          ? `🔐 Secured by Stripe · ${todayAmountStr} (+ applicable tax) billed upon activation`
+          : '🔐 Secured by Stripe · $0.00 charged today';
+      }
+
+      const arlSummary = document.getElementById('claim-arl-summary');
+      if (arlSummary) {
+        arlSummary.innerHTML = isImmediatePay
+          ? `<strong>Automatic Renewal Terms:</strong> Your card will be charged <strong>${rateStr}</strong> (plus applicable tax) <strong>today</strong> to activate your Perkfinity Starter subscription, renewing automatically every ${periodNoun} at <strong>${rateStr}</strong> (plus applicable tax) until canceled. ` +
+            `Cancel anytime in 1 click inside <strong>Dashboard → Billing</strong> or by emailing <strong>support@perkfinity.net</strong>.`
+          : `<strong>Automatic Renewal Terms:</strong> You are paying <strong>$0.00 today</strong>. ` +
+            `Unless you cancel before <strong>${firstChargeDate}</strong>, your Perkfinity Starter subscription will automatically begin on <strong>${firstChargeDate}</strong> and your card will be charged <strong>${rateStr}</strong> (plus applicable tax), renewing automatically every ${periodNoun} until canceled. ` +
+            `Cancel anytime in 1 click inside <strong>Dashboard → Billing</strong> or by emailing <strong>support@perkfinity.net</strong>.`;
+      }
+
+      const arlCheckboxLbl = document.getElementById('claim-arl-checkbox-label');
+      if (arlCheckboxLbl) {
+        arlCheckboxLbl.innerHTML = isImmediatePay
+          ? `I agree to the automatic renewal and cancellation terms above and authorize Perkfinity to charge my card <strong>${rateStr}</strong> (plus applicable tax) today and every ${periodNoun} thereafter until I cancel.`
+          : `I agree to the automatic renewal and cancellation terms above and authorize Perkfinity to charge my card <strong>${rateStr}</strong> (plus applicable tax) starting <strong>${firstChargeDate}</strong> unless I cancel beforehand.`;
+      }
+
+      const btn2 = document.getElementById('btn-submit-claim-payment');
+      if (btn2 && !btn2.disabled) {
+        btn2.textContent = _claimCardRecoveryMode
+          ? `💳 Save Payment Card ($0 Due Today)`
+          : (isImmediatePay
+              ? `🚀 Pay ${todayAmountStr} & Activate Starter Plan`
+              : `🚀 Activate ${tDays}-Day Free Trial ($0 Due Today)`);
+      }
+    }
+
+    function selectClaimBillingCycle(cycle) {
+      _claimBillingCycle = cycle === 'annual' ? 'annual' : 'monthly';
+      const mCard = document.getElementById('claim-cycle-monthly');
+      const aCard = document.getElementById('claim-cycle-annual');
+      if (mCard && aCard) {
+        if (_claimBillingCycle === 'annual') {
+          aCard.style.borderColor = '#5B3FA5';
+          aCard.style.background = 'rgba(91,63,165,0.06)';
+          mCard.style.borderColor = '#cbd5e1';
+          mCard.style.background = '#ffffff';
+        } else {
+          mCard.style.borderColor = '#5B3FA5';
+          mCard.style.background = 'rgba(91,63,165,0.06)';
+          aCard.style.borderColor = '#cbd5e1';
+          aCard.style.background = '#ffffff';
+        }
+      }
+      updateClaimArlDisclosure();
+    }
+
+    function openClaimStep2(d, opts = {}) {
+      _claimProfileState = d || _claimProfileState || {};
+      _claimCardRecoveryMode = Boolean(opts.cardRecoveryMode);
+      const step1Form = document.getElementById('form-claim-profile');
+      const step2Form = document.getElementById('form-claim-payment');
+      const pills = document.getElementById('claim-step-pills');
+      const p1 = document.getElementById('claim-pill-step1');
+      const p2 = document.getElementById('claim-pill-step2');
+      const eyebrow = document.getElementById('claim-step-eyebrow');
+      const heading = document.getElementById('claim-modal-heading');
+      const subtext = document.getElementById('claim-modal-subtext');
+      const resumeBanner = document.getElementById('claim-step2-resume-banner');
+
+      if (step1Form) step1Form.style.display = 'none';
+      if (step2Form) step2Form.style.display = 'block';
+
+      if (_claimCardRecoveryMode) {
+        if (pills) pills.style.display = 'none';
+        if (eyebrow) eyebrow.textContent = 'Payment Method Required';
+        if (heading) heading.textContent = '💳 Re-Add Payment Card to Continue Trial';
+        if (subtext) subtext.textContent = 'Your saved payment card was removed. Add a valid card below ($0.00 charged today) to keep your free trial and dashboard active.';
+        if (resumeBanner) {
+          resumeBanner.style.display = 'block';
+          resumeBanner.style.background = '#fffbeb';
+          resumeBanner.style.borderColor = '#fcd34d';
+          resumeBanner.style.color = '#92400e';
+          resumeBanner.innerHTML = '⚠️ <strong>Card Required:</strong> Your existing trial end date is preserved — you will not be charged today.';
+        }
+      } else {
+        const isImmediatePayStep2 = getClaimTrialDays(_claimProfileState) === 0;
+        if (pills) pills.style.display = 'flex';
+        if (p1) { p1.style.background = 'rgba(255,255,255,0.22)'; p1.style.color = '#fff'; p1.textContent = '✓ 1. Owner Details'; }
+        if (p2) { p2.style.background = '#ffffff'; p2.style.color = '#5B3FA5'; p2.textContent = isImmediatePayStep2 ? '2. Plan & Payment' : '2. Free Trial & Payment'; }
+        if (eyebrow) eyebrow.textContent = isImmediatePayStep2 ? 'Step 2 of 2 · Starter Subscription' : 'Step 2 of 2 · Free Trial Setup';
+        if (heading) heading.textContent = isImmediatePayStep2 ? '💳 Activate Your Perkfinity Starter Plan' : '💳 Activate Your Starter Free Trial';
+        if (subtext) subtext.textContent = isImmediatePayStep2
+          ? 'Choose Monthly or Annual billing (Save 15%) and enter your card below to activate your Starter subscription.'
+          : 'Choose Monthly or Annual billing for after your free trial ends and save a card on file ($0.00 charged today).';
+        if (resumeBanner) {
+          if (opts.resumedFromSavedStep1) {
+            resumeBanner.style.display = 'block';
+            resumeBanner.style.background = '#f0fdf4';
+            resumeBanner.style.borderColor = '#86efac';
+            resumeBanner.style.color = '#14532d';
+            resumeBanner.innerHTML = isImmediatePayStep2
+              ? '✅ <strong>Welcome back!</strong> Your owner login details from Step 1 are saved. Complete Step 2 below to activate your Starter plan and unlock your dashboard.'
+              : '✅ <strong>Welcome back!</strong> Your owner login details from Step 1 are saved. Complete Step 2 below to activate your free trial and unlock your dashboard.';
+          } else {
+            resumeBanner.style.display = 'none';
+          }
+        }
+      }
+
+      // Pre-fill private billing address (prefer saved billing_*; fall back to store location if available)
+      const addrEl = document.getElementById('claim-billing-address');
+      const cityEl = document.getElementById('claim-billing-city');
+      const stateEl = document.getElementById('claim-billing-state');
+      const zipEl = document.getElementById('claim-billing-zip');
+      const st = _claimProfileState;
+      if (addrEl && !addrEl.value) addrEl.value = st.billing_address || st.address || '';
+      if (cityEl && !cityEl.value) cityEl.value = st.billing_city || st.city || '';
+      if (stateEl && (!stateEl.value || stateEl.value === 'CA')) stateEl.value = (st.billing_state || st.state || 'CA').toUpperCase();
+      if (zipEl && !zipEl.value) zipEl.value = st.billing_postal_code || st.postal_code || '';
+
+      const consentEl = document.getElementById('claim-arl-consent');
+      if (consentEl) consentEl.checked = false;
+      const err2 = document.getElementById('claim-step2-error-msg');
+      if (err2) err2.style.display = 'none';
+
+      selectClaimBillingCycle(st.billing_cycle === 'annual' ? 'annual' : 'monthly');
+      setTimeout(() => { ensureClaimStripeMounted(); }, 40);
+    }
+
+    function showClaimModal(d, opts = {}) {
       const modal = document.getElementById('modal-claim-profile');
       if (!modal) return;
+      _claimProfileState = d || {};
       modal.style.display = 'flex';
+
+      const requireCard = Boolean(d && d.require_card_on_claim);
+      const step1AlreadySaved = Boolean(d && d.claim_details_saved_at);
+
+      // Resume directly on Step 2 if Step 1 was already completed earlier OR if recovering a removed mid-trial card
+      if (opts.cardRecoveryMode || (requireCard && step1AlreadySaved && !d.is_claimed)) {
+        openClaimStep2(d, {
+          cardRecoveryMode: Boolean(opts.cardRecoveryMode),
+          resumedFromSavedStep1: !opts.cardRecoveryMode && step1AlreadySaved
+        });
+        return;
+      }
+
+      // Otherwise show Step 1 (Owner Details)
+      const step1Form = document.getElementById('form-claim-profile');
+      const step2Form = document.getElementById('form-claim-payment');
+      const pills = document.getElementById('claim-step-pills');
+      const p1 = document.getElementById('claim-pill-step1');
+      const p2 = document.getElementById('claim-pill-step2');
+      const eyebrow = document.getElementById('claim-step-eyebrow');
+      const heading = document.getElementById('claim-modal-heading');
+      const subtext = document.getElementById('claim-modal-subtext');
+      const submitBtn = document.getElementById('btn-submit-claim');
+
+      if (step1Form) step1Form.style.display = 'block';
+      if (step2Form) step2Form.style.display = 'none';
+
+      if (requireCard) {
+        const tDays = getClaimTrialDays(d);
+        const isImmediatePayStep1 = tDays === 0;
+        if (pills) pills.style.display = 'flex';
+        if (p1) { p1.style.background = '#ffffff'; p1.style.color = '#5B3FA5'; p1.textContent = '1. Owner Details'; }
+        if (p2) { p2.style.background = 'rgba(255,255,255,0.18)'; p2.style.color = 'rgba(255,255,255,0.85)'; p2.textContent = isImmediatePayStep1 ? '2. Plan & Payment' : '2. Free Trial & Payment'; }
+        if (eyebrow) eyebrow.textContent = 'Step 1 of 2 · Owner Account';
+        if (heading) heading.textContent = '🏬 Claim Your Business Profile';
+        if (subtext) subtext.textContent = isImmediatePayStep1
+          ? 'Save your private owner login first, then activate your Perkfinity Starter plan on Step 2.'
+          : `Save your private owner login first, then activate your ${tDays}-day Starter free trial ($0 due today) on Step 2.`;
+        if (submitBtn) submitBtn.textContent = isImmediatePayStep1 ? 'Continue to Plan & Payment →' : 'Continue to Free Trial Setup →';
+      } else {
+        if (pills) pills.style.display = 'none';
+        if (eyebrow) eyebrow.textContent = 'Action Required';
+        if (heading) heading.textContent = '🏬 Claim Your Business Profile';
+        if (subtext) subtext.textContent = 'Welcome to Perkfinity! Complete your owner profile and set your private password to unlock your business dashboard.';
+        if (submitBtn) submitBtn.textContent = '🚀 Claim Profile & Unlock Dashboard';
+      }
+
       if (d.contact_name && d.contact_name !== 'Business Owner' && d.contact_name !== 'Store Owner') {
         document.getElementById('claim-name').value = d.contact_name;
       }
@@ -8203,6 +8792,11 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       const confirmPassword = document.getElementById('claim-password-confirm').value;
       const errEl = document.getElementById('claim-error-msg');
       const submitBtn = document.getElementById('btn-submit-claim');
+      const requireCard = Boolean(_claimProfileState && _claimProfileState.require_card_on_claim);
+      const isImmediateStep1 = requireCard && getClaimTrialDays(_claimProfileState) === 0;
+      const idleBtnLabel = requireCard
+        ? (isImmediateStep1 ? 'Continue to Plan & Payment →' : 'Continue to Free Trial Setup →')
+        : '🚀 Claim Profile & Unlock Dashboard';
 
       errEl.style.display = 'none';
 
@@ -8225,7 +8819,7 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       }
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Claiming Business Profile...';
+      submitBtn.textContent = requireCard ? 'Saving Owner Details...' : 'Claiming Business Profile...';
 
       try {
         let cleanPhone = phone.replace(/\D/g, '');
@@ -8254,33 +8848,200 @@ You're receiving this because you're a valued customer of ${businessName}.`;
           throw new Error(data.error || 'Failed to claim business profile');
         }
 
-        // Update token & session
-        if (data.token) localStorage.setItem('perkfinity_token', data.token);
+        // Update token & session immediately so owner can resume Step 2 anytime
+        if (data.token) {
+          localStorage.setItem('perkfinity_token', data.token);
+          apiToken = data.token;
+        }
         if (data.refreshToken) localStorage.setItem('perkfinity_refresh_token', data.refreshToken);
         if (data.email) localStorage.setItem('perkfinity_email', data.email);
 
+        if (data.next_step === 'payment' || data.require_card_on_claim) {
+          const resolvedTrialDays = (data.trial_days !== undefined && data.trial_days !== null)
+            ? data.trial_days
+            : ((_claimProfileState && _claimProfileState.trial_days !== undefined && _claimProfileState.trial_days !== null) ? _claimProfileState.trial_days : 60);
+          _claimProfileState = {
+            ...(_claimProfileState || {}),
+            contact_name: name,
+            email: data.email || email,
+            phone: cleanPhone || phone,
+            trial_days: resolvedTrialDays,
+            member_limit: data.member_limit || (_claimProfileState && _claimProfileState.member_limit) || 500,
+            claim_details_saved_at: new Date().toISOString()
+          };
+          openClaimStep2(_claimProfileState, { resumedFromSavedStep1: false });
+          return;
+        }
+
         document.getElementById('modal-claim-profile').style.display = 'none';
 
-        // If address is not present, flag to show location notice after claim
         if (!localStorage.getItem('perkfinity_address')) {
           localStorage.setItem('perkfinity_show_location_notice', 'true');
         }
 
-        // Success notification toast
         const toast = document.createElement('div');
         toast.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:16px 32px;border-radius:14px;font-size:15px;font-weight:800;z-index:10001;box-shadow:0 10px 30px rgba(0,0,0,0.25);text-align:center;';
         toast.innerHTML = '🎉 Business Profile Claimed Successfully! Welcome to Perkfinity.';
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 5000);
 
-        // Reload dashboard
         setTimeout(() => window.location.reload(), 1500);
       } catch (err) {
         errEl.textContent = err.message;
         errEl.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = '🚀 Claim Profile & Unlock Dashboard';
+        submitBtn.textContent = idleBtnLabel;
+      }
+    }
+
+    async function submitClaimStep2Payment() {
+      const errEl = document.getElementById('claim-step2-error-msg');
+      const submitBtn = document.getElementById('btn-submit-claim-payment');
+      const billAddr = (document.getElementById('claim-billing-address')?.value || '').trim();
+      const billCity = (document.getElementById('claim-billing-city')?.value || '').trim();
+      const billState = (document.getElementById('claim-billing-state')?.value || '').trim().toUpperCase();
+      const billZip = (document.getElementById('claim-billing-zip')?.value || '').trim();
+      const arlChecked = !!document.getElementById('claim-arl-consent')?.checked;
+
+      errEl.style.display = 'none';
+
+      if (!billAddr || !billCity || !/^[A-Z]{2}$/.test(billState) || !/^\d{5}(-\d{4})?$/.test(billZip)) {
+        errEl.textContent = 'Please enter your complete billing street address, city, 2-letter state, and 5-digit ZIP code.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      if (!arlChecked) {
+        errEl.textContent = 'Please check the box agreeing to the automatic renewal and cancellation terms before continuing.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      if (!ensureClaimStripeMounted() || !_claimStripe || !_claimCardElement) {
+        errEl.textContent = 'Secure payment form is still loading. Please wait a moment or refresh the page.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const token = localStorage.getItem('perkfinity_token');
+      const mId = localStorage.getItem('perkfinity_merchant_id') || (_claimProfileState && _claimProfileState.id);
+      if (!token || !mId) {
+        errEl.textContent = 'Your session expired. Please sign in again to finish Step 2.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying Card Securely...';
+
+      try {
+        // 1. Create authenticated off_session SetupIntent & attach billing address onto Stripe Customer
+        const siRes = await fetch(`${BACKEND_URL}/api/v1/stripe/create-setup-intent`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            merchant_id: mId,
+            billing_address: {
+              line1: billAddr,
+              city: billCity,
+              state: billState,
+              postal_code: billZip,
+              country: 'US'
+            }
+          })
+        });
+        const siJson = await siRes.json();
+        const clientSecret = siJson?.data?.client_secret || siJson?.client_secret;
+        if (!siRes.ok || !siJson.success || !clientSecret) {
+          throw new Error(siJson?.error || 'Could not initialize Stripe card verification.');
+        }
+
+        // 2. Confirm Card Setup with Stripe (handles 3DS challenge if bank requires it)
+        const ownerName = (_claimProfileState && _claimProfileState.contact_name) || document.getElementById('claim-name')?.value?.trim() || undefined;
+        const ownerEmail = (_claimProfileState && _claimProfileState.email) || localStorage.getItem('perkfinity_email') || undefined;
+        const { setupIntent, error: stripeErr } = await _claimStripe.confirmCardSetup(clientSecret, {
+          payment_method: {
+            card: _claimCardElement,
+            billing_details: {
+              ...(ownerName ? { name: ownerName } : {}),
+              ...(ownerEmail ? { email: ownerEmail } : {}),
+              address: {
+                line1: billAddr,
+                city: billCity,
+                state: billState,
+                postal_code: billZip,
+                country: 'US'
+              }
+            }
+          }
+        });
+
+        if (stripeErr) {
+          throw new Error(stripeErr.message || 'Your card could not be verified. Please check your card details and try again.');
+        }
+
+        const pmId = typeof setupIntent?.payment_method === 'string'
+          ? setupIntent.payment_method
+          : setupIntent?.payment_method?.id;
+        if (!pmId) {
+          throw new Error('Card verification did not return a payment method. Please try again.');
+        }
+
+        const isImmediatePaySubmit = !_claimCardRecoveryMode && getClaimTrialDays(_claimProfileState) === 0;
+        submitBtn.textContent = isImmediatePaySubmit ? 'Activating Starter Subscription...' : 'Activating Free Trial...';
+
+        // 3. Finalize Claim on Backend (stores private billing_*, moves to Starter, bills immediately when trial_days=0 or starts dynamic trial clock, unhides store)
+        const finRes = await fetch(`${BACKEND_URL}/api/v1/merchants/claim-complete-payment`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            payment_method_id: pmId,
+            billing_cycle: _claimBillingCycle,
+            arl_consent: true,
+            billing_address: billAddr,
+            billing_city: billCity,
+            billing_state: billState,
+            billing_postal_code: billZip
+          })
+        });
+        const finJson = await finRes.json();
+        if (!finRes.ok || !finJson.success) {
+          throw new Error(finJson?.error || (isImmediatePaySubmit ? 'Failed to process Starter subscription payment.' : 'Failed to finalize free trial setup.'));
+        }
+        if (finJson.checkout_url) {
+          window.location.href = finJson.checkout_url;
+          return;
+        }
+
+        document.getElementById('modal-claim-profile').style.display = 'none';
+
+        if (!localStorage.getItem('perkfinity_address')) {
+          localStorage.setItem('perkfinity_show_location_notice', 'true');
+        }
+
+        const toast = document.createElement('div');
+        toast.style.cssText = 'position:fixed;top:24px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:16px 32px;border-radius:14px;font-size:15px;font-weight:800;z-index:10001;box-shadow:0 10px 30px rgba(0,0,0,0.25);text-align:center;';
+        toast.innerHTML = _claimCardRecoveryMode
+          ? '✅ Payment Card Saved! Your free trial remains active.'
+          : (finJson.immediate_paid
+              ? '🎉 Profile Claimed &amp; Starter Subscription Activated! Welcome to Perkfinity.'
+              : '🎉 Profile Claimed &amp; Free Trial Activated! Welcome to Perkfinity.');
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+
+        setTimeout(() => window.location.reload(), 1400);
+      } catch (err) {
+        errEl.textContent = err.message || 'Payment verification failed. Please try again.';
+        errEl.style.display = 'block';
+        submitBtn.disabled = false;
+        updateClaimArlDisclosure();
       }
     }
 
@@ -8432,7 +9193,7 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       };
       const isPresetup = rawTier === 'presetup_50' || (rawTier && rawTier.startsWith('presetup'));
       const tierLabel = isPresetup
-        ? `Pre-Setup (${window._dashboardData?.member_limit || 50})`
+        ? `Pre-Setup (${window._dashboardData?.member_limit || 500})`
         : (tierMap[rawTier] || rawTier.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
       const badgeEl = document.getElementById('trafficTierBadge');
       if (badgeEl) {
