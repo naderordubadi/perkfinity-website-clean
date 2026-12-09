@@ -898,7 +898,7 @@ function buildStorePageHtml(m, allMerchants) {
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong style="color:#fff;">Perkfinity</strong> — Privacy-First Local Customer Loyalty
+        <strong style="color:#fff;">Perkfinity®</strong> — Privacy-First Local Customer Loyalty
       </div>
       <div class="footer-links">
         <a href="/privacy-policy">Privacy Policy</a>

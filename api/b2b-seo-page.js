@@ -519,7 +519,7 @@ ${JSON.stringify(schemaGraph, null, 2)}
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms-of-use">Terms of Use</a>
       </nav>
-      <div class="footer-copy">© 2026 Perkfinity · perkfinity.net · by Safe Box Financial Technologies and Education LLC</div>
+      <div class="footer-copy">© 2026 Perkfinity® · perkfinity.net · by Safe Box Financial Technologies and Education LLC</div>
     </div>
   </footer>
 </body>
