@@ -62,7 +62,7 @@ function renderComparisonTableHtml(highlightLabel = 'Your Business') {
             <tbody>
               <tr class="cmp-us">
                 <td><strong>✨ Perkfinity 4-in-1</strong></td>
-                <td><strong>$149 / mo</strong> <small>(or $299 Growth / $499 Scale)</small></td>
+                <td><strong>$149 / mo</strong> <small>(or $299 Growth / $499 Scale · + applicable tax)</small></td>
                 <td><span class="tag-good">0% Forever</span></td>
                 <td><span class="tag-good">✓ Indexed /store/ + Hubs</span></td>
                 <td><span class="tag-good">No (Printable QR Stand)</span></td>
