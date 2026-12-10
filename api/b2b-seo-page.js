@@ -296,9 +296,10 @@ ${JSON.stringify(schemaGraph, null, 2)}
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(15, 12, 30, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid #ede9fe;
+      box-shadow: 0 2px 14px rgba(15, 12, 30, 0.06);
     }
     .nav-inner {
       max-width: 1140px;
@@ -310,11 +311,11 @@ ${JSON.stringify(schemaGraph, null, 2)}
       gap: 12px;
     }
     .nav-brand { display: flex; align-items: center; margin-right: auto; gap: 10px; text-decoration: none; }
-    .nav-brand img { height: 30px; display: block; }
-    .nav-brand-label { font-size: 12px; font-weight: 800; color: #c4b5fd; background: rgba(167,139,250,0.14); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(167,139,250,0.28); }
+    .nav-brand img { height: 32px; display: block; }
+    .nav-brand-label { font-size: 12px; font-weight: 800; color: #5b3fa5; background: #f3f0ff; padding: 4px 10px; border-radius: 999px; border: 1px solid #ddd6fe; }
     .nav-links { display: flex; align-items: center; gap: 6px; }
-    .nav-links a { font-size: 13.5px; font-weight: 600; color: rgba(255,255,255,0.78); text-decoration: none; padding: 8px 12px; border-radius: 9px; }
-    .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-links a { font-size: 13.5px; font-weight: 700; color: #1e293b; text-decoration: none; padding: 8px 12px; border-radius: 9px; }
+    .nav-links a:hover { color: #5b3fa5; background: #f5f3ff; }
     .nav-cta { background: linear-gradient(135deg, #5b3fa5, #7c5cbf); color: #fff !important; font-weight: 800 !important; padding: 9px 16px !important; }
     @media (max-width: 760px) {
       .nav-links a.hide-sm { display: none; }
