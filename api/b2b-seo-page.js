@@ -70,7 +70,7 @@ function renderComparisonTableHtml(highlightLabel = 'Your Business') {
               </tr>
               <tr>
                 <td>Traditional Local SEO Agency</td>
-                <td>$2,000 – $3,500+ / mo</td>
+                <td>$500 – $2,000+ / mo</td>
                 <td>0%</td>
                 <td>Slow manual retainers</td>
                 <td>No loyalty included</td>
@@ -86,7 +86,7 @@ function renderComparisonTableHtml(highlightLabel = 'Your Business') {
               </tr>
               <tr>
                 <td>Yelp Ads / Google Local Ads</td>
-                <td>$15 – $45+ per click</td>
+                <td>$300 – $1,500+ / mo (PPC)</td>
                 <td>Unpredictable CPC</td>
                 <td>Stops the second you pause pay</td>
                 <td>No loyalty included</td>
@@ -94,7 +94,7 @@ function renderComparisonTableHtml(highlightLabel = 'Your Business') {
               </tr>
               <tr>
                 <td>POS Tablet Loyalty Systems</td>
-                <td>$100 – $300 / mo + Hardware</td>
+                <td>$50 – $300 / mo + POS</td>
                 <td>0% + Setup fees</td>
                 <td><span class="tag-bad">✗ Zero SEO / Discovery</span></td>
                 <td><span class="tag-bad">Yes (Checkout bottleneck)</span></td>
@@ -103,6 +103,13 @@ function renderComparisonTableHtml(highlightLabel = 'Your Business') {
             </tbody>
           </table>
         </div>
+        <p class="cmp-source-note">
+          Independent industry benchmarks:
+          <a href="https://ahrefs.com/blog/seo-pricing/" target="_blank" rel="noopener noreferrer">Ahrefs SEO Pricing Study</a>
+          ($1,557/mo local SEO avg.; $1,819/mo agency avg.) and
+          <a href="https://www.webfx.com/local-seo/pricing/" target="_blank" rel="noopener noreferrer">WebFX Local SEO Pricing Guide</a>
+          ($500–$3,000/mo typical local retainers). Ad &amp; POS ranges reflect published U.S. small-business pricing.
+        </p>
       </div>
     </section>
   `;
@@ -397,6 +404,9 @@ ${JSON.stringify(schemaGraph, null, 2)}
     .cmp-table tr.cmp-us td { color: #fff; font-weight: 600; }
     .tag-good { color: #6ee7b7; font-weight: 800; }
     .tag-bad { color: #fca5a5; font-weight: 700; }
+    .cmp-source-note { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.55; color: rgba(255,255,255,0.8); text-align: left; }
+    .cmp-source-note a { color: #c4b5fd; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+    .cmp-source-note a:hover { color: #e9d5ff; }
     .proof-section { background: #fff; color: var(--ink); }
     .proof-section .section-sub { color: var(--muted); }
     .proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -691,7 +701,7 @@ function buildCityB2BPageHtml(rawLocSlug, localMerchants = [], onlineMerchants =
   const cityFaqs = [
     {
       q: `How does Perkfinity help ${loc.name} businesses get found on Google and AI search?`,
-      a: `Every approved ${loc.name} merchant receives an indexed SEO store page (/store/your-brand) plus inclusion in /deals/${loc.slug} and Perkfinity's interactive iOS/Android Map View — capturing high-intent local searches without paying $2,500+/mo agency retainers.`
+      a: `Every approved ${loc.name} merchant receives an indexed SEO store page (/store/your-brand) plus inclusion in /deals/${loc.slug} and Perkfinity's interactive iOS/Android Map View — capturing high-intent local searches without paying $500–$2,000+/mo agency retainers.`
     },
     {
       q: `Are there any commissions or POS hardware fees for ${loc.name} stores?`,

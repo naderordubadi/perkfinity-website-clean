@@ -36,16 +36,16 @@ const INDUSTRIES = [
     shortName: 'Dental & Orthodontics',
     icon: '🦷',
     serviceType: 'Dental Practice Local SEO & Patient Acquisition Software',
-    heroTitle: 'Attract New Dental & Implant Patients Without $35/Click Ads',
+    heroTitle: 'Attract New Dental & Implant Patients Without $15–$25/Click Ads',
     metaTitle: 'Dental Marketing, Local SEO & Patient Perks | Perkfinity for Dentists',
-    metaDescription: 'Replace expensive $35/click dental ads and $2,500/mo SEO agencies. Get an indexed Google & AI-search clinic page, counter QR loyalty, and tracked patient calls & bookings for $149/mo.',
+    metaDescription: 'Replace $15–$25/click dental ads and $1,000–$3,000/mo SEO agencies. Get an indexed Google & AI-search clinic page, counter QR loyalty, and tracked patient calls & bookings for $149/mo.',
     heroSub: 'Built for general dentists, periodontists, orthodontists, implant centers, and pediatric dental practices looking to rank on Google & AI search while turning walk-ins into repeat hygiene & cosmetic visits.',
     signupCategories: ['Health & Medical'],
     nicheIds: ['dental_periodontics_ortho'],
     keywordRegex: /\b(dental|dentist|dentistry|perio|periodont\w*|implant|orthodont\w*|invisalign|braces|endodont\w*|prosthodont\w*|pedodont\w*|dds|dmd)\b/i,
     painPoints: [
-      { title: 'Dental Google Ads & Yelp CPCs Eat Margins', desc: 'Bidding on "dentist near me" or "dental implants" routinely costs $25–$45 per click before a single patient calls.' },
-      { title: 'Agency Retainers Without Transparent ROI', desc: 'Traditional dental marketing agencies charge $2,000–$4,000/mo with vague reports and zero tie-back to real bookings or calls.' },
+      { title: 'Dental Google Ads & Yelp CPCs Eat Margins', desc: 'Bidding on "dentist near me" or "dental implants" routinely costs $15–$25 per click before a single patient calls.' },
+      { title: 'Agency Retainers Without Transparent ROI', desc: 'Traditional dental marketing agencies often charge $1,000–$3,000/mo with vague reports and zero tie-back to real bookings or calls.' },
       { title: 'HIPAA / PII Headaches with Patient Lists', desc: 'Collecting personal patient emails or phone numbers for third-party marketing tools introduces compliance risk and staff friction.' }
     ],
     roiMath: {
