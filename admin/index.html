@@ -3922,6 +3922,23 @@
       `;
     }
 
+    // ── Invoice Tax Breakdown Helper (Stripe-sourced) ────────────
+    function getAdminInvoiceTaxParts(inv) {
+      const subtotalCents = parseInt(inv?.subtotal_cents ?? inv?.amount_cents ?? 0) || 0;
+      const taxCents = parseInt(inv?.tax_cents ?? 0) || 0;
+      const totalPaidCents = parseInt(inv?.total_paid_cents ?? (subtotalCents + taxCents)) || 0;
+      return { subtotalCents, taxCents, totalPaidCents };
+    }
+
+    function formatAdminInvoiceAmountHtml(inv) {
+      const { subtotalCents, taxCents, totalPaidCents } = getAdminInvoiceTaxParts(inv);
+      const totalStr = '$' + (totalPaidCents / 100).toFixed(2);
+      if (taxCents > 0) {
+        return `${totalStr}<div style="font-size:11px;font-weight:600;color:#64748b;margin-top:2px;">$${(subtotalCents / 100).toFixed(2)} + $${(taxCents / 100).toFixed(2)} tax</div>`;
+      }
+      return totalStr;
+    }
+
     // ── Invoice Detail Panel ─────────────────────────────────────
     function showInvoiceDetail(invoiceId) {
       const inv = allBilling.find(i => i.id === invoiceId);
@@ -3936,11 +3953,15 @@
         (i.merchant_name && i.merchant_name === inv.merchant_name && i.revenue_type === inv.revenue_type)
       ).sort((a,b) => new Date(b.created_at || b.paid_at) - new Date(a.created_at || a.paid_at));
 
+      const { subtotalCents: latestSubCents } = getAdminInvoiceTaxParts(inv);
       const productLabel = inv.revenue_type === 'sponsorship'
-        ? (inv.amount_cents === 12999 ? 'Everywhere Bundle (Web + App)' : (inv.amount_cents === 9999 ? 'App / VIP Takeover Boost' : (inv.amount_cents === 4999 ? 'Web Carousel Boost' : 'Promotional Sponsorship')))
+        ? (latestSubCents === 12999 ? 'Everywhere Bundle (Web + App)' : (latestSubCents === 9999 ? 'App / VIP Takeover Boost' : (latestSubCents === 4999 ? 'Web Carousel Boost' : 'Promotional Sponsorship')))
         : (inv.subscription_tier === 'online_starter' ? 'Starter Plan Subscription' : (inv.subscription_tier === 'online_growth' ? 'Growth Plan Subscription' : (inv.subscription_tier === 'online_scale' ? 'Scale Plan Subscription' : (inv.subscription_tier === 'tier1' ? 'Connect Plan' : 'Platform Subscription'))));
 
-      const latestAmt = ((parseInt(inv.amount_cents) || 0) / 100).toFixed(2);
+      const latestParts = getAdminInvoiceTaxParts(inv);
+      const latestAmtHtml = latestParts.taxCents > 0
+        ? `$${(latestParts.totalPaidCents / 100).toFixed(2)} <span style="font-size:11px;font-weight:700;color:#64748b;">(+$${(latestParts.taxCents / 100).toFixed(2)} tax)</span>`
+        : `$${(latestParts.totalPaidCents / 100).toFixed(2)}`;
       const statusLabel = inv.status ? inv.status.charAt(0).toUpperCase() + inv.status.slice(1) : 'Paid';
       const statusColor = inv.status === 'paid' ? '#16a34a' : inv.status === 'failed' ? '#ef4444' : '#f59e0b';
 
@@ -3948,9 +3969,10 @@
 
       const historyRowsHtml = merchantInvoices.map(i => {
         const dStr = formatDate(i.created_at || i.paid_at);
-        const aStr = "$" + (((parseInt(i.amount_cents) || 0) / 100).toFixed(2));
+        const aHtml = formatAdminInvoiceAmountHtml(i);
+        const { subtotalCents: iSubCents } = getAdminInvoiceTaxParts(i);
         const desc = i.revenue_type === 'sponsorship'
-          ? (i.amount_cents === 12999 ? 'Everywhere Bundle (Web + App)' : (i.amount_cents === 9999 ? 'App / VIP Takeover Boost' : (i.amount_cents === 4999 ? 'Web Carousel Boost' : 'Promotional Sponsorship')))
+          ? (iSubCents === 12999 ? 'Everywhere Bundle (Web + App)' : (iSubCents === 9999 ? 'App / VIP Takeover Boost' : (iSubCents === 4999 ? 'Web Carousel Boost' : 'Promotional Sponsorship')))
           : productLabel;
         const stBadge = i.status === 'paid'
           ? '<span style="background:#DCFCE7;color:#15803D;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;">Paid</span>'
@@ -3986,7 +4008,7 @@
           <td style="padding:10px 12px; font-size:13px; color:#64748b;">${dStr}</td>
           <td style="padding:10px 12px; font-size:13px; font-weight:700; color:#1e293b;">${desc}</td>
           <td style="padding:10px 12px; font-size:13px; font-weight:600; color:#475569;">${pPeriod}</td>
-          <td style="padding:10px 12px; font-size:13px; font-weight:800; color:#0f172a;">${aStr}</td>
+          <td style="padding:10px 12px; font-size:13px; font-weight:800; color:#0f172a;">${aHtml}</td>
           <td style="padding:10px 12px;">${stBadge}</td>
           <td style="padding:10px 12px; text-align:right;">${receiptBtn}</td>
         </tr>`;
@@ -3996,7 +4018,7 @@
       body.innerHTML = `
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
           ${statCard('Payment Type', productLabel, '#5b3fa5')}
-          ${statCard('Latest Amount', '$' + latestAmt, '#0f172a')}
+          ${statCard('Latest Amount', latestAmtHtml, '#0f172a')}
           ${statCard('Status', statusLabel, statusColor)}
         </div>
         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,0.02);">
@@ -7946,7 +7968,7 @@
           data = getFilteredData('billing');
           tbody = document.getElementById('billing-tbody');
           tbody.innerHTML = data.map(inv => {
-            const amt = ((parseInt(inv.amount_cents) || 0) / 100).toFixed(2);
+            const amt = ((parseInt(inv.subtotal_cents ?? inv.amount_cents) || 0) / 100).toFixed(2);
             const isDeleted = inv.billing_status === 'deleted';
             const isPendingCancel = inv.billing_status === 'pending_cancellation';
             const statusClass = isDeleted ? 'deleted' : isPendingCancel ? 'inactive' : inv.status === 'paid' ? 'active' : inv.status === 'failed' ? 'inactive' : 'pending';
@@ -8013,7 +8035,7 @@
               <td><span class="badge ${tierClass}">${tierLabel}</span></td>
               <td>${subTypeBadge}</td>
               <td><span class="badge ${statusClass}">${statusLabel}</span></td>
-              <td>$${amt}</td>
+              <td>${formatAdminInvoiceAmountHtml(inv)}</td>
               <td>${period}</td>
               <td>${nextBilling}</td>
               <td>${inv.paid_at ? formatDate(inv.paid_at) : '—'}</td>
