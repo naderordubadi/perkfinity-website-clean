@@ -597,6 +597,61 @@
     .switch-toggle input:focus + .switch-slider {
       box-shadow: 0 0 1px var(--green);
     }
+
+    /* ── Network Infographic Tab (.net-*) ─────────────────────────── */
+    .net-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .net-pill-group { display:flex; gap:4px; padding:4px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; }
+    .net-pill-btn { border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:7px; cursor:pointer; transition:all 0.15s; }
+    .net-pill-btn:hover { color:#fff; background:rgba(255,255,255,0.06); }
+    .net-pill-btn.active { background:var(--purple); color:#fff; font-weight:700; }
+    .net-select { background:rgba(15,23,42,0.9); color:#fff; border:1px solid var(--borderLight); border-radius:9px; padding:7px 12px; font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+    .net-hidden-toggle { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border-radius:9px; background:rgba(255,255,255,0.04); border:1px solid var(--border); font-size:12.5px; font-weight:600; color:rgba(255,255,255,0.8); cursor:pointer; user-select:none; }
+    .net-hidden-toggle input { accent-color:var(--purple); width:14px; height:14px; cursor:pointer; }
+    .net-kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+    .net-kpi { background:var(--bgCard); border:1px solid var(--border); border-top:3px solid var(--purple); border-radius:14px; padding:18px 20px; }
+    .net-kpi.green { border-top-color:var(--green); }
+    .net-kpi.amber { border-top-color:var(--amber); }
+    .net-kpi-lbl { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); }
+    .net-kpi-val { font-size:28px; font-weight:800; color:#fff; margin:6px 0 4px; letter-spacing:-0.4px; }
+    .net-kpi.green .net-kpi-val { color:var(--green); }
+    .net-kpi-sub { font-size:12.5px; color:var(--muted); }
+    .net-badge-green { display:inline-block; padding:2px 8px; border-radius:999px; background:rgba(107,193,122,0.16); color:var(--green); font-size:11px; font-weight:700; margin-right:6px; }
+    .net-two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; }
+    .net-matrix-layout { display:grid; grid-template-columns:1.45fr 0.95fr; gap:18px; align-items:stretch; }
+    .net-card { background:var(--bgCard); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }
+    .net-card-hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+    .net-card-title { font-size:15.5px; font-weight:800; color:#fff; }
+    .net-card-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+    .net-tag { font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(139,92,246,0.16); color:#c4b5fd; white-space:nowrap; }
+    .net-tag.green { background:rgba(107,193,122,0.16); color:var(--green); }
+    .net-bar-list { display:flex; flex-direction:column; gap:12px; }
+    .net-bar-meta { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-bottom:5px; }
+    .net-bar-name { font-weight:700; color:#fff; }
+    .net-bar-name span { font-weight:500; color:var(--muted); font-size:11.5px; margin-left:6px; }
+    .net-bar-num { font-weight:800; color:#e2e8f0; font-variant-numeric:tabular-nums; }
+    .net-bar-track { height:10px; background:rgba(255,255,255,0.06); border-radius:999px; overflow:hidden; }
+    .net-bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#7c3aed,#a78bfa); transition:width 0.3s ease; }
+    .net-bar-fill.green { background:linear-gradient(90deg,#16a34a,#6bc17a); }
+    table.net-hm { width:100%; border-collapse:separate; border-spacing:5px; font-size:12px; }
+    table.net-hm th { font-size:11px; font-weight:700; color:var(--muted); text-align:center; padding:6px 4px; line-height:1.25; }
+    table.net-hm th.row-th { text-align:right; padding-right:10px; width:130px; white-space:nowrap; color:#e2e8f0; }
+    table.net-hm td { height:46px; min-width:72px; border-radius:8px; text-align:center; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; border:1px solid rgba(255,255,255,0.06); transition:transform 0.12s,box-shadow 0.12s; }
+    table.net-hm td:not(.diag):hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(139,92,246,0.35); cursor:pointer; }
+    table.net-hm td.diag { background:rgba(255,255,255,0.02)!important; color:rgba(255,255,255,0.28)!important; font-weight:600; font-size:11px; border-style:dashed; border-color:rgba(255,255,255,0.1); }
+    .net-hm-legend { display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:11.5px; color:var(--muted); flex-wrap:wrap; gap:8px; }
+    .net-insight { margin-top:12px; background:rgba(139,92,246,0.12); border-left:3px solid var(--purple); border-radius:0 10px 10px 0; padding:10px 14px; font-size:12.5px; color:#e2d9fa; }
+    .net-side-stack { display:flex; flex-direction:column; gap:18px; }
+    .net-funnel-step { display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:10px; margin-bottom:10px; font-size:12.5px; }
+    .net-funnel-track { height:24px; background:rgba(255,255,255,0.05); border-radius:7px; overflow:hidden; }
+    .net-funnel-bar { height:100%; border-radius:7px; display:flex; align-items:center; padding-left:9px; color:#fff; font-size:11px; font-weight:700; white-space:nowrap; }
+    .net-velocity { margin-top:10px; padding:10px 13px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:rgba(255,255,255,0.8); }
+    .net-roi-card { background:linear-gradient(135deg,rgba(107,193,122,0.10),rgba(255,255,255,0.03)); border:1px solid rgba(107,193,122,0.35); border-radius:14px; padding:18px 20px; flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .net-roi-quote { background:rgba(15,23,42,0.65); border:1px solid rgba(107,193,122,0.25); border-radius:10px; padding:12px 14px; font-size:13px; color:#e2e8f0; line-height:1.5; }
+    .net-roi-quote strong { color:var(--green); }
+    .net-src-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .net-src-chip { background:rgba(107,193,122,0.16); border:1px solid rgba(107,193,122,0.35); color:var(--green); font-size:13px; font-weight:700; padding:8px 14px; border-radius:10px; }
+    #net-hm-tooltip { position:fixed; pointer-events:none; background:#0B132B; color:#fff; border:1px solid rgba(139,92,246,0.45); padding:8px 12px; border-radius:8px; font-size:12px; box-shadow:0 10px 25px rgba(0,0,0,0.45); opacity:0; transition:opacity 0.12s; z-index:9999; line-height:1.4; }
+    @media (max-width: 1020px) { .net-kpi-grid, .net-two-col, .net-matrix-layout { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -629,6 +684,9 @@
       </div>
       <div class="nav-item" onclick="showTab('traffic')" id="nav-traffic">
         <span class="icon">📈</span> Traffic & Attribution
+      </div>
+      <div class="nav-item" onclick="showTab('network')" id="nav-network">
+        <span class="icon">🕸️</span> Network Infographic
       </div>
 
       <div class="nav-section">Data</div>
@@ -991,6 +1049,18 @@
               <div style="font-size:10px;color:rgba(255,255,255,0.6);font-weight:600;">Top Carousel Clicks</div>
             </div>
           </div>
+        </div>
+
+        <!-- Guarded Network Cross-Traffic Highlight (>= 3 external shoppers) -->
+        <div id="roi-network-module" style="display:none;background:linear-gradient(135deg,rgba(107,193,122,0.12),rgba(16,185,129,0.04));border:1px solid rgba(107,193,122,0.35);border-radius:14px;padding:16px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:800;color:#6bc17a;display:flex;align-items:center;gap:6px;">
+              <span>🕸️</span> Local Network Cross-Traffic Impact
+            </div>
+            <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;background:rgba(107,193,122,0.18);color:#6bc17a;border:1px solid rgba(107,193,122,0.35);">Visible in Merchant ROI (&ge;3 shoppers)</span>
+          </div>
+          <div id="roi-network-quote" style="font-size:12.5px;color:#e2e8f0;line-height:1.5;margin-bottom:10px;"></div>
+          <div id="roi-network-sources" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
 
         <!-- Footer Actions -->
@@ -1598,6 +1668,147 @@
                 <tr><td colspan="9" style="text-align:center; padding:30px; color:var(--muted);">Loading attribution summary...</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <!-- NETWORK INFOGRAPHIC & CROSS-POLLINATION TAB (MPB TASK 8)   -->
+      <!-- ═══════════════════════════════════════════════════════════ -->
+      <div id="tab-network" class="tab-content">
+        <div id="net-hm-tooltip"></div>
+        <div class="page-header" style="flex-wrap:wrap;gap:14px;">
+          <div>
+            <div class="page-title">🕸️ Network Infographic &amp; Cross-Pollination</div>
+            <div class="page-subtitle">First-joined Gateway attribution, cross-store shopper flow, funnel &amp; merchant ROI impact</div>
+          </div>
+          <div class="net-controls">
+            <div class="net-pill-group" role="group" aria-label="Time Range">
+              <button class="net-pill-btn active" onclick="setNetworkDays('all', this)">All Time</button>
+              <button class="net-pill-btn" onclick="setNetworkDays('90', this)">Last 90 Days</button>
+              <button class="net-pill-btn" onclick="setNetworkDays('30', this)">Last 30 Days</button>
+            </div>
+            <select class="net-select" id="net-city-select" onchange="setNetworkCity(this.value)">
+              <option value="all">All Cities</option>
+            </select>
+            <label class="net-hidden-toggle" title="Include stores currently marked is_hidden = true">
+              <input type="checkbox" id="net-include-hidden" onchange="toggleNetworkHidden(this.checked)" />
+              <span>Include Hidden Stores</span>
+            </label>
+            <button class="btn btn-outline" onclick="loadNetworkInfographic()" style="padding:7px 12px;font-size:12.5px;">↻ Refresh</button>
+            <button type="button" onclick="exportNetworkInfographicCSV()" style="padding:7px 12px;font-size:12.5px;font-weight:700;border-radius:8px;cursor:pointer;background:rgba(107,193,122,0.14);border:1px solid rgba(107,193,122,0.4);color:#6bc17a;">📥 CSV</button>
+            <button type="button" onclick="exportNetworkInfographicPDF()" style="padding:7px 13px;font-size:12.5px;font-weight:700;border-radius:8px;cursor:pointer;background:rgba(139,92,246,0.22);border:1px solid rgba(139,92,246,0.5);color:#ddd6fe;">📄 Export PDF</button>
+          </div>
+        </div>
+
+        <div class="net-kpi-grid">
+          <div class="net-kpi">
+            <div class="net-kpi-lbl">Total Network Members</div>
+            <div class="net-kpi-val" id="net-kpi-members">—</div>
+            <div class="net-kpi-sub" id="net-kpi-members-sub">Unique consumer accounts across active stores</div>
+          </div>
+          <div class="net-kpi green">
+            <div class="net-kpi-lbl">Cross-Over Members (2+ Stores)</div>
+            <div class="net-kpi-val" id="net-kpi-crossover">—</div>
+            <div class="net-kpi-sub"><span class="net-badge-green" id="net-kpi-cross-pct">0%</span>Joined at 1 store, visited another</div>
+          </div>
+          <div class="net-kpi">
+            <div class="net-kpi-lbl">Network Virality Multiplier</div>
+            <div class="net-kpi-val" id="net-kpi-virality">—</div>
+            <div class="net-kpi-sub">Avg stores joined per active consumer</div>
+          </div>
+          <div class="net-kpi amber">
+            <div class="net-kpi-lbl">Top Gateway Merchant</div>
+            <div class="net-kpi-val" id="net-kpi-gateway" style="font-size:19px;line-height:1.25;margin-top:8px;">—</div>
+            <div class="net-kpi-sub" id="net-kpi-gateway-sub">—</div>
+          </div>
+        </div>
+
+        <div class="net-two-col">
+          <div class="net-card">
+            <div class="net-card-hdr">
+              <div>
+                <div class="net-card-title">🏆 Top Gateway Merchants (Origin Stores)</div>
+                <div class="net-card-sub">Merchants bringing the most NEW shoppers into Perkfinity (first store joined)</div>
+              </div>
+              <span class="net-tag">New Member Creators</span>
+            </div>
+            <div class="net-bar-list" id="net-gateway-bars">
+              <div style="color:var(--muted);font-size:13px;">Loading gateway stores…</div>
+            </div>
+          </div>
+
+          <div class="net-card">
+            <div class="net-card-hdr">
+              <div>
+                <div class="net-card-title">🎯 Top Cross-Traffic Beneficiaries (Destination Stores)</div>
+                <div class="net-card-sub">Merchants receiving outside shoppers who originally joined at another business</div>
+              </div>
+              <span class="net-tag green">Network ROI Winners</span>
+            </div>
+            <div class="net-bar-list" id="net-dest-bars">
+              <div style="color:var(--muted);font-size:13px;">Loading beneficiary stores…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="net-matrix-layout">
+          <div class="net-card">
+            <div class="net-card-hdr">
+              <div>
+                <div class="net-card-title">🔀 Cross-Pollination Flow Matrix (Origin Row → Destination Column)</div>
+                <div class="net-card-sub">How members acquired at Row store discover &amp; join/redeem at Column store (hover any cell)</div>
+              </div>
+              <span class="net-tag">Heatmap Matrix</span>
+            </div>
+            <div style="overflow-x:auto;" id="net-matrix-container">
+              <div style="color:var(--muted);font-size:13px;">Loading cross-pollination matrix…</div>
+            </div>
+            <div class="net-hm-legend">
+              <span>Row = Store #1 (Origin) · Column = Store #2 (Destination)</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <span>Low</span>
+                <span style="width:16px;height:10px;border-radius:3px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);"></span>
+                <span style="width:16px;height:10px;border-radius:3px;background:rgba(139,92,246,0.22);"></span>
+                <span style="width:16px;height:10px;border-radius:3px;background:rgba(139,92,246,0.45);"></span>
+                <span style="width:16px;height:10px;border-radius:3px;background:rgba(139,92,246,0.70);"></span>
+                <span style="width:16px;height:10px;border-radius:3px;background:#7c3aed;"></span>
+                <span>High</span>
+              </div>
+            </div>
+            <div class="net-insight" id="net-top-pair-insight">Loading top co-marketing pair…</div>
+          </div>
+
+          <div class="net-side-stack">
+            <div class="net-card">
+              <div class="net-card-hdr" style="margin-bottom:12px;">
+                <div>
+                  <div class="net-card-title">📈 Network Exploration Funnel</div>
+                  <div class="net-card-sub">From single-store walk-in to cross-store redemption</div>
+                </div>
+              </div>
+              <div id="net-funnel-steps"></div>
+              <div class="net-velocity">
+                <span>⏱️ Median Time Store #1 → Store #2</span>
+                <strong style="color:#fff;" id="net-median-days">—</strong>
+              </div>
+            </div>
+
+            <div class="net-roi-card">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div>
+                  <div class="net-card-title" style="color:var(--green);">📄 Merchant Network ROI Card</div>
+                  <div class="net-card-sub">Ready-to-send shopper momentum highlight per store</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <select class="net-select" id="net-store-select" onchange="renderNetworkMerchantCard()" style="border-color:rgba(107,193,122,0.45);flex:1;min-width:240px;padding:9px 14px;font-size:13.5px;"></select>
+                  <button type="button" id="net-roi-copy-btn" onclick="copyNetworkMerchantRoi()" style="background:rgba(107,193,122,0.16);border:1px solid rgba(107,193,122,0.45);color:#6bc17a;padding:9px 14px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;white-space:nowrap;">📋 Copy Text</button>
+                  <button type="button" onclick="exportNetworkMerchantCardPDF()" style="background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.45);color:#ddd6fe;padding:9px 14px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;white-space:nowrap;">📄 Merchant PDF</button>
+                </div>
+              </div>
+              <div class="net-roi-quote" id="net-roi-quote">Select a store to view network ROI…</div>
+              <div class="net-src-chips" id="net-roi-sources"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4727,6 +4938,7 @@
         loadTrafficSummary();
         loadRoiToggles();
       }
+      if (name === 'network') loadNetworkInfographic();
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -5035,6 +5247,8 @@
       if (redemptionsEl) redemptionsEl.textContent = '...';
       const adModEl = document.getElementById('roi-ad-module');
       if (adModEl) adModEl.style.display = 'none';
+      const netModEl = document.getElementById('roi-network-module');
+      if (netModEl) netModEl.style.display = 'none';
 
       try {
         let endpoint = `/analytics/merchant-roi?merchant_id=${encodeURIComponent(merchantId)}`;
@@ -5163,6 +5377,27 @@
           }
         }
 
+        // Guarded Network Cross-Traffic Module (shows when >= 3 external shoppers)
+        const netCross = metrics.network_cross_traffic || d.network_cross_traffic || null;
+        if (netModEl && netCross && netCross.eligible_to_display && Number(netCross.external_members || 0) >= 3) {
+          netModEl.style.display = 'block';
+          const qEl = document.getElementById('roi-network-quote');
+          const sEl = document.getElementById('roi-network-sources');
+          if (qEl) {
+            const extM = Number(netCross.external_members || 0);
+            const origC = Number(netCross.origin_store_count || 0);
+            const extR = Number(netCross.external_redemptions || 0);
+            qEl.innerHTML = extR > 0
+              ? `🎉 Great news! The Perkfinity local network brought you <strong style="color:#6bc17a;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> from <strong style="color:#6bc17a;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong> — driving <strong style="color:#6bc17a;">${extR.toLocaleString()} verified in-store redemption${extR === 1 ? '' : 's'}</strong>!`
+              : `🎉 Great news! The Perkfinity local network already brought you <strong style="color:#6bc17a;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> who discovered Perkfinity at <strong style="color:#6bc17a;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong> — keeping momentum flowing right to your door!`;
+          }
+          if (sEl) {
+            sEl.innerHTML = Array.isArray(netCross.top_sources) && netCross.top_sources.length
+              ? netCross.top_sources.map(src => `<span class="net-src-chip" style="padding:6px 12px;font-size:12.5px;border-radius:9px;">${escapeHtml(src.name)}: ${src.count}</span>`).join('')
+              : '';
+          }
+        }
+
         switchRoiPreviewMode(d.reporting_level || d.reportingLevel || 'detailed');
       } catch (err) {
         console.error('Error loading store ROI:', err);
@@ -5244,7 +5479,8 @@
       const bd = m.actions_breakdown || {};
       const ch = m.channels || {};
       const ws = ch.web_sources || {};
-      const headers = ['Merchant Name', 'Tier', 'Storefront Views & Reach', 'Total Actions', 'In-Store Redemptions', 'App Traffic', 'Web Traffic (Total)', 'Store SEO Pages', 'City Deal Hubs', 'Web Directory & Codes', 'Website Clicks', 'Orders', 'Reviews', 'Calls', 'Emails', 'Directions', 'VIP Takeovers'];
+      const netCross = m.network_cross_traffic || d.network_cross_traffic || {};
+      const headers = ['Merchant Name', 'Tier', 'Storefront Views & Reach', 'Total Actions', 'In-Store Redemptions', 'App Traffic', 'Web Traffic (Total)', 'Store SEO Pages', 'City Deal Hubs', 'Web Directory & Codes', 'Website Clicks', 'Orders', 'Reviews', 'Calls', 'Emails', 'Directions', 'VIP Takeovers', 'Network External Shoppers', 'Neighboring Origin Stores', 'Cross-Store Redemptions'];
       const row = [
         `"${(d.merchant_name || '').replace(/"/g, '""')}"`,
         d.tier || 'free',
@@ -5262,7 +5498,10 @@
         bd.phone || 0,
         bd.email || 0,
         bd.map_directions || 0,
-        bd.vip_takeover || 0
+        bd.vip_takeover || 0,
+        Number(netCross.external_members || 0),
+        Number(netCross.origin_store_count || 0),
+        Number(netCross.external_redemptions || 0)
       ].join(',');
 
       const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), row].join('\n');
@@ -5273,6 +5512,677 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // NETWORK INFOGRAPHIC & CROSS-POLLINATION (MPB TASK 8)
+    // ════════════════════════════════════════════════════════════════
+    let _netDays = 'all';
+    let _netCity = 'all';
+    let _netIncludeHidden = false;
+    let _netData = null;
+
+    function setNetworkDays(days, btn) {
+      _netDays = days;
+      document.querySelectorAll('#tab-network .net-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      loadNetworkInfographic();
+    }
+
+    function setNetworkCity(city) {
+      _netCity = city || 'all';
+      loadNetworkInfographic();
+    }
+
+    function toggleNetworkHidden(checked) {
+      _netIncludeHidden = !!checked;
+      loadNetworkInfographic();
+    }
+
+    async function loadNetworkInfographic() {
+      const qs = new URLSearchParams({
+        days: _netDays,
+        city: _netCity,
+        includeHidden: String(_netIncludeHidden)
+      });
+      try {
+        const res = await adminFetch(`/admin/network-infographic?${qs.toString()}`);
+        if (!res || !res.success || !res.data) {
+          throw new Error(res?.error || 'Failed to load network infographic');
+        }
+        _netData = res.data;
+        renderNetworkInfographic();
+      } catch (err) {
+        console.error('Network infographic load failed:', err);
+        const gwEl = document.getElementById('net-gateway-bars');
+        if (gwEl) gwEl.innerHTML = `<div style="color:var(--red);font-size:13px;">Could not load network analytics: ${escapeHtml(err.message || 'Server error')}</div>`;
+      }
+    }
+
+    function renderNetworkInfographic() {
+      if (!_netData) return;
+      const { filters, kpis, gateways, beneficiaries, matrix, funnel, merchantImpact } = _netData;
+
+      // Sync City Dropdown while preserving selected city if still available
+      const citySel = document.getElementById('net-city-select');
+      if (citySel && Array.isArray(filters?.availableCities)) {
+        const currentVal = _netCity;
+        citySel.innerHTML = '<option value="all">All Cities (' + filters.eligibleMerchantCount + ' Stores)</option>' +
+          filters.availableCities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        citySel.value = filters.availableCities.includes(currentVal) ? currentVal : 'all';
+      }
+
+      // KPIs
+      document.getElementById('net-kpi-members').textContent = (kpis?.totalMembers ?? 0).toLocaleString();
+      document.getElementById('net-kpi-members-sub').textContent =
+        `${kpis?.totalMemberships ?? 0} total store memberships across ${filters?.eligibleMerchantCount ?? 0} ${filters?.includeHidden ? '(incl. hidden)' : 'active'} stores`;
+      document.getElementById('net-kpi-crossover').textContent = (kpis?.crossoverMembers ?? 0).toLocaleString();
+      document.getElementById('net-kpi-cross-pct').textContent = `${kpis?.crossoverPct ?? 0}% of members`;
+      document.getElementById('net-kpi-virality').textContent = `${Number(kpis?.viralityMultiplier ?? 0).toFixed(2)}x`;
+      if (kpis?.topGateway) {
+        document.getElementById('net-kpi-gateway').textContent = kpis.topGateway.name;
+        document.getElementById('net-kpi-gateway-sub').textContent =
+          `${kpis.topGateway.count} first-joined members (${kpis.topGateway.sharePct}% of network)`;
+      } else {
+        document.getElementById('net-kpi-gateway').textContent = 'No data in window';
+        document.getElementById('net-kpi-gateway-sub').textContent = 'Expand date range or city filter';
+      }
+
+      // Gateway Leaderboard
+      const gwWrap = document.getElementById('net-gateway-bars');
+      const maxGw = Math.max(1, ...(gateways || []).map(g => g.count));
+      gwWrap.innerHTML = (gateways && gateways.length)
+        ? gateways.map(g => `
+          <div>
+            <div class="net-bar-meta">
+              <div class="net-bar-name">${escapeHtml(g.name)}<span>${escapeHtml(g.city)}</span></div>
+              <div class="net-bar-num">${g.count} <span style="font-size:11px;font-weight:500;color:var(--muted);">(${g.sharePct}%)</span></div>
+            </div>
+            <div class="net-bar-track"><div class="net-bar-fill" style="width:${Math.max(4, Math.round((g.count / maxGw) * 100))}%"></div></div>
+          </div>`).join('')
+        : '<div style="color:var(--muted);font-size:13px;">No origin store joins found for this filter.</div>';
+
+      // Beneficiaries Leaderboard
+      const destWrap = document.getElementById('net-dest-bars');
+      const maxDest = Math.max(1, ...(beneficiaries || []).map(b => b.count));
+      destWrap.innerHTML = (beneficiaries && beneficiaries.length)
+        ? beneficiaries.map(b => `
+          <div>
+            <div class="net-bar-meta">
+              <div class="net-bar-name">${escapeHtml(b.name)}<span>${escapeHtml(b.city)} · from ${b.originStoreCount} store${b.originStoreCount === 1 ? '' : 's'}</span></div>
+              <div class="net-bar-num" style="color:var(--green);">+${b.count}</div>
+            </div>
+            <div class="net-bar-track"><div class="net-bar-fill green" style="width:${Math.max(4, Math.round((b.count / maxDest) * 100))}%"></div></div>
+          </div>`).join('')
+        : '<div style="color:var(--muted);font-size:13px;">No cross-store traffic recorded yet for this filter.</div>';
+
+      // Heatmap Matrix
+      const matWrap = document.getElementById('net-matrix-container');
+      const stores = matrix?.stores || [];
+      const cells = matrix?.cells || [];
+      const redCells = matrix?.redemptionCells || [];
+      if (stores.length >= 2) {
+        let maxCell = 1;
+        cells.forEach((row, r) => row.forEach((v, c) => { if (r !== c && v > maxCell) maxCell = v; }));
+
+        let tbl = '<table class="net-hm"><thead><tr><th class="row-th">Origin \\ Dest →</th>';
+        stores.forEach(s => { tbl += `<th>${escapeHtml(s.name)}</th>`; });
+        tbl += '</tr></thead><tbody>';
+        stores.forEach((rowStore, r) => {
+          tbl += `<tr><th class="row-th">${escapeHtml(rowStore.name)}</th>`;
+          stores.forEach((colStore, c) => {
+            if (r === c) {
+              tbl += '<td class="diag">—</td>';
+              return;
+            }
+            const val = cells[r]?.[c] || 0;
+            const redVal = redCells[r]?.[c] || 0;
+            const ratio = val / maxCell;
+            let bg = 'rgba(255,255,255,0.03)';
+            let fg = 'rgba(255,255,255,0.45)';
+            if (val > 0) {
+              if (ratio > 0.72) { bg = '#7c3aed'; fg = '#ffffff'; }
+              else if (ratio > 0.44) { bg = 'rgba(139,92,246,0.72)'; fg = '#ffffff'; }
+              else if (ratio > 0.2) { bg = 'rgba(139,92,246,0.42)'; fg = '#f8fafc'; }
+              else { bg = 'rgba(139,92,246,0.22)'; fg = '#e2d9fa'; }
+            }
+            tbl += `<td style="background:${bg};color:${fg};" data-row="${escapeHtml(rowStore.name)}" data-col="${escapeHtml(colStore.name)}" data-val="${val}" data-red="${redVal}" onmouseenter="showNetTip(event,this)" onmousemove="moveNetTip(event)" onmouseleave="hideNetTip()">${val}</td>`;
+          });
+          tbl += '</tr>';
+        });
+        tbl += '</tbody></table>';
+        matWrap.innerHTML = tbl;
+      } else {
+        matWrap.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0;">Need at least 2 active stores with memberships to render the flow matrix.</div>';
+      }
+
+      const pairInsight = document.getElementById('net-top-pair-insight');
+      if (matrix?.topPair) {
+        pairInsight.innerHTML = `💡 <strong>Top Co-Marketing Corridor:</strong> <strong>${escapeHtml(matrix.topPair.originName)}</strong> → <strong>${escapeHtml(matrix.topPair.destName)}</strong> sent <strong>${matrix.topPair.count} shoppers</strong> across stores in this window.`;
+      } else {
+        pairInsight.textContent = '💡 No multi-store cross-over pairs in the selected filter yet.';
+      }
+
+      // Funnel
+      const s1 = funnel?.step1Joined || 0;
+      const s2 = funnel?.step2CrossJoined || 0;
+      const s3 = funnel?.step3CrossRedeemed || 0;
+      const pct2 = s1 > 0 ? Math.round((s2 / s1) * 100) : 0;
+      const pct3 = s1 > 0 ? Math.round((s3 / s1) * 100) : 0;
+      document.getElementById('net-funnel-steps').innerHTML = [
+        { label: '1. Joined Store #1', val: s1, pct: s1 > 0 ? 100 : 0, bg: 'linear-gradient(90deg,#5b3fa5,#8b5cf6)', txt: `${s1} (100%)` },
+        { label: '2. Joined Store #2+', val: s2, pct: pct2, bg: 'linear-gradient(90deg,#0f7a4d,#10b981)', txt: `${s2} (${pct2}%)` },
+        { label: '3. Redeemed at #2+', val: s3, pct: pct3, bg: 'linear-gradient(90deg,#d97706,#f59e0b)', txt: `${s3} (${pct3}%)` }
+      ].map(st => `
+        <div class="net-funnel-step">
+          <div style="color:rgba(255,255,255,0.8);font-weight:600;">${st.label}</div>
+          <div class="net-funnel-track"><div class="net-funnel-bar" style="width:${st.val > 0 ? Math.max(12, st.pct) : 0}%;background:${st.bg};">${st.pct}%</div></div>
+          <div style="text-align:right;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;">${st.val}</div>
+        </div>`).join('');
+
+      document.getElementById('net-median-days').textContent =
+        funnel?.medianDaysToSecondStore != null ? `${funnel.medianDaysToSecondStore} Days` : 'N/A';
+
+      // Merchant ROI Impact Card dropdown
+      const storeSel = document.getElementById('net-store-select');
+      const prevStoreId = storeSel.value;
+      const impacts = merchantImpact || [];
+      if (impacts.length > 0) {
+        storeSel.innerHTML = impacts.map(m => `<option value="${escapeHtml(m.merchantId)}">${escapeHtml(m.name)} (${m.externalMembers > 0 ? '+' + m.externalMembers + ' ext' : m.selfAcquiredMembers + ' own'})</option>`).join('');
+        if (impacts.some(m => m.merchantId === prevStoreId)) storeSel.value = prevStoreId;
+      } else {
+        storeSel.innerHTML = '<option value="">No stores available</option>';
+      }
+      renderNetworkMerchantCard();
+    }
+
+    function buildEncouragingNetworkMessage(item, periodLabel, isHtml) {
+      const extM = Number(item.externalMembers || 0);
+      const origC = Number(item.originStoreCount || 0);
+      const extR = Number(item.externalRedemptions || 0);
+      const nameTxt = isHtml ? `<strong>${escapeHtml(item.name)}</strong>` : item.name;
+      const hi = (val) => isHtml ? `<strong>${val}</strong>` : String(val);
+
+      if (extM === 0) {
+        return isHtml
+          ? `${nameTxt} is actively building its local member base! Every shopper who scans your QR counter stand helps grow the neighborhood network and unlocks free cross-store traffic back to your business.`
+          : `Hi ${item.name} team! Your Perkfinity storefront is live and building your local VIP community. Keep your QR stand front and center — every customer who scans it grows the neighborhood network and drives more local shoppers back to your business!`;
+      }
+
+      const headline = `${periodLabel}, the Perkfinity local network brought ${hi(extM + ' brand-new shopper' + (extM === 1 ? '' : 's'))} to ${nameTxt} who originally joined at ${hi(origC + ' neighboring local business' + (origC === 1 ? '' : 'es'))}`;
+      if (extR > 0) {
+        return `${headline} — driving ${hi(extR + ' verified in-store redemption' + (extR === 1 ? '' : 's'))}! Keep your QR stand visible and send a fresh offer — the more local shoppers join, the more repeat traffic flows straight to your door.`;
+      }
+      return `${headline}! Keep your QR counter stand visible and share a great offer — every new local member who joins the network brings even more neighborhood foot traffic back to your door.`;
+    }
+
+    function renderNetworkMerchantCard() {
+      const storeId = document.getElementById('net-store-select')?.value;
+      const quoteEl = document.getElementById('net-roi-quote');
+      const chipsEl = document.getElementById('net-roi-sources');
+      const item = (_netData?.merchantImpact || []).find(m => m.merchantId === storeId);
+      if (!item) {
+        quoteEl.textContent = 'No merchant impact data available for the selected filter.';
+        chipsEl.innerHTML = '';
+        return;
+      }
+      const periodLabel = _netDays === '30' ? 'In the last 30 days' : (_netDays === '90' ? 'In the last 90 days' : '🎉 Great news! Across the neighborhood');
+      quoteEl.innerHTML = buildEncouragingNetworkMessage(item, periodLabel, true);
+      chipsEl.innerHTML = (item.topSources && item.topSources.length)
+        ? item.topSources.map(s => `<span class="net-src-chip">${escapeHtml(s.name)}: ${s.count}</span>`).join('')
+        : '<span style="font-size:12px;color:var(--muted);">All current members originated directly at this store.</span>';
+    }
+
+    async function copyNetworkMerchantRoi() {
+      const storeId = document.getElementById('net-store-select')?.value;
+      const item = (_netData?.merchantImpact || []).find(m => m.merchantId === storeId);
+      const btn = document.getElementById('net-roi-copy-btn');
+      if (!item) return;
+
+      const periodLabel = _netDays === '30' ? `Hi ${item.name} team! Great news — in the last 30 days` : (_netDays === '90' ? `Hi ${item.name} team! Great news — in the last 90 days` : `Hi ${item.name} team! Great news — so far on Perkfinity`);
+      const textToCopy = buildEncouragingNetworkMessage(item, periodLabel, false);
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = textToCopy;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        if (btn) {
+          btn.textContent = '✅ Copied!';
+          setTimeout(() => { btn.textContent = '📋 Copy Text'; }, 2000);
+        }
+      } catch (e) {
+        console.error('Copy failed:', e);
+        alert(textToCopy);
+      }
+    }
+
+    function exportNetworkInfographicCSV() {
+      if (!_netData) return alert('No network data loaded yet.');
+      const { filters, kpis, gateways, beneficiaries, matrix, funnel, merchantImpact } = _netData;
+      const csvEsc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = [];
+      const pushRow = (arr) => rows.push(arr.map(csvEsc).join(','));
+
+      const periodTxt = _netDays === '30' ? 'Last 30 Days' : (_netDays === '90' ? 'Last 90 Days' : 'All Time');
+      const cityTxt = _netCity && _netCity !== 'all' ? _netCity : 'All Cities';
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      pushRow(['Perkfinity Local Network Infographic & Cross-Pollination Export']);
+      pushRow(['Generated Date', todayIso]);
+      pushRow(['Time Window', periodTxt]);
+      pushRow(['City Filter', cityTxt]);
+      pushRow(['Include Hidden Stores', filters?.includeHidden ? 'Yes' : 'No']);
+      pushRow(['Eligible Stores Count', filters?.eligibleMerchantCount ?? 0]);
+      rows.push('');
+
+      pushRow(['=== SUMMARY KPIS & FUNNEL ===']);
+      pushRow(['Metric', 'Value', 'Notes']);
+      pushRow(['Total Network Members', kpis?.totalMembers ?? 0, `${kpis?.totalMemberships ?? 0} total store memberships`]);
+      pushRow(['Cross-Over Members (2+ Stores)', kpis?.crossoverMembers ?? 0, `${kpis?.crossoverPct ?? 0}% of members`]);
+      pushRow(['Network Virality Multiplier', `${Number(kpis?.viralityMultiplier ?? 0).toFixed(2)}x`, 'Avg stores joined per active consumer']);
+      pushRow(['Top Gateway Merchant', kpis?.topGateway ? kpis.topGateway.name : 'N/A', kpis?.topGateway ? `${kpis.topGateway.count} first-joined members (${kpis.topGateway.sharePct}%)` : '']);
+      pushRow(['Funnel Step 1: Joined Store #1', funnel?.step1Joined ?? 0, '100%']);
+      const s1 = Number(funnel?.step1Joined || 0);
+      const s2 = Number(funnel?.step2CrossJoined || 0);
+      const s3 = Number(funnel?.step3CrossRedeemed || 0);
+      pushRow(['Funnel Step 2: Joined Store #2+', s2, s1 > 0 ? `${Math.round((s2 / s1) * 100)}%` : '0%']);
+      pushRow(['Funnel Step 3: Redeemed at #2+', s3, s1 > 0 ? `${Math.round((s3 / s1) * 100)}%` : '0%']);
+      pushRow(['Median Days Store #1 -> Store #2', funnel?.medianDaysToSecondStore != null ? `${funnel.medianDaysToSecondStore} Days` : 'N/A', '']);
+      rows.push('');
+
+      pushRow(['=== TOP GATEWAY MERCHANTS (ORIGIN STORES) ===']);
+      pushRow(['Store', 'City', 'First-Joined Members', 'Share %']);
+      if (gateways && gateways.length) {
+        gateways.forEach(g => pushRow([g.name, g.city || '', g.count || 0, `${g.sharePct || 0}%`]));
+      } else {
+        pushRow(['No origin store joins in selected filter', '', 0, '0%']);
+      }
+      rows.push('');
+
+      pushRow(['=== TOP CROSS-TRAFFIC BENEFICIARIES (DESTINATION STORES) ===']);
+      pushRow(['Store', 'City', 'External Shoppers Received', 'Origin Store Count', 'External Redemptions']);
+      if (beneficiaries && beneficiaries.length) {
+        beneficiaries.forEach(b => pushRow([b.name, b.city || '', b.count || 0, b.originStoreCount || 0, b.redemptions || 0]));
+      } else {
+        pushRow(['No cross-store traffic in selected filter', '', 0, 0, 0]);
+      }
+      rows.push('');
+
+      pushRow(['=== CROSS-POLLINATION FLOW MATRIX (ORIGIN ROW -> DESTINATION COLUMN) ===']);
+      const mStores = matrix?.stores || [];
+      const mCells = matrix?.cells || [];
+      if (mStores.length >= 2) {
+        pushRow(['Origin \\ Destination', ...mStores.map(s => s.name)]);
+        mStores.forEach((rowStore, r) => {
+          pushRow([rowStore.name, ...mStores.map((_, c) => (r === c ? 'Self' : (mCells[r]?.[c] ?? 0)))]);
+        });
+      } else {
+        pushRow(['Need at least 2 active stores with memberships for matrix']);
+      }
+      rows.push('');
+
+      pushRow(['=== MERCHANT NETWORK IMPACT BREAKDOWN ===']);
+      pushRow(['Store', 'City', 'External Shoppers Received', 'Origin Stores', 'External Redemptions', 'Self-Acquired Members', 'Top Origin Sources']);
+      (merchantImpact || []).forEach(m => {
+        const srcTxt = (m.topSources || []).map(s => `${s.name}: ${s.count}`).join('; ');
+        pushRow([m.name, m.city || '', m.externalMembers || 0, m.originStoreCount || 0, m.externalRedemptions || 0, m.selfAcquiredMembers || 0, srcTxt]);
+      });
+
+      const periodSlug = _netDays === '30' ? '30d' : (_netDays === '90' ? '90d' : 'all');
+      const citySlug = (cityTxt || 'all').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `perkfinity_network_infographic_${periodSlug}_${citySlug}_${todayIso}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportNetworkInfographicPDF() {
+      if (!_netData) return alert('No network data loaded yet.');
+      const win = window.open('', '_blank', 'width=1120,height=820');
+      if (!win) return alert('Please allow popups for this site to export the PDF report.');
+
+      const { filters, kpis, gateways, beneficiaries, matrix, funnel } = _netData;
+      const logoUrl = new URL('../assets/Perkfinity-App-Icon.png', window.location.href).href;
+      const periodTxt = _netDays === '30' ? 'Last 30 Days' : (_netDays === '90' ? 'Last 90 Days' : 'All Time');
+      const cityTxt = _netCity && _netCity !== 'all' ? _netCity : 'All Cities';
+      const hiddenTxt = filters?.includeHidden ? 'Incl. Hidden Stores' : 'Active Stores Only';
+      const todayDisplay = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const maxGw = Math.max(1, ...(gateways || []).map(g => Number(g.count || 0)));
+      const gwRowsHtml = (gateways && gateways.length)
+        ? gateways.map(g => {
+            const pctW = Math.max(6, Math.round((Number(g.count || 0) / maxGw) * 100));
+            return `<div style="margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+                <span style="font-weight:700;color:#0f172a;">${escapeHtml(g.name)} <span style="font-weight:500;color:#64748b;">${escapeHtml(g.city || '')}</span></span>
+                <span style="font-weight:800;color:#5b3fa5;">${Number(g.count || 0).toLocaleString()} <span style="font-weight:500;color:#64748b;">(${g.sharePct || 0}%)</span></span>
+              </div>
+              <div style="height:7px;background:#f1f5f9;border-radius:99px;overflow:hidden;">
+                <div style="height:100%;width:${pctW}%;background:linear-gradient(90deg,#5b3fa5,#8b5cf6);border-radius:99px;"></div>
+              </div>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:12px;color:#64748b;">No gateway store joins found in this filter.</div>';
+
+      const maxDest = Math.max(1, ...(beneficiaries || []).map(b => Number(b.count || 0)));
+      const destRowsHtml = (beneficiaries && beneficiaries.length)
+        ? beneficiaries.map(b => {
+            const pctW = Math.max(6, Math.round((Number(b.count || 0) / maxDest) * 100));
+            const origN = Number(b.originStoreCount || 0);
+            return `<div style="margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+                <span style="font-weight:700;color:#0f172a;">${escapeHtml(b.name)} <span style="font-weight:500;color:#64748b;">from ${origN} store${origN === 1 ? '' : 's'}</span></span>
+                <span style="font-weight:800;color:#15803d;">+${Number(b.count || 0).toLocaleString()}</span>
+              </div>
+              <div style="height:7px;background:#f1f5f9;border-radius:99px;overflow:hidden;">
+                <div style="height:100%;width:${pctW}%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:99px;"></div>
+              </div>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:12px;color:#64748b;">No cross-store traffic recorded yet for this filter.</div>';
+
+      const stores = matrix?.stores || [];
+      const cells = matrix?.cells || [];
+      let matrixHtml = '<div style="font-size:12px;color:#64748b;padding:10px 0;">Need at least 2 active stores with memberships to render the flow matrix.</div>';
+      if (stores.length >= 2) {
+        let maxCell = 1;
+        cells.forEach((row, r) => row.forEach((v, c) => { if (r !== c && v > maxCell) maxCell = v; }));
+        matrixHtml = '<table style="width:100%;border-collapse:separate;border-spacing:3px;font-size:10.5px;"><thead><tr>' +
+          '<th style="text-align:left;padding:5px 7px;background:#f8fafc;color:#475569;border-radius:4px;font-weight:700;">Origin \\ Dest</th>' +
+          stores.map(s => `<th style="padding:5px 6px;background:#f8fafc;color:#334155;border-radius:4px;font-weight:700;text-align:center;max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(s.name)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          stores.map((rs, r) => '<tr>' +
+            `<th style="text-align:left;padding:5px 7px;background:#f8fafc;color:#1e293b;border-radius:4px;font-weight:700;white-space:nowrap;">${escapeHtml(rs.name)}</th>` +
+            stores.map((cs, c) => {
+              if (r === c) return '<td style="text-align:center;padding:6px;background:#f1f5f9;color:#94a3b8;border-radius:4px;font-weight:600;">—</td>';
+              const val = Number(cells[r]?.[c] || 0);
+              const ratio = val / maxCell;
+              let bg = '#f8fafc', fg = '#94a3b8';
+              if (val > 0) {
+                if (ratio > 0.72) { bg = '#7c3aed'; fg = '#ffffff'; }
+                else if (ratio > 0.44) { bg = '#a78bfa'; fg = '#ffffff'; }
+                else if (ratio > 0.2) { bg = '#ddd6fe'; fg = '#4c1d95'; }
+                else { bg = '#f3e8ff'; fg = '#5b21b6'; }
+              }
+              return `<td style="text-align:center;padding:6px;background:${bg};color:${fg};border-radius:4px;font-weight:800;">${val}</td>`;
+            }).join('') +
+          '</tr>').join('') +
+          '</tbody></table>';
+      }
+
+      const corridorHtml = matrix?.topPair
+        ? `💡 <strong>Top Co-Marketing Corridor:</strong> <strong>${escapeHtml(matrix.topPair.originName)}</strong> → <strong>${escapeHtml(matrix.topPair.destName)}</strong> sent <strong>${Number(matrix.topPair.count || 0).toLocaleString()} shoppers</strong> across stores in this window.`
+        : '💡 No multi-store cross-over pairs in the selected filter yet.';
+
+      const s1 = Number(funnel?.step1Joined || 0);
+      const s2 = Number(funnel?.step2CrossJoined || 0);
+      const s3 = Number(funnel?.step3CrossRedeemed || 0);
+      const pct2 = s1 > 0 ? Math.round((s2 / s1) * 100) : 0;
+      const pct3 = s1 > 0 ? Math.round((s3 / s1) * 100) : 0;
+      const funnelRowsHtml = [
+        { label: '1. Joined Store #1', val: s1, pct: s1 > 0 ? 100 : 0, bg: '#5b3fa5' },
+        { label: '2. Joined Store #2+', val: s2, pct: pct2, bg: '#16a34a' },
+        { label: '3. Redeemed at #2+', val: s3, pct: pct3, bg: '#d97706' }
+      ].map(st => `
+        <div style="display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:8px;margin-bottom:9px;font-size:11.5px;">
+          <div style="font-weight:700;color:#334155;">${st.label}</div>
+          <div style="height:18px;background:#f1f5f9;border-radius:99px;overflow:hidden;">
+            <div style="height:100%;width:${st.val > 0 ? Math.max(14, st.pct) : 0}%;background:${st.bg};color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;border-radius:99px;">${st.pct}%</div>
+          </div>
+          <div style="text-align:right;font-weight:800;color:#0f172a;">${st.val.toLocaleString()}</div>
+        </div>`).join('');
+      const medDays = funnel?.medianDaysToSecondStore != null ? `${funnel.medianDaysToSecondStore} Days` : 'N/A';
+
+      win.document.write(`<!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Perkfinity Network Infographic Report — ${escapeHtml(periodTxt)}</title>
+        <style>
+          @page { size: letter landscape; margin: 0.45in; }
+          * { box-sizing: border-box; }
+          body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .no-print { background: #1e1b4b; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+          .btn-print { background: #6bc17a; color: #052e16; border: none; border-radius: 8px; padding: 8px 18px; font-weight: 800; font-size: 13px; cursor: pointer; }
+          .btn-close { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 12.5px; cursor: pointer; margin-left: 8px; }
+          .sheet { max-width: 10.1in; margin: 18px auto; padding: 0 12px; }
+          @media print { .no-print { display: none !important; } .sheet { margin: 0; padding: 0; max-width: 100%; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print">
+          <div style="font-size:13px;font-weight:700;">📄 Executive PDF Preview — Perkfinity Local Network &amp; Cross-Pollination</div>
+          <div>
+            <button class="btn-print" onclick="window.print()">💾 Save as PDF / Print</button>
+            <button class="btn-close" onclick="window.close()">Close</button>
+          </div>
+        </div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="${escapeHtml(logoUrl)}" alt="Perkfinity" style="width:40px;height:40px;border-radius:10px;border:1px solid #e2e8f0;" />
+              <div>
+                <div style="font-size:18px;font-weight:900;color:#1e1b4b;">Perkfinity Local Network &amp; Cross-Pollination Report</div>
+                <div style="font-size:11.5px;color:#64748b;">First-joined Gateway attribution, cross-store shopper flow &amp; network virality</div>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:11px;color:#475569;">
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px;">
+                <span style="background:#f3e8ff;color:#5b21b6;padding:3px 9px;border-radius:99px;font-weight:700;">${escapeHtml(periodTxt)}</span>
+                <span style="background:#f1f5f9;color:#334155;padding:3px 9px;border-radius:99px;font-weight:700;">${escapeHtml(cityTxt)}</span>
+                <span style="background:#ecfdf5;color:#15803d;padding:3px 9px;border-radius:99px;font-weight:700;">${escapeHtml(hiddenTxt)}</span>
+              </div>
+              <div>Generated: <strong>${escapeHtml(todayDisplay)}</strong></div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-top:3px solid #5b3fa5;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Total Network Members</div>
+              <div style="font-size:22px;font-weight:900;color:#0f172a;margin:3px 0;">${Number(kpis?.totalMembers ?? 0).toLocaleString()}</div>
+              <div style="font-size:10.5px;color:#64748b;">${Number(kpis?.totalMemberships ?? 0).toLocaleString()} memberships · ${Number(filters?.eligibleMerchantCount ?? 0)} stores</div>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-top:3px solid #16a34a;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;font-weight:700;color:#15803d;text-transform:uppercase;">Cross-Over Members (2+ Stores)</div>
+              <div style="font-size:22px;font-weight:900;color:#14532d;margin:3px 0;">${Number(kpis?.crossoverMembers ?? 0).toLocaleString()} <span style="font-size:12px;font-weight:800;color:#16a34a;">(${kpis?.crossoverPct ?? 0}%)</span></div>
+              <div style="font-size:10.5px;color:#166534;">Joined at 1 store, visited another</div>
+            </div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-top:3px solid #7c3aed;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;">Network Virality Multiplier</div>
+              <div style="font-size:22px;font-weight:900;color:#5b3fa5;margin:3px 0;">${Number(kpis?.viralityMultiplier ?? 0).toFixed(2)}x</div>
+              <div style="font-size:10.5px;color:#64748b;">Avg stores joined per consumer</div>
+            </div>
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-top:3px solid #d97706;border-radius:10px;padding:10px 12px;">
+              <div style="font-size:10px;font-weight:700;color:#b45309;text-transform:uppercase;">Top Gateway Merchant</div>
+              <div style="font-size:15px;font-weight:900;color:#78350f;margin:4px 0;line-height:1.2;">${escapeHtml(kpis?.topGateway ? kpis.topGateway.name : 'No data in window')}</div>
+              <div style="font-size:10.5px;color:#92400e;">${kpis?.topGateway ? `${Number(kpis.topGateway.count || 0).toLocaleString()} first-joined (${kpis.topGateway.sharePct}%)` : 'Expand filters'}</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:800;color:#1e1b4b;margin-bottom:2px;">🏆 Top Gateway Merchants (Origin Stores)</div>
+              <div style="font-size:10.5px;color:#64748b;margin-bottom:10px;">Merchants bringing the most NEW shoppers into Perkfinity</div>
+              ${gwRowsHtml}
+            </div>
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:800;color:#14532d;margin-bottom:2px;">🎯 Top Cross-Traffic Beneficiaries (Destination Stores)</div>
+              <div style="font-size:10.5px;color:#64748b;margin-bottom:10px;">Merchants receiving outside shoppers from other Perkfinity stores</div>
+              ${destRowsHtml}
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-bottom:10px;">
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+              <div style="font-size:13px;font-weight:800;color:#1e1b4b;margin-bottom:2px;">🔀 Cross-Pollination Flow Matrix (Origin → Destination)</div>
+              <div style="font-size:10.5px;color:#64748b;margin-bottom:8px;">New shoppers acquired at Row store who also joined Column store</div>
+              ${matrixHtml}
+              <div style="margin-top:8px;padding:7px 10px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:7px;font-size:11px;color:#4c1d95;">${corridorHtml}</div>
+            </div>
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#1e1b4b;margin-bottom:2px;">📈 Network Exploration Funnel</div>
+                <div style="font-size:10.5px;color:#64748b;margin-bottom:12px;">From Store #1 onboarding to cross-store redemption</div>
+                ${funnelRowsHtml}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-top:8px;">
+                <span style="font-size:11.5px;font-weight:700;color:#475569;">⏱️ Median Time Store #1 → Store #2</span>
+                <span style="font-size:14px;font-weight:900;color:#5b3fa5;">${escapeHtml(medDays)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;padding-top:6px;border-top:1px solid #f1f5f9;">
+            <span>Perkfinity · Confidential Network Analytics Report</span>
+            <span>perkfinity.net</span>
+          </div>
+        </div>
+      </body>
+      </html>`);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 450);
+    }
+
+    function exportNetworkMerchantCardPDF() {
+      const storeId = document.getElementById('net-store-select')?.value;
+      const item = (_netData?.merchantImpact || []).find(m => m.merchantId === storeId);
+      if (!item) return alert('Please select a store first.');
+
+      const win = window.open('', '_blank', 'width=860,height=980');
+      if (!win) return alert('Please allow popups for this site to export the PDF report.');
+
+      const logoUrl = new URL('../assets/Perkfinity-App-Icon.png', window.location.href).href;
+      const periodTxt = _netDays === '30' ? 'Last 30 Days' : (_netDays === '90' ? 'Last 90 Days' : 'All Time');
+      const periodLabel = _netDays === '30' ? 'In the last 30 days' : (_netDays === '90' ? 'In the last 90 days' : '🎉 Great news! Across the neighborhood');
+      const todayDisplay = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      const msgHtml = buildEncouragingNetworkMessage(item, periodLabel, true);
+
+      const extM = Number(item.externalMembers || 0);
+      const origC = Number(item.originStoreCount || 0);
+      const extR = Number(item.externalRedemptions || 0);
+      const selfM = Number(item.selfAcquiredMembers || 0);
+      const tile3Val = extR > 0 ? extR : selfM;
+      const tile3Lbl = extR > 0 ? 'Verified Cross-Store Redemptions' : 'Direct In-Store VIP Members';
+      const tile3Accent = extR > 0 ? '#d97706' : '#5b3fa5';
+
+      win.document.write(`<!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Local Network Momentum Report — ${escapeHtml(item.name)}</title>
+        <style>
+          @page { size: letter portrait; margin: 0.55in; }
+          * { box-sizing: border-box; }
+          body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .no-print { background: #1e1b4b; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+          .btn-print { background: #6bc17a; color: #052e16; border: none; border-radius: 8px; padding: 8px 18px; font-weight: 800; font-size: 13px; cursor: pointer; }
+          .btn-close { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 12.5px; cursor: pointer; margin-left: 8px; }
+          .page { max-width: 7.4in; margin: 24px auto; padding: 0 12px; }
+          @media print { .no-print { display: none !important; } .page { margin: 0; padding: 0; max-width: 100%; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print">
+          <div style="font-size:13px;font-weight:700;">📄 Merchant-Safe PDF Preview — ${escapeHtml(item.name)}</div>
+          <div>
+            <button class="btn-print" onclick="window.print()">💾 Save as PDF / Print</button>
+            <button class="btn-close" onclick="window.close()">Close</button>
+          </div>
+        </div>
+        <div class="page">
+          <div style="background:linear-gradient(135deg,#4c1d95,#5b3fa5 60%,#16a34a);border-radius:16px;padding:24px 26px;color:#fff;margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <img src="${escapeHtml(logoUrl)}" alt="Perkfinity" style="width:48px;height:48px;border-radius:12px;background:#fff;padding:2px;" />
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#dcfce7;">Local Network Momentum Report</div>
+                  <div style="font-size:22px;font-weight:900;margin-top:2px;">Prepared for: ${escapeHtml(item.name)}</div>
+                  <div style="font-size:12.5px;color:rgba(255,255,255,0.86);margin-top:3px;">${item.city ? escapeHtml(item.city) + ' · ' : ''}${escapeHtml(periodTxt)} · Generated ${escapeHtml(todayDisplay)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;">
+            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:14px;padding:18px;text-align:center;">
+              <div style="font-size:32px;font-weight:900;color:#15803d;">${extM.toLocaleString()}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#166534;margin-top:4px;">New Shoppers from Local Network</div>
+            </div>
+            <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:18px;text-align:center;">
+              <div style="font-size:32px;font-weight:900;color:#1e293b;">${origC.toLocaleString()}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#475569;margin-top:4px;">Neighboring Businesses Sending Traffic</div>
+            </div>
+            <div style="background:#faf5ff;border:1.5px solid #d8b4fe;border-radius:14px;padding:18px;text-align:center;">
+              <div style="font-size:32px;font-weight:900;color:${tile3Accent};">${tile3Val.toLocaleString()}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#4c1d95;margin-top:4px;">${escapeHtml(tile3Lbl)}</div>
+            </div>
+          </div>
+
+          <div style="background:linear-gradient(135deg,#f0fdf4,#ffffff);border:1.5px solid #86efac;border-radius:14px;padding:22px 24px;margin-bottom:22px;">
+            <div style="font-size:14px;font-weight:800;color:#15803d;margin-bottom:8px;">🕸️ Neighborhood Discovery Impact</div>
+            <div style="font-size:15px;color:#0f172a;line-height:1.65;">${msgHtml}</div>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:22px 24px;margin-bottom:28px;">
+            <div style="font-size:15px;font-weight:800;color:#1e1b4b;margin-bottom:12px;">🚀 How to Multiply Your Free Neighborhood Foot Traffic</div>
+            <div style="display:grid;gap:12px;font-size:13.5px;color:#334155;line-height:1.5;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="background:#5b3fa5;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">1</span>
+                <div><strong>Keep your Perkfinity QR stand front and center at checkout:</strong> Every customer you check in unlocks network matching and earns you reciprocal exposure across nearby local businesses.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="background:#5b3fa5;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">2</span>
+                <div><strong>Keep a compelling Welcome Perk active:</strong> High-value first-visit offers convert nearby neighborhood browsers into first-time walk-in buyers.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                <span style="background:#5b3fa5;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">3</span>
+                <div><strong>Send 1–2 timely member offers per month:</strong> Re-engage both your direct VIPs and newly matched neighborhood shoppers so they come back faster.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;padding-top:12px;border-top:1px solid #e2e8f0;">
+            <span>Powered by Perkfinity · Local Commerce Loyalty Network</span>
+            <span>perkfinity.net</span>
+          </div>
+        </div>
+      </body>
+      </html>`);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 450);
+    }
+
+    function showNetTip(e, cell) {
+      const tip = document.getElementById('net-hm-tooltip');
+      if (!tip) return;
+      tip.innerHTML = `<strong>${escapeHtml(cell.dataset.row)}</strong> → <strong>${escapeHtml(cell.dataset.col)}</strong><br/>` +
+        `Cross-over shoppers: <strong>${cell.dataset.val}</strong> · Cross-redemptions: <strong>${cell.dataset.red}</strong>`;
+      tip.style.opacity = '1';
+      moveNetTip(e);
+    }
+    function moveNetTip(e) {
+      const tip = document.getElementById('net-hm-tooltip');
+      if (!tip) return;
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY + 14) + 'px';
+    }
+    function hideNetTip() {
+      const tip = document.getElementById('net-hm-tooltip');
+      if (tip) tip.style.opacity = '0';
     }
 
     // ══════════════════════════════════════════

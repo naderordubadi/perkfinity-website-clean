@@ -2761,10 +2761,10 @@
         <div class="traffic-period-box">
           <div class="traffic-btn-group">
             <button class="traffic-period-btn" data-period="7d" onclick="setMerchantTrafficPeriod('7d')">Last 7 Days</button>
-            <button class="traffic-period-btn active" data-period="30d" onclick="setMerchantTrafficPeriod('30d')">Last 30 Days</button>
+            <button class="traffic-period-btn" data-period="30d" onclick="setMerchantTrafficPeriod('30d')">Last 30 Days</button>
             <button class="traffic-period-btn" data-period="this_month" onclick="setMerchantTrafficPeriod('this_month')">This Month</button>
             <button class="traffic-period-btn" data-period="last_month" onclick="setMerchantTrafficPeriod('last_month')">Last Month</button>
-            <button class="traffic-period-btn" data-period="all" onclick="setMerchantTrafficPeriod('all')">All Time</button>
+            <button class="traffic-period-btn active" data-period="all" onclick="setMerchantTrafficPeriod('all')">All Time</button>
           </div>
           <div class="traffic-custom-range">
             <span style="font-size:12.5px; font-weight:600; color:var(--muted);">Custom:</span>
@@ -2801,6 +2801,15 @@
             <div class="traffic-kpi-label">New Members Joined</div>
             <div class="traffic-kpi-sub">Customers who added your store to their pass</div>
           </div>
+        </div>
+
+        <!-- Guarded Local Network Cross-Traffic Highlight (All Tiers when >= 3 external shoppers) -->
+        <div id="trafficNetworkCrossCard" style="display:none; background:linear-gradient(135deg,#f0fdf4,#ffffff); border:1.5px solid #86efac; border-radius:14px; padding:22px 24px; margin-bottom:24px; box-shadow:0 4px 16px rgba(22,163,74,0.06);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+            <h3 style="margin:0; font-size:16.5px; font-weight:800; color:#15803d;">🕸️ Local Network Cross-Traffic Momentum</h3>
+            <span style="font-size:11.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:#dcfce7; color:#15803d;">Free Neighborhood Discovery</span>
+          </div>
+          <p id="trafficNetworkCrossQuote" style="margin:0; font-size:14px; color:#0f172a; line-height:1.6;"></p>
         </div>
 
         <!-- Tier 1 Locked Teaser (Shown for Free/Starter/Trial tiers) -->
@@ -9067,7 +9076,7 @@ You're receiving this because you're a valued customer of ${businessName}.`;
     }
 
     // ── Task 11: Merchant Traffic Attribution & ROI Intelligence ──
-    let _merchantTrafficPeriod = '30d';
+    let _merchantTrafficPeriod = 'all';
     let _merchantTrafficData = null;
 
     function setMerchantTrafficPeriod(period) {
@@ -9221,6 +9230,24 @@ You're receiving this because you're a valued customer of ${businessName}.`;
         badgeEl.textContent = isDetailed ? `${tierLabel} • Full Analytics` : `${tierLabel} • Overview`;
         badgeEl.style.background = isDetailed ? 'rgba(16,185,129,0.12)' : 'rgba(91,63,165,0.1)';
         badgeEl.style.color = isDetailed ? '#047857' : 'var(--purpleDark)';
+      }
+
+      // Guarded Local Network Cross-Traffic Card (All Tiers when >= 3 external shoppers)
+      const netCross = (data.metrics && data.metrics.network_cross_traffic) || data.network_cross_traffic || (data.data && data.data.metrics && data.data.metrics.network_cross_traffic) || null;
+      const netCard = document.getElementById('trafficNetworkCrossCard');
+      const netQuote = document.getElementById('trafficNetworkCrossQuote');
+      if (netCard && netQuote) {
+        if (netCross && netCross.eligible_to_display && Number(netCross.external_members || 0) >= 3) {
+          const extM = Number(netCross.external_members || 0);
+          const origC = Number(netCross.origin_store_count || 0);
+          const extR = Number(netCross.external_redemptions || 0);
+          netQuote.innerHTML = extR > 0
+            ? `🎉 Great news! The Perkfinity local network brought you <strong style="color:#15803d;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> from <strong style="color:#15803d;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong> — driving <strong style="color:#15803d;">${extR.toLocaleString()} verified in-store redemption${extR === 1 ? '' : 's'}</strong>! Every customer who scans your counter stand grows the whole neighborhood network and brings even more local shoppers back to your door.`
+            : `🎉 Great news! The Perkfinity local network already brought you <strong style="color:#15803d;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> who originally discovered Perkfinity at <strong style="color:#15803d;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong>! Keep your QR stand front and center and send a fresh offer — the more local shoppers join the network, the more repeat visits flow right to your door.`;
+          netCard.style.display = 'block';
+        } else {
+          netCard.style.display = 'none';
+        }
       }
 
       // 2. Gating: Locked Teaser vs Detailed Modules
