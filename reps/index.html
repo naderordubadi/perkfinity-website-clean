@@ -1406,7 +1406,7 @@
     badgeEl.className = 'badge badge-' + (tier || 'online_starter');
 
     // Rep Upsell Opportunity Banner: Show for Starter / Free For Life, hide for Growth / Scale
-    const isStarterOrFFL = ['starter', 'online_starter', 'tier1', 'trial', 'free_trial', 'free_for_life', 'free', 'presetup_50'].includes((tier || '').toLowerCase());
+    const isStarterOrFFL = ['starter', 'online_starter', 'hybrid_starter', 'tier1', 'trial', 'free_trial', 'free_for_life', 'free', 'presetup_50'].includes((tier || '').toLowerCase());
     const upsellBanner = document.getElementById('rep-upsell-banner');
     if (upsellBanner) {
       upsellBanner.style.display = isStarterOrFFL ? 'block' : 'none';

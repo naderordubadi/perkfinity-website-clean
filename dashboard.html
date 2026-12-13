@@ -2750,6 +2750,9 @@
             <p style="color:var(--muted); margin:0; font-size:14px;">Track real customer actions, external referrals, and local shoppers driven to your business.</p>
           </div>
           <div style="display:flex; gap:10px; align-items:center;">
+            <button id="trafficExportPdfBtn" onclick="exportMerchantTrafficPDF()" style="display:none; background:#faf5ff; border:1.5px solid #d8b4fe; color:var(--purpleDark); padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; align-items:center; gap:6px;">
+              📄 Export PDF
+            </button>
             <button id="trafficExportBtn" onclick="exportMerchantTrafficCSV()" style="display:none; background:#f8fafc; border:1.5px solid var(--border); color:var(--purpleDark); padding:9px 16px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; align-items:center; gap:6px;">
               📥 Export CSV
             </button>
@@ -2830,7 +2833,7 @@
               <span style="color:#10b981;">✓</span> 🌟 VIP Takeover &amp; Boost Analytics
             </div>
             <div style="background:#fff; border:1px solid rgba(91,63,165,0.15); border-radius:10px; padding:12px 16px; font-size:13px; font-weight:600; color:#334155; display:flex; align-items:center; gap:8px;">
-              <span style="color:#10b981;">✓</span> 📥 Monthly PDF Reports &amp; CSV Export
+              <span style="color:#10b981;">✓</span> 📥 Monthly Email &amp; PDF Reports + CSV Export
             </div>
           </div>
           <button class="btn btn-purple" onclick="switchTab('billing')" style="padding:12px 28px; font-size:14px; font-weight:800;">
@@ -9203,7 +9206,7 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       // Tier Badge
       const rawTier = (data.tier || 'Starter').toLowerCase();
       const tierMap = {
-        tier1: 'Connect',
+        tier1: 'Starter',
         online_starter: 'Starter',
         online_growth: 'Growth',
         online_scale: 'Scale',
@@ -9254,11 +9257,13 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       const lockedTeaser = document.getElementById('trafficLockedTeaser');
       const detailedModules = document.getElementById('trafficDetailedModules');
       const exportBtn = document.getElementById('trafficExportBtn');
+      const exportPdfBtn = document.getElementById('trafficExportPdfBtn');
 
       if (isDetailed) {
         if (lockedTeaser) lockedTeaser.style.display = 'none';
         if (detailedModules) detailedModules.style.display = 'block';
         if (exportBtn) exportBtn.style.display = 'inline-flex';
+        if (exportPdfBtn) exportPdfBtn.style.display = 'inline-flex';
 
         // Populate Channel Attribution
         const appCount = channels.app || 0;
@@ -9365,6 +9370,7 @@ You're receiving this because you're a valued customer of ${businessName}.`;
         if (lockedTeaser) lockedTeaser.style.display = 'block';
         if (detailedModules) detailedModules.style.display = 'none';
         if (exportBtn) exportBtn.style.display = 'none';
+        if (exportPdfBtn) exportPdfBtn.style.display = 'none';
       }
     }
 
@@ -9447,6 +9453,203 @@ You're receiving this because you're a valued customer of ${businessName}.`;
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    function exportMerchantTrafficPDF() {
+      if (!_merchantTrafficData) return alert('No traffic data available to export.');
+      const win = window.open('', '_blank', 'width=860,height=980');
+      if (!win) return alert('Please allow popups for this site to export your PDF report.');
+
+      const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const d = _merchantTrafficData;
+      const sum = d.summary || {};
+      const actions = d.actionsBreakdown || {};
+      const ch = d.channelBreakdown || { app: 0, web: 0 };
+      const ws = ch.web_sources || (d.metrics && d.metrics.channels && d.metrics.channels.web_sources) || {};
+      const sponsor = d.sponsorship || {};
+      const mSponsor = sponsor.metrics || {};
+      const netCross = (d.metrics && d.metrics.network_cross_traffic) || d.network_cross_traffic || null;
+      const gDemo = (d.demographics && d.demographics.gender) || (d.data && d.data.demographics && d.data.demographics.gender) || null;
+
+      const storeName = d.merchant_name || d.business_name || window._dashboardData?.business_name || 'Merchant Store';
+      const logoUrl = new URL('assets/Perkfinity-App-Icon.png', window.location.href).href;
+      const rawTier = String(d.tier || d.subscription_tier || 'starter').toLowerCase();
+      const tierNames = {
+        tier1: 'Starter', online_starter: 'Starter', hybrid_starter: 'Starter', starter: 'Starter',
+        online_growth: 'Growth', hybrid_growth: 'Growth', growth: 'Growth',
+        online_scale: 'Scale', hybrid_scale: 'Scale', scale: 'Scale',
+        enterprise: 'Enterprise', free_for_life: 'Free For Life', ffl: 'Free For Life'
+      };
+      const tierLabel = tierNames[rawTier] || rawTier.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      const pStart = d.period?.startDate || d.period?.start_date || '';
+      const pEnd = d.period?.endDate || d.period?.end_date || new Date().toISOString().split('T')[0];
+      const periodLabel = (!pStart || pStart === '2020-01-01') ? `All Time (through ${pEnd})` : `${pStart} to ${pEnd}`;
+      const todayDisplay = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      const appCount = Number(ch.app || 0);
+      const webCount = Number(ch.web || 0);
+      const totalCh = appCount + webCount;
+      const appPct = totalCh > 0 ? Math.round((appCount / totalCh) * 100) : 0;
+      const webPct = totalCh > 0 ? (100 - appPct) : 0;
+
+      let crossTrafficHtml = '';
+      if (netCross && netCross.eligible_to_display && Number(netCross.external_members || 0) >= 3) {
+        const extM = Number(netCross.external_members || 0);
+        const origC = Number(netCross.origin_store_count || 0);
+        const extR = Number(netCross.external_redemptions || 0);
+        const copy = extR > 0
+          ? `🎉 Great news! The Perkfinity local network brought you <strong style="color:#15803d;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> from <strong style="color:#15803d;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong> — driving <strong style="color:#15803d;">${extR.toLocaleString()} verified in-store redemption${extR === 1 ? '' : 's'}</strong>!`
+          : `🎉 Great news! The Perkfinity local network brought you <strong style="color:#15803d;">${extM.toLocaleString()} brand-new shopper${extM === 1 ? '' : 's'}</strong> who originally discovered Perkfinity at <strong style="color:#15803d;">${origC} neighboring local business${origC === 1 ? '' : 'es'}</strong>!`;
+        crossTrafficHtml = `
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px 18px; margin-bottom:16px;">
+            <div style="font-size:12px; font-weight:800; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px;">🕸️ Local Network Cross-Traffic Momentum</div>
+            <div style="font-size:13px; color:#0f172a; line-height:1.55;">${copy}</div>
+          </div>`;
+      }
+
+      const showSponsor = sponsor.hasActiveAds || sponsor.hasHistoricalAdActivity || (mSponsor.takeoverClicks > 0) || (mSponsor.carouselClicks > 0);
+      const sponsorHtml = showSponsor ? `
+        <div style="border:1px solid #fde68a; background:#fffbeb; border-radius:12px; padding:14px 18px; margin-bottom:16px;">
+          <div style="font-size:13px; font-weight:800; color:#92400e; margin-bottom:10px;">🌟 Promotional Placement Performance</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="background:#fff; border:1px solid #fef3c7; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:20px; font-weight:900; color:#5b3fa5;">${Number(mSponsor.takeoverClicks || 0).toLocaleString()}</div>
+              <div style="font-size:11px; color:#64748b; font-weight:600;">VIP Full-Page Hero Clicks</div>
+            </div>
+            <div style="background:#fff; border:1px solid #fef3c7; border-radius:8px; padding:10px; text-align:center;">
+              <div style="font-size:20px; font-weight:900; color:#15803d;">${Number(mSponsor.carouselClicks || 0).toLocaleString()}</div>
+              <div style="font-size:11px; color:#64748b; font-weight:600;">Spotlight Carousel Clicks</div>
+            </div>
+          </div>
+        </div>` : '';
+
+      const gTotal = gDemo ? (gDemo.total || ((gDemo.Female || 0) + (gDemo.Male || 0) + (gDemo['Non-binary'] || 0) + (gDemo['Prefer not to answer'] || 0))) : 0;
+      const fmtG = (cnt) => {
+        const c = Number(cnt || 0);
+        const p = gTotal > 0 ? Math.round((c / gTotal) * 100) : 0;
+        return `${c.toLocaleString()} (${p}%)`;
+      };
+      const genderHtml = gTotal > 0 ? `
+        <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; margin-bottom:16px;">
+          <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:10px;">👥 Member Gender Demographics (${gTotal.toLocaleString()} Members)</div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; text-align:center;">
+            <div style="background:#f8fafc; border-radius:8px; padding:9px;"><div style="font-size:14px; font-weight:800; color:#0f172a;">${fmtG(gDemo.Female)}</div><div style="font-size:11px; color:#64748b;">Female</div></div>
+            <div style="background:#f8fafc; border-radius:8px; padding:9px;"><div style="font-size:14px; font-weight:800; color:#0f172a;">${fmtG(gDemo.Male)}</div><div style="font-size:11px; color:#64748b;">Male</div></div>
+            <div style="background:#f8fafc; border-radius:8px; padding:9px;"><div style="font-size:14px; font-weight:800; color:#0f172a;">${fmtG(gDemo['Non-binary'])}</div><div style="font-size:11px; color:#64748b;">Non-binary</div></div>
+            <div style="background:#f8fafc; border-radius:8px; padding:9px;"><div style="font-size:14px; font-weight:800; color:#0f172a;">${fmtG(gDemo['Prefer not to answer'])}</div><div style="font-size:11px; color:#64748b;">Prefer Not to Say</div></div>
+          </div>
+        </div>` : '';
+
+      const actionRows = [
+        ['🛒 Online Orders / Bookings', actions.order || 0],
+        ['🌐 Website Visits', actions.website || 0],
+        ['📍 Map Directions & Navigation', actions.map_directions || 0],
+        ['📞 Direct Phone Calls', actions.phone || 0],
+        ['⭐ Review & Social Visits', actions.review_social || 0],
+        ['✉️ Email Inquiries', actions.email || 0],
+        ['👑 VIP Takeover Clicks', actions.vip_takeover || 0]
+      ].map(([lbl, val]) => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 4px; font-size:12.5px; color:#334155; font-weight:600;">${lbl}</td>
+          <td style="padding:7px 4px; font-size:12.5px; text-align:right; font-weight:800; color:#0f172a;">${Number(val).toLocaleString()}</td>
+        </tr>`).join('');
+
+      win.document.write(`<!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>Perkfinity ROI Report — ${escHtml(storeName)}</title>
+        <style>
+          @page { size: letter portrait; margin: 0.45in; }
+          * { box-sizing: border-box; }
+          body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #0f172a; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          .no-print { background: #1e1b4b; color: #fff; padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+          .btn-print { background: #6bc17a; color: #052e16; border: none; border-radius: 8px; padding: 8px 18px; font-weight: 800; font-size: 13px; cursor: pointer; }
+          .btn-close { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 12.5px; cursor: pointer; margin-left: 8px; }
+          .page { max-width: 7.5in; margin: 20px auto; padding: 0 10px; }
+          @media print { .no-print { display: none !important; } .page { margin: 0; padding: 0; max-width: 100%; } }
+        </style>
+      </head>
+      <body>
+        <div class="no-print">
+          <div style="font-size:13px; font-weight:700;">📄 PDF Report Preview — ${escHtml(storeName)}</div>
+          <div>
+            <button class="btn-print" onclick="window.print()">💾 Save as PDF / Print</button>
+            <button class="btn-close" onclick="window.close()">Close</button>
+          </div>
+        </div>
+        <div class="page">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="${escHtml(logoUrl)}" alt="Perkfinity" style="width:42px; height:42px; border-radius:10px; border:1px solid #e2e8f0;" />
+              <div>
+                <div style="font-size:19px; font-weight:900; color:#1e1b4b;">${escHtml(storeName)}</div>
+                <div style="font-size:12px; color:#64748b;">Traffic &amp; Referral ROI Performance Report</div>
+              </div>
+            </div>
+            <div style="text-align:right; font-size:11px; color:#475569;">
+              <div style="margin-bottom:4px;"><span style="background:#f3e8ff; color:#5b21b6; padding:3px 10px; border-radius:99px; font-weight:700;">${escHtml(tierLabel)} Plan</span></div>
+              <div>Period: <strong>${escHtml(periodLabel)}</strong></div>
+              <div>Generated: <strong>${escHtml(todayDisplay)}</strong></div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid #5b3fa5; border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:22px; font-weight:900; color:#1e1b4b;">${Number(sum.totalReach || 0).toLocaleString()}</div>
+              <div style="font-size:11px; font-weight:700; color:#64748b; margin-top:3px;">Storefront Views &amp; Reach</div>
+            </div>
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-top:3px solid #16a34a; border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:22px; font-weight:900; color:#15803d;">${Number(sum.totalActions || 0).toLocaleString()}</div>
+              <div style="font-size:11px; font-weight:700; color:#166534; margin-top:3px;">Customer Actions Driven</div>
+            </div>
+            <div style="background:#faf5ff; border:1px solid #e9d5ff; border-top:3px solid #7c3aed; border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:22px; font-weight:900; color:#6b21a8;">${Number(sum.inStoreRedemptions || 0).toLocaleString()}</div>
+              <div style="font-size:11px; font-weight:700; color:#7e22ce; margin-top:3px;">In-Store Redemptions</div>
+            </div>
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; border-top:3px solid #2563eb; border-radius:10px; padding:12px; text-align:center;">
+              <div style="font-size:22px; font-weight:900; color:#1d4ed8;">${Number(sum.inStoreMembersJoined || 0).toLocaleString()}</div>
+              <div style="font-size:11px; font-weight:700; color:#1e40af; margin-top:3px;">New Members Joined</div>
+            </div>
+          </div>
+
+          ${crossTrafficHtml}
+          ${sponsorHtml}
+
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; margin-bottom:16px;">
+            <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:8px;">📡 Channel &amp; Local SEO Attribution</div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;">
+              <span>📱 Mobile App: ${appCount.toLocaleString()} (${appPct}%)</span>
+              <span>💻 Web &amp; Search: ${webCount.toLocaleString()} (${webPct}%)</span>
+            </div>
+            <div style="height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; display:flex; margin-bottom:10px;">
+              <div style="width:${totalCh > 0 ? appPct : 50}%; background:#5b3fa5;"></div>
+              <div style="width:${totalCh > 0 ? webPct : 50}%; background:#16a34a;"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; font-size:11.5px; color:#475569; background:#f8fafc; border-radius:8px; padding:9px 12px;">
+              <div>🔍 Store SEO Pages: <strong>${Number(ws.store_seo_pages || 0).toLocaleString()}</strong></div>
+              <div>🏙️ City Deal Hubs: <strong>${Number(ws.city_deal_hubs || 0).toLocaleString()}</strong></div>
+              <div>🌐 Directory &amp; Codes: <strong>${Number(ws.web_directory || 0).toLocaleString()}</strong></div>
+            </div>
+          </div>
+
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; margin-bottom:16px;">
+            <div style="font-size:13px; font-weight:800; color:#1e1b4b; margin-bottom:6px;">🎯 Itemized Customer Actions</div>
+            <table style="width:100%; border-collapse:collapse;">${actionRows}</table>
+          </div>
+
+          ${genderHtml}
+
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#64748b; padding-top:10px; border-top:1px solid #e2e8f0;">
+            <span>Perkfinity · Real-Time Merchant Traffic &amp; Referral ROI</span>
+            <span>perkfinity.net</span>
+          </div>
+        </div>
+      </body>
+      </html>`);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 450);
     }
   </script>
 
