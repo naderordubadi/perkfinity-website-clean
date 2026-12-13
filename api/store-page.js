@@ -238,6 +238,9 @@ function buildStorePageHtml(m, allMerchants) {
         "image": bannerUrl || logoUrl || "https://www.perkfinity.net/assets/Perkfinity-App-Icon.png",
         "telephone": phone || undefined,
         "priceRange": "$$",
+        "servesCuisine": ['Restaurant', 'CafeOrCoffeeShop', 'Bakery', 'FastFoodRestaurant', 'FoodEstablishment', 'IceCreamShop'].includes(seo.schemaType)
+          ? seo.serviceKeywords.slice(0, 6)
+          : undefined,
         "knowsAbout": schemaSearchKeywords,
         "areaServed": (hasCity && citySlug !== regionHub.slug)
           ? [

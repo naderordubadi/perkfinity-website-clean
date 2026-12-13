@@ -74,7 +74,10 @@ function buildBottomSeoDirectoryHtml({ summaryTitle, activeCities = [], groups =
       const lis = items.map(({ merchant: m, seo, slug }) => {
         const mCity = m.city ? String(m.city).trim() : (locName || 'Orange County');
         const mOffer = m.welcome_offer_text || 'Exclusive Member Perk';
-        return `<li style="margin:4px 0;"><a href="/store/${slug}" style="color:#5b3fa5;font-weight:700;text-decoration:underline;">${escapeHtml(m.business_name || m.merchant_name)} (${escapeHtml(mCity)}) — ${escapeHtml(seo.primaryNiche)} Deals &amp; Coupons</a>: ${escapeHtml(mOffer)} <span style="color:#64748b;">(${escapeHtml(seo.shortOffer)})</span></li>`;
+        const kwPreview = Array.isArray(seo.serviceKeywords) && seo.serviceKeywords.length > 0
+          ? ` &middot; <em>${escapeHtml(seo.serviceKeywords.slice(0, 6).join(', '))}</em>`
+          : '';
+        return `<li style="margin:4px 0;"><a href="/store/${slug}" style="color:#5b3fa5;font-weight:700;text-decoration:underline;">${escapeHtml(m.business_name || m.merchant_name)} (${escapeHtml(mCity)}) — ${escapeHtml(seo.primaryNiche)} Deals &amp; Coupons</a>: ${escapeHtml(mOffer)} <span style="color:#64748b;">(${escapeHtml(seo.shortOffer)})</span>${kwPreview}</li>`;
       }).join('\n            ');
       return `
           <div style="margin-top:14px;">
@@ -251,6 +254,7 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
             "name": e.merchant.business_name,
             "url": `https://www.perkfinity.net/store/${e.slug}`,
             "description": e.seo.metaDescription,
+            "knowsAbout": Array.isArray(e.seo.serviceKeywords) ? e.seo.serviceKeywords.slice(0, 8) : undefined,
             "address": {
               "@type": "PostalAddress",
               "streetAddress": e.merchant.address || '',
@@ -611,6 +615,20 @@ module.exports = async function handler(req, res) {
 
     // Fetch all active local/hybrid merchants once so we know exact city/county matches AND active hubs
     const merchants = await fetchMerchants();
+
+    // Redirect trailing 2-letter US state suffixes (e.g., /deals/lake-forest-ca -> /deals/lake-forest) when the base city/county exists
+    if (!COUNTY_MAP[cleanLoc] && !cleanLoc.endsWith('-county')) {
+      const hasExactCity = merchants.some(m => m.business_presence !== 'online' && slugify(m.city) === cleanLoc);
+      if (!hasExactCity && /-[a-z]{2}$/.test(cleanLoc)) {
+        const baseLoc = cleanLoc.replace(/-[a-z]{2}$/, '');
+        const baseMatches = Boolean(COUNTY_MAP[baseLoc]) || merchants.some(m => m.business_presence !== 'online' && slugify(m.city) === baseLoc);
+        if (baseMatches) {
+          res.writeHead(308, { Location: `https://www.perkfinity.net/deals/${baseLoc}` });
+          return res.end();
+        }
+      }
+    }
+
     const html = buildDealsPageHtml(cleanLoc, merchants);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
