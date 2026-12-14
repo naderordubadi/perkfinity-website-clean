@@ -202,11 +202,11 @@ function buildStorePageHtml(m, allMerchants) {
     `;
   }).join('');
 
-  // Rich Schema.org JSON-LD with exact @type (AutoRepair, NailSalon, DaySpa, Restaurant, OnlineStore, etc.),
-  // expanded search metadata (knowsAbout, WebPage keywords), areaServed, and FAQPage for Google & AI Search
-  const schemaSearchKeywords = Array.isArray(seo.allSearchKeywords) && seo.allSearchKeywords.length > 0
-    ? seo.allSearchKeywords
-    : seo.serviceKeywords;
+  // Rich Schema.org JSON-LD with exact @type (AutoRepair, HVACBusiness, NailSalon, DaySpa, Restaurant, OnlineStore, etc.),
+  // clean deduplicated knowsAbout entities (<=12), areaServed, and FAQPage for Google & AI Search
+  const schemaSearchKeywords = Array.isArray(seo.cleanEntityTopics) && seo.cleanEntityTopics.length > 0
+    ? seo.cleanEntityTopics
+    : (Array.isArray(seo.serviceKeywords) ? seo.serviceKeywords.slice(0, 10) : []);
   const primarySchemaNode = (isOnlineOnly && !hasCity)
     ? {
         "@type": seo.schemaType === 'LocalBusiness' ? 'OnlineStore' : seo.schemaType,
@@ -239,7 +239,7 @@ function buildStorePageHtml(m, allMerchants) {
         "telephone": phone || undefined,
         "priceRange": "$$",
         "servesCuisine": ['Restaurant', 'CafeOrCoffeeShop', 'Bakery', 'FastFoodRestaurant', 'FoodEstablishment', 'IceCreamShop'].includes(seo.schemaType)
-          ? seo.serviceKeywords.slice(0, 6)
+          ? schemaSearchKeywords.slice(0, 6)
           : undefined,
         "knowsAbout": schemaSearchKeywords,
         "areaServed": (hasCity && citySlug !== regionHub.slug)
@@ -389,7 +389,6 @@ function buildStorePageHtml(m, allMerchants) {
     "url": canonicalUrl,
     "name": seo.pageTitle,
     "description": seo.metaDescription,
-    "keywords": seo.metaKeywords,
     "about": { "@id": `${canonicalUrl}#business` },
     "isPartOf": {
       "@type": "WebSite",
@@ -416,7 +415,6 @@ function buildStorePageHtml(m, allMerchants) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(seo.pageTitle)}</title>
   <meta name="description" content="${escapeHtml(seo.metaDescription)}" />
-  <meta name="keywords" content="${escapeHtml(seo.metaKeywords)}" />
   <link rel="canonical" href="${canonicalUrl}" />
 
   <!-- OpenGraph -->
@@ -508,7 +506,9 @@ function buildStorePageHtml(m, allMerchants) {
     .store-logo-img { width: 100%; height: 100%; object-fit: contain; }
     .store-logo-placeholder { font-size: 24px; font-weight: 900; color: #5B3FA5; background: rgba(91,63,165,.08); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 
-    .store-title { margin: 0 0 6px; font-size: 28px; font-weight: 900; color: #0F172A; }
+    .store-title { margin: 0 0 6px; font-size: 28px; font-weight: 900; color: #0F172A; line-height: 1.18; }
+    .store-title-sub { display: block; font-size: 13.5px; font-weight: 600; color: #5B3FA5; margin-top: 4px; line-height: 1.35; }
+    .standard-title-sub { display: block; font-size: 12.5px; font-weight: 600; color: #5B3FA5; margin-top: 2px; line-height: 1.35; }
     .store-rating-badge { background: #FFF7ED; color: #EA580C; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
     .store-cat-badge { background: #F1F5F9; color: #475569; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 20px; }
 
@@ -635,7 +635,11 @@ function buildStorePageHtml(m, allMerchants) {
     /* Store Overview & Collapsed FAQ Accordion */
     .store-seo-details { max-width: 860px; margin: 44px auto 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px 28px; box-shadow: 0 2px 12px rgba(15,23,42,0.03); }
     .store-seo-overview-title { font-size: 17px; font-weight: 800; color: #0F172A; margin: 0 0 8px; }
-    .store-seo-overview-text { font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 20px; }
+    .store-seo-overview-text { font-size: 14px; color: #475569; line-height: 1.65; margin: 0 0 18px; }
+    .store-services-wrap { margin: 0 0 20px; }
+    .store-services-heading { font-size: 13px; font-weight: 800; color: #1E293B; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 10px; }
+    .store-services-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .store-service-chip { background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
     .store-faq-heading { font-size: 14.5px; font-weight: 800; color: #1E293B; margin: 0 0 12px; }
     .store-faq-list { display: flex; flex-direction: column; gap: 10px; }
     .store-faq-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; transition: border-color 0.15s ease; }
@@ -708,7 +712,7 @@ function buildStorePageHtml(m, allMerchants) {
                 : `<div class="store-logo-placeholder">${initials}</div>`}
             </div>
             <div>
-              <h1 class="store-title">${escapeHtml(bName)}</h1>
+              <h1 class="store-title">${escapeHtml(bName)}<span class="store-title-sub">${escapeHtml(seo.h1Subtitle)}</span></h1>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="store-cat-badge">🏪 ${escapeHtml(category)}</span>
                 ${m.rating_platform && m.rating_score ? `<span class="store-rating-badge">⭐ ${escapeHtml(m.rating_score)} ${escapeHtml(m.rating_platform)}</span>` : ''}
@@ -795,7 +799,7 @@ function buildStorePageHtml(m, allMerchants) {
               : `<div class="store-logo-placeholder" style="font-size:18px;">${initials}</div>`}
           </div>
           <div style="flex-grow:1;">
-            <h1 class="standard-brand-name">${escapeHtml(bName)}</h1>
+            <h1 class="standard-brand-name">${escapeHtml(bName)}<span class="standard-title-sub">${escapeHtml(seo.h1Subtitle)}</span></h1>
             <p class="standard-offer-text" id="live-perk-text">${escapeHtml(offer)}</p>
             <div class="standard-meta-row">
               <span>🏪 ${escapeHtml(category)}</span>
@@ -865,6 +869,14 @@ function buildStorePageHtml(m, allMerchants) {
     <section class="store-seo-details" id="store-seo-details">
       <h2 class="store-seo-overview-title">About ${escapeHtml(bName)} Deals &amp; Member Perks</h2>
       <p class="store-seo-overview-text">${escapeHtml(seoOverviewText)}</p>
+      ${Array.isArray(seo.cleanEntityTopics) && seo.cleanEntityTopics.length > 0 ? `
+        <div class="store-services-wrap">
+          <h3 class="store-services-heading">Services &amp; Specialties</h3>
+          <ul class="store-services-list">
+            ${seo.cleanEntityTopics.slice(0, 10).map(topic => `<li class="store-service-chip">${escapeHtml(topic)}</li>`).join('')}
+          </ul>
+        </div>
+      ` : ''}
       <h3 class="store-faq-heading">Frequently Asked Questions</h3>
       <div class="store-faq-list">
         ${faqItems.map(item => `

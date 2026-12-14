@@ -196,35 +196,13 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
     groups[heading].push(item);
   });
 
-  const distinctNiches = [...new Set(enriched.map(e => e.seo.primaryNiche.split(/[,&]/)[0].trim()))].slice(0, 6);
-  const nicheSummary = distinctNiches.length > 0
-    ? distinctNiches.join(', ')
-    : 'Auto Repair, Restaurants, Smoothies, Spa & Retail';
-
   const topMerchantsPreview = enriched
     .slice(0, 5)
     .map(e => `${e.merchant.business_name} (${e.seo.shortOffer} ${e.seo.primaryNiche.split(/[,&]/)[0].trim()})`)
     .join(', ');
 
-  const pageTitle = `${loc.name}, ${loc.state} Deals, Coupons & Local Discounts — ${nicheSummary} | Perkfinity`;
+  const pageTitle = `${loc.name}, ${loc.state} Local Deals & Store Coupons | Perkfinity`;
   const metaDescription = `Verified ${loc.name}, ${loc.state} deals, store coupons & local discounts: ${topMerchantsPreview || 'independent shops, restaurants, auto repair, spas & salons'}. Claim free on Perkfinity.`;
-
-  const locKeywords = [];
-  enriched.forEach(e => {
-    e.seo.serviceKeywords.slice(0, 3).forEach(kw => {
-      locKeywords.push(`${kw} in ${loc.name}`);
-      locKeywords.push(`${loc.name} ${kw}`);
-    });
-    locKeywords.push(`${e.merchant.business_name} ${loc.name} deals`);
-  });
-  locKeywords.push(`${loc.name} deals`, `${loc.name} coupons`, `${loc.name} local discounts`, 'Perkfinity');
-  const seenKw = new Set();
-  const dedupedKw = locKeywords.filter(k => {
-    const l = k.toLowerCase();
-    if (seenKw.has(l)) return false;
-    seenKw.add(l);
-    return true;
-  }).slice(0, 22).join(', ');
 
   const schemaGraph = {
     "@context": "https://schema.org",
@@ -254,7 +232,7 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
             "name": e.merchant.business_name,
             "url": `https://www.perkfinity.net/store/${e.slug}`,
             "description": e.seo.metaDescription,
-            "knowsAbout": Array.isArray(e.seo.serviceKeywords) ? e.seo.serviceKeywords.slice(0, 8) : undefined,
+            "knowsAbout": Array.isArray(e.seo.cleanEntityTopics) ? e.seo.cleanEntityTopics.slice(0, 8) : undefined,
             "address": {
               "@type": "PostalAddress",
               "streetAddress": e.merchant.address || '',
@@ -305,10 +283,7 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="description" content="${escapeHtml(metaDescription)}" />`
   );
-  html = html.replace(
-    /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="keywords" content="${escapeHtml(dedupedKw)}" />`
-  );
+  html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${canonicalUrl}" />`
@@ -439,6 +414,7 @@ function buildDirectoryPageHtml(allMerchants) {
     ]
   };
 
+  html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
@@ -533,6 +509,7 @@ function buildCodesPageHtml(onlineMerchants, localMerchants = []) {
     ]
   };
 
+  html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`

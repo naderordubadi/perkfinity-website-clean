@@ -764,6 +764,7 @@ function refineMatchedRule(rule, merchantText) {
       return {
         ...rule,
         primaryNiche: 'HVAC, Air Conditioning & Heating Service',
+        schemaType: 'HVACBusiness',
         keywords: [
           'HVAC & AC repair deals',
           'air conditioning tune-up coupons',
@@ -1214,6 +1215,176 @@ function fallbackRuleForCategory(rawCat) {
   };
 }
 
+function extractPrimaryTitleLabel(effectivePrimaryNiche, aiKeywords = [], matchedRule = {}, rawCat = '') {
+  if (matchedRule.id === 'local_business' && !effectivePrimaryNiche) return '';
+  if (matchedRule.id === 'local_perks_platform') return 'Local Perks';
+
+  let raw = String(effectivePrimaryNiche || '').trim();
+  // Take first primary clause before comma, pipe, or middle dot
+  let firstClause = raw.split(/[,|·]/)[0].trim();
+
+  // Preserve compound Pizza + Cafe / Italian when the broad headline lists them across commas
+  if (/^pizza$/i.test(firstClause) && /\bcafe\b/i.test(raw)) {
+    firstClause = 'Pizza & Cafe';
+  }
+
+  const normalizers = [
+    [/^heating\s*(?:&|and)\s*air\s*conditioning$/i, 'HVAC & AC Repair'],
+    [/^kitchen\s*(?:&|and)\s*bathroom\s*remodeling$/i, 'Kitchen & Bath'],
+    [/^botox$/i, 'Botox & Med Spa'],
+    [/^dermatology\s+clinic$/i, 'Dermatology'],
+    [/^stem\s+education\s+center$/i, 'STEM Tutoring'],
+    [/^business\s+technology\s+solutions$/i, 'Business IT & AI'],
+    [/^business\s+consulting.*$/i, 'Business Consulting'],
+    [/^mexican\s+and\s+italian\s+food\s+catering.*$/i, 'Catering & Food'],
+    [/^homemade\s+jam.*$/i, 'Artisan Jams'],
+    [/^hawaiian\s+shirts.*$/i, 'Hawaiian Shirts'],
+    [/^luxury\s+handbags.*$/i, 'Luxury Handbags'],
+    [/^chai\s*(?:&|and)\s*matcha.*$/i, 'Chai & Matcha'],
+    [/^fine\s+art\s+gallery.*$/i, 'Art Gallery'],
+    [/^graphic\s+design.*$/i, 'Graphic Design'],
+    [/^holistic\s+skincare.*$/i, 'Holistic Skincare'],
+    [/^periodontist.*$/i, 'Dental Implants'],
+    [/^med\s+spa.*$/i, 'Med Spa'],
+    [/^professional\s+home\s+organizers.*$/i, 'Home Organizing'],
+    [/^hair\s+salon\s*&\s*barbershop$/i, 'Hair Salon'],
+    [/^specialty\s+pizzas?$/i, 'Pizza'],
+    [/^complete\s+auto\s+repair$/i, 'Auto Repair'],
+    [/^tire\s+shop$/i, 'Tires & Wheels'],
+    [/^privacy-first\s+local\s+perks.*$/i, 'Local Perks']
+  ];
+
+  for (const [re, replacement] of normalizers) {
+    if (re.test(firstClause)) {
+      firstClause = replacement;
+      break;
+    }
+  }
+
+  // Fallback to first broad AI keyword if headline was generic Local Business
+  if (!firstClause || /^local\s+business$/i.test(firstClause)) {
+    const cleanAi = (aiKeywords[0] || '').trim();
+    firstClause = cleanAi || String(rawCat || '').split(/[,&/]/)[0].trim();
+  }
+
+  if (firstClause.length > 22) {
+    firstClause = firstClause.replace(/^(?:complete|professional|authentic|full-service|local)\s+/i, '').trim();
+  }
+  if (firstClause.length > 24 && /\s+(?:&|and)\s+/i.test(firstClause)) {
+    firstClause = firstClause.split(/\s+(?:&|and)\s+/i)[0].trim();
+  }
+  if (firstClause.length > 24) {
+    const cut = firstClause.slice(0, 24);
+    const sp = cut.lastIndexOf(' ');
+    firstClause = (sp >= 10 ? cut.slice(0, sp) : cut).trim();
+  }
+  return firstClause;
+}
+
+function buildCleanEntityTopics({ aiKeywords = [], extractedTerms = [], ruleKeywords = [] }) {
+  const topics = [];
+  const seen = new Set();
+  const pushTopic = (raw) => {
+    let clean = String(raw || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s+(?:deals?|offers?|perks?|coupons?|vouchers?|discounts?|specials?)$/i, '')
+      .trim();
+    if (!clean || clean.length < 3) return;
+    const low = clean.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low);
+    topics.push(clean);
+  };
+
+  aiKeywords.forEach(pushTopic);
+  extractedTerms.forEach(pushTopic);
+  ruleKeywords.forEach(pushTopic);
+  return topics.slice(0, 12);
+}
+
+function trimBrandForTitle(brand, maxChars) {
+  if (!brand || brand.length <= maxChars) return brand;
+  if (maxChars <= 6) return brand.slice(0, Math.max(1, maxChars)).trim();
+  const cut = brand.slice(0, maxChars);
+  const sp = cut.lastIndexOf(' ');
+  const trimmed = (sp >= 6 ? cut.slice(0, sp) : cut).replace(/[,\-&|:\s]+$/, '').trim();
+  return trimmed || cut.trim();
+}
+
+function stripDuplicateCityFromBrand(bName, city) {
+  let clean = String(bName || '').replace(/\s+/g, ' ').trim();
+  if (!city) return clean;
+  const escCity = city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const stripped = clean.replace(new RegExp(`\\s+(?:of|in|at)\\s+${escCity}$`, 'i'), '').trim();
+  return stripped.length >= 3 ? stripped : clean;
+}
+
+function buildOptimalStoreTitle({ bName, titleLabel, city, isOnlineOnlyNoCity }) {
+  const MAX_LEN = 68;
+  const cleanBrand = stripDuplicateCityFromBrand(bName, isOnlineOnlyNoCity ? '' : city);
+  const shortLabel = (titleLabel && /\s*(?:&|and)\s*/i.test(titleLabel))
+    ? titleLabel.split(/\s*(?:&|and)\s*/i)[0].trim()
+    : titleLabel;
+
+  if (isOnlineOnlyNoCity) {
+    if (titleLabel) {
+      const c1 = `${titleLabel} Promo Codes & Deals — ${cleanBrand}`;
+      if (c1.length <= MAX_LEN) return c1;
+      const c2 = `${shortLabel} Deals & Codes — ${cleanBrand}`;
+      if (c2.length <= MAX_LEN) return c2;
+      const c3 = `${shortLabel} Deals — ${cleanBrand}`;
+      if (c3.length <= MAX_LEN) return c3;
+      const prefix = `${shortLabel} Deals — `;
+      return prefix + trimBrandForTitle(cleanBrand, MAX_LEN - prefix.length);
+    }
+    const base = `${cleanBrand} Promo Codes & Deals`;
+    return `${base} | Perkfinity`.length <= MAX_LEN ? `${base} | Perkfinity` : trimBrandForTitle(base, MAX_LEN);
+  }
+
+  if (titleLabel) {
+    const c1 = `${titleLabel} Deals in ${city} — ${cleanBrand}`;
+    if (c1.length <= MAX_LEN) return c1;
+    const c2 = `${shortLabel} Deals in ${city} — ${cleanBrand}`;
+    if (c2.length <= MAX_LEN) return c2;
+    const prefix = `${shortLabel} Deals in ${city} — `;
+    if (MAX_LEN - prefix.length >= 8) {
+      return prefix + trimBrandForTitle(cleanBrand, MAX_LEN - prefix.length);
+    }
+    const shortPrefix = `${shortLabel} in ${city} — `;
+    return shortPrefix + trimBrandForTitle(cleanBrand, Math.max(8, MAX_LEN - shortPrefix.length));
+  }
+
+  const fbPrefix = `Local Deals in ${city} — `;
+  return `${fbPrefix}${cleanBrand}`.length <= MAX_LEN
+    ? `${fbPrefix}${cleanBrand}`
+    : fbPrefix + trimBrandForTitle(cleanBrand, Math.max(8, MAX_LEN - fbPrefix.length));
+}
+
+function buildH1Subtitle({ effectivePrimaryNiche, hasSpecificNiche, city, state, isOnlineOnlyNoCity }) {
+  if (isOnlineOnlyNoCity) {
+    return hasSpecificNiche
+      ? `${effectivePrimaryNiche} Promo Codes & Member Deals`
+      : 'Verified Brand Promo Codes & Member Perks';
+  }
+  if (!hasSpecificNiche) {
+    return `Verified Local Deals & Perks in ${city}, ${state}`;
+  }
+  let nicheText = String(effectivePrimaryNiche || '').trim();
+  if (nicheText.length > 58) {
+    const cut = nicheText.slice(0, 58);
+    const lastComma = cut.lastIndexOf(',');
+    const lastSpace = cut.lastIndexOf(' ');
+    if (lastComma >= 24) {
+      nicheText = cut.slice(0, lastComma).trim();
+    } else if (lastSpace >= 24) {
+      nicheText = cut.slice(0, lastSpace).trim();
+    } else {
+      nicheText = cut.trim();
+    }
+  }
+  return `${nicheText} Deals in ${city}, ${state}`;
+}
+
 function classifyMerchantSEO(m) {
   const bName = m.business_name || m.merchant_name || 'Local Business';
   const effectivePresence = m.business_presence || (!m.city && m.welcome_promo_code ? 'online' : '');
@@ -1432,30 +1603,44 @@ function classifyMerchantSEO(m) {
       return true;
     });
 
-  // Include verified sub-niche in <title> when classified (falls back cleanly for generic local_business)
+  // Option A (Service-First) 4-layer SEO: concise <=68 char <title>, aligned <h1> subtitle, and clean entity topics
   const hasSpecificNiche = (matchedRule.id !== 'local_business' || Boolean(aiHeadline)) && effectivePrimaryNiche;
-  const pageTitle = isOnlineOnlyNoCity
-    ? (hasSpecificNiche
-        ? `${bName} — ${effectivePrimaryNiche} Promo Codes, Deals & Perks (${shortOffer}) | Perkfinity`
-        : `${bName} — Deals, Offers, Perks, Coupons & Vouchers (${shortOffer}) | Perkfinity`)
-    : (hasSpecificNiche
-        ? `${bName} — ${effectivePrimaryNiche} Deals & Coupons in ${city}, ${state} (${shortOffer}) | Perkfinity`
-        : `${bName} — Deals, Offers, Perks, Coupons & Vouchers in ${city}, ${state} (${shortOffer}) | Perkfinity`);
+  const primaryTitleLabel = hasSpecificNiche
+    ? extractPrimaryTitleLabel(effectivePrimaryNiche, aiKeywords, matchedRule, rawCat)
+    : '';
+  const pageTitle = buildOptimalStoreTitle({
+    bName,
+    titleLabel: primaryTitleLabel,
+    city,
+    isOnlineOnlyNoCity
+  });
+  const h1Subtitle = buildH1Subtitle({
+    effectivePrimaryNiche,
+    hasSpecificNiche,
+    city,
+    state,
+    isOnlineOnlyNoCity
+  });
+  const cleanEntityTopics = buildCleanEntityTopics({
+    aiKeywords,
+    extractedTerms,
+    ruleKeywords: matchedRule.keywords
+  });
 
   const cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
   const baseMeta = isOnlineOnlyNoCity
-    ? `${offer} at ${bName}. Unlock verified ${bName} deals, offers, member perks, coupons, promo codes & vouchers on Perkfinity.`
-    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, offers, perks, coupons & vouchers on Perkfinity.`;
+    ? `${offer} at ${bName}. Unlock verified ${bName} deals, member perks & promo codes on Perkfinity.`
+    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals & member perks on Perkfinity.`;
   let metaDescription = `${baseMeta}${cleanDescSnippet}`;
-  if (metaDescription.length > 315) {
-    const cut = metaDescription.slice(0, 314);
-    const minBioSentIdx = baseMeta.length + 35;
+  if (metaDescription.length > 220) {
+    const cut = metaDescription.slice(0, 219);
+    const minBioSentIdx = baseMeta.length + 25;
     const lastSent = findLastRealSentenceEnd(cut, minBioSentIdx);
     if (lastSent >= minBioSentIdx) {
       metaDescription = cut.slice(0, lastSent + 1).trim();
     } else {
       const sp = cut.lastIndexOf(' ');
-      const cleaned = cleanFallbackWordCut(sp > baseMeta.length + 25 ? cut.slice(0, sp) : cut);
+      const cleaned = cleanFallbackWordCut(sp > baseMeta.length + 20 ? cut.slice(0, sp) : cut);
       metaDescription = (cleaned.length > baseMeta.length ? cleaned : baseMeta.replace(/\.$/, '')) + '.';
     }
   }
@@ -1463,6 +1648,8 @@ function classifyMerchantSEO(m) {
   return {
     nicheId: matchedRule.id,
     primaryNiche: effectivePrimaryNiche,
+    primaryTitleLabel,
+    h1Subtitle,
     categoryHeading: matchedRule.categoryHeading,
     schemaType: matchedRule.schemaType,
     shortOffer,
@@ -1470,6 +1657,7 @@ function classifyMerchantSEO(m) {
     metaDescription,
     metaKeywords: allSearchKeywords.slice(0, 95).join(', '),
     allSearchKeywords: allSearchKeywords.slice(0, 95),
+    cleanEntityTopics,
     serviceKeywords,
     dynamicTerms
   };
