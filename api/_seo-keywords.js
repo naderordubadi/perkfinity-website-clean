@@ -1629,8 +1629,8 @@ function classifyMerchantSEO(m) {
 
   const cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
   const baseMeta = isOnlineOnlyNoCity
-    ? `${offer} at ${bName}. Unlock verified ${bName} deals, member perks & promo codes on Perkfinity.`
-    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals & member perks on Perkfinity.`;
+    ? `${offer} at ${bName}. Unlock verified ${bName} promo codes, special offers & member discounts on Perkfinity.`
+    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, special offers & discounts on Perkfinity.`;
   let metaDescription = `${baseMeta}${cleanDescSnippet}`;
   if (metaDescription.length > 220) {
     const cut = metaDescription.slice(0, 219);

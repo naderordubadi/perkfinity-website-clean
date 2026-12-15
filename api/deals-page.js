@@ -201,8 +201,8 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
     .map(e => `${e.merchant.business_name} (${e.seo.shortOffer} ${e.seo.primaryNiche.split(/[,&]/)[0].trim()})`)
     .join(', ');
 
-  const pageTitle = `${loc.name}, ${loc.state} Local Deals & Store Coupons | Perkfinity`;
-  const metaDescription = `Verified ${loc.name}, ${loc.state} deals, store coupons & local discounts: ${topMerchantsPreview || 'independent shops, restaurants, auto repair, spas & salons'}. Claim free on Perkfinity.`;
+  const pageTitle = `${loc.name}, ${loc.state} Local Deals, Offers & Coupons | Perkfinity`;
+  const metaDescription = `Verified ${loc.name}, ${loc.state} deals, special offers, coupons & local discounts: ${topMerchantsPreview || 'independent shops, restaurants, auto repair, spas & salons'}. Claim free on Perkfinity.`;
 
   const schemaGraph = {
     "@context": "https://schema.org",
@@ -221,7 +221,7 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
       },
       {
         "@type": "ItemList",
-        "name": `Verified Local Deals & Coupons in ${loc.name}, ${loc.state}`,
+        "name": `Verified Local Deals, Specials & Offers in ${loc.name}, ${loc.state}`,
         "url": canonicalUrl,
         "numberOfItems": enriched.length,
         "itemListElement": enriched.map((e, idx) => ({
@@ -256,7 +256,7 @@ function buildDealsPageHtml(rawLocSlug, allMerchants) {
     const lis = items.map(({ merchant: m, seo, slug }) => {
       const mCity = m.city || loc.name;
       const mOffer = m.welcome_offer_text || 'Exclusive Member Perk';
-      return `<li><a href="/store/${slug}"><strong>${escapeHtml(m.business_name)} (${escapeHtml(mCity)}) — ${escapeHtml(seo.primaryNiche)} Deals &amp; Coupons</strong></a>: ${escapeHtml(mOffer)} — <em>${escapeHtml(seo.serviceKeywords.slice(0, 5).join(', '))} in ${escapeHtml(mCity)}, ${escapeHtml(m.state || 'CA')}</em></li>`;
+      return `<li><a href="/store/${slug}"><strong>${escapeHtml(m.business_name)} (${escapeHtml(mCity)}) — ${escapeHtml(seo.primaryNiche)} Deals, Specials &amp; Offers</strong></a>: ${escapeHtml(mOffer)} — <em>${escapeHtml(seo.serviceKeywords.slice(0, 5).join(', '))} in ${escapeHtml(mCity)}, ${escapeHtml(m.state || 'CA')}</em></li>`;
     }).join('\n          ');
     return `
         <h3 style="margin-top:16px;">${escapeHtml(heading)} in ${escapeHtml(loc.name)}, ${escapeHtml(loc.state)}</h3>
