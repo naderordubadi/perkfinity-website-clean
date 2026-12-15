@@ -220,47 +220,47 @@
       flex-shrink: 0;
       scroll-snap-align: start;
     }
-    .carousel-item::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
-      pointer-events: none;
-      z-index: 1;
-    }
     .carousel-item-content {
       position: absolute;
-      bottom: 24px;
-      left: 24px;
-      right: 24px;
+      bottom: 20px;
+      left: 20px;
+      right: auto;
+      max-width: calc(100% - 40px);
       z-index: 2;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       text-align: left;
+      padding: 12px 20px 12px 12px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     .carousel-item-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
       object-fit: contain;
       background: var(--cream);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
       flex-shrink: 0;
     }
     .carousel-item-name {
       font-weight: 900;
-      font-size: 24px;
+      font-size: 21px;
       line-height: 1.2;
       color: #fff;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
     }
     .carousel-item-offer {
-      font-size: 16px;
-      color: rgba(255,255,255,0.9);
-      margin-top: 4px;
+      font-size: 14.5px;
+      color: rgba(255,255,255,0.92);
+      margin-top: 3px;
       font-weight: 700;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
     }
     .carousel-item-sponsor-badge {
       position: absolute;
@@ -304,6 +304,43 @@
     }
     .carousel-nav-left { left: 16px; }
     .carousel-nav-right { right: 16px; }
+    @media (max-width: 640px) {
+      .carousel-item-content {
+        bottom: 14px;
+        left: 14px;
+        max-width: calc(100% - 28px);
+        gap: 10px;
+        padding: 10px 14px 10px 10px;
+        border-radius: 14px;
+      }
+      .carousel-item-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+      }
+      .carousel-item-name {
+        font-size: 16px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .carousel-item-offer {
+        font-size: 12.5px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .carousel-nav-btn {
+        top: 38%;
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+      }
+      .carousel-nav-left { left: 10px; }
+      .carousel-nav-right { right: 10px; }
+    }
 
     /* ── Grid ── */
     .brands-grid {
