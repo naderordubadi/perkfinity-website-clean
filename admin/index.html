@@ -11739,8 +11739,8 @@
           </div>
         </div>
         <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div style="font-size:13px;font-weight:800;color:#1a1a2e;">💰 Compensation Rule</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="font-size:13px;font-weight:800;color:#1a1a2e;">📋 Agreement Terms</div>
             ${c.ica_status === 'signed'
               ? (() => {
                   const pendingAm = (c.amendments || []).find(a => a.status === 'pending_rep');
@@ -11748,10 +11748,10 @@
                     ? `<span style="padding:5px 10px;border-radius:7px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:700;border:1px solid #fde68a;">⏳ Amendment #${pendingAm.amendment_number} Pending Rep Signature</span>`
                     : `<button onclick="openCreateAmendmentModal()" style="padding:5px 12px;border-radius:7px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b3fa5;font-size:12px;font-weight:700;cursor:pointer;">📝 Amend Terms</button>`;
                 })()
-              : `<button onclick="openEditCompModal('${c.id}','${rule.commission_rate||0.25}',${isOngoing ? 'null' : rule.commission_duration_months},'${rule.retainer_cents||0}','${rule.signup_bonus_cents||0}')" style="padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:none;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">✏️ Edit</button>`
+              : `<button onclick="openEditCompModal('${c.id}','${rule.commission_rate||0.25}',${isOngoing ? 'null' : rule.commission_duration_months},'${rule.retainer_cents||0}','${rule.signup_bonus_cents||0}')" style="padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:#fff;color:#1a1a2e;font-size:12px;font-weight:700;cursor:pointer;">✏️ Edit Compensation</button>`
             }
           </div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
             <div style="flex:1;min-width:110px;text-align:center;background:#5b3fa508;border:1px solid #5b3fa520;border-radius:10px;padding:12px;">
               <div style="font-size:22px;font-weight:900;color:#5b3fa5;">${rate}</div>
               <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:3px;">RATE</div>
@@ -11769,13 +11769,24 @@
               <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:3px;">FAST-START / STORE</div>
             </div>
           </div>
+          <div style="border-top:1px solid #e2e8f0;padding-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="font-size:12px;font-weight:800;color:#475569;">🗺️ Territory</div>
+              ${c.ica_status !== 'signed'
+                ? `<div style="display:flex;gap:8px;">
+                    <button onclick="openAssignTerritoryModal('${c.id}')" style="padding:4px 10px;border-radius:7px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer;">${c.territory?'🔄 Reassign':'+ Assign Exclusive Territory'}</button>
+                    ${c.territory?`<button onclick="revokeTerritory('${c.id}')" style="padding:4px 10px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;">✕ Revoke</button>`:''}
+                  </div>`
+                : ''}
+            </div>
+            ${c.territory
+              ? `<div style="font-weight:700;font-size:13px;color:#1a1a2e;">${escapeHtml(c.territory.label)}</div><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">${(c.territory.zip_codes||[]).map(z=>`<span style="padding:2px 8px;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;font-family:monospace;">${escapeHtml(z)}</span>`).join('')}</div><div style="margin-top:8px;font-size:11px;color:#64748b;">Assigned ${c.territory.assigned_at?new Date(c.territory.assigned_at).toLocaleDateString():''}</div>`
+              : '<div style="color:#475569;font-size:13px;background:#f1f5f9;padding:10px 12px;border-radius:8px;">🌐 <strong>Open Territory (Non-Exclusive):</strong> Rep can onboard merchants anywhere without ZIP locks.</div>'}
+          </div>
         </div>
         <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div style="font-size:13px;font-weight:800;color:#1a1a2e;">📜 Agreements &amp; Amendments</div>
-            ${c.ica_status === 'signed' && !(c.amendments || []).some(a => a.status === 'pending_rep')
-              ? `<button onclick="openCreateAmendmentModal()" style="padding:5px 12px;border-radius:7px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b3fa5;font-size:12px;font-weight:700;cursor:pointer;">+ New Amendment</button>`
-              : ''}
           </div>
           ${(() => {
             const fmtUsdCents = cents => '$' + ((Number(cents) || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (Number(cents) || 0) % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
@@ -11829,18 +11840,6 @@
             }).join('');
             return origHtml + (amList || '<div style="font-size:12px;color:#94a3b8;padding:4px 2px;">No amendments issued yet.</div>');
           })()}
-        </div>
-        <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div style="font-size:13px;font-weight:800;color:#1a1a2e;">🗺️ Territory</div>
-            <div style="display:flex;gap:8px;">
-              <button onclick="openAssignTerritoryModal('${c.id}')" style="padding:5px 12px;border-radius:7px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;cursor:pointer;">${c.territory?'🔄 Reassign':'+ Assign Exclusive Territory'}</button>
-              ${c.territory?`<button onclick="revokeTerritory('${c.id}')" style="padding:5px 12px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;">✕ Revoke</button>`:''}
-            </div>
-          </div>
-          ${c.territory
-            ? `<div style="font-weight:700;font-size:13px;">${c.territory.label}</div><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">${(c.territory.zip_codes||[]).map(z=>`<span style="padding:2px 8px;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;font-family:monospace;">${z}</span>`).join('')}</div><div style="margin-top:8px;font-size:11px;color:#94a3b8;">Assigned ${c.territory.assigned_at?new Date(c.territory.assigned_at).toLocaleDateString():''}</div>`
-            : '<div style="color:#64748b;font-size:13px;background:#f1f5f9;padding:10px 12px;border-radius:8px;">🌐 <strong>Open Territory (Non-Exclusive):</strong> Rep can onboard merchants anywhere without ZIP locks.</div>'}
         </div>
         ${(()=>{
           if (!c.territory) {
