@@ -11741,7 +11741,15 @@
         <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div style="font-size:13px;font-weight:800;color:#1a1a2e;">💰 Compensation Rule</div>
-            <button onclick="openEditCompModal('${c.id}','${rule.commission_rate||0.25}',${isOngoing ? 'null' : rule.commission_duration_months},'${rule.retainer_cents||0}','${rule.signup_bonus_cents||0}')" style="padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:none;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">✏️ Edit</button>
+            ${c.ica_status === 'signed'
+              ? (() => {
+                  const pendingAm = (c.amendments || []).find(a => a.status === 'pending_rep');
+                  return pendingAm
+                    ? `<span style="padding:5px 10px;border-radius:7px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:700;border:1px solid #fde68a;">⏳ Amendment #${pendingAm.amendment_number} Pending Rep Signature</span>`
+                    : `<button onclick="openCreateAmendmentModal()" style="padding:5px 12px;border-radius:7px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b3fa5;font-size:12px;font-weight:700;cursor:pointer;">📝 Amend Terms</button>`;
+                })()
+              : `<button onclick="openEditCompModal('${c.id}','${rule.commission_rate||0.25}',${isOngoing ? 'null' : rule.commission_duration_months},'${rule.retainer_cents||0}','${rule.signup_bonus_cents||0}')" style="padding:5px 12px;border-radius:7px;border:1px solid var(--border);background:none;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;">✏️ Edit</button>`
+            }
           </div>
           <div style="display:flex;gap:14px;flex-wrap:wrap;">
             <div style="flex:1;min-width:110px;text-align:center;background:#5b3fa508;border:1px solid #5b3fa520;border-radius:10px;padding:12px;">
@@ -11761,6 +11769,61 @@
               <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:3px;">FAST-START / STORE</div>
             </div>
           </div>
+        </div>
+        <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-size:13px;font-weight:800;color:#1a1a2e;">📜 Agreements &amp; Amendments</div>
+            ${c.ica_status === 'signed' && !(c.amendments || []).some(a => a.status === 'pending_rep')
+              ? `<button onclick="openCreateAmendmentModal()" style="padding:5px 12px;border-radius:7px;border:1px solid #c4b5fd;background:#f5f3ff;color:#5b3fa5;font-size:12px;font-weight:700;cursor:pointer;">+ New Amendment</button>`
+              : ''}
+          </div>
+          ${(() => {
+            const fmtUsdCents = cents => '$' + ((Number(cents) || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (Number(cents) || 0) % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+            const fmtRateVal = r => (Math.round((Number(r) || 0.25) * 10000) / 100) + '%';
+            const fmtDurVal = m => (m === null || m === undefined) ? 'Ongoing' : (m + ' mo');
+            const origDate = c.ica_signed_at ? new Date(c.ica_signed_at).toLocaleDateString() : (c.created_at ? new Date(c.created_at).toLocaleDateString() : '—');
+            const origHtml = `
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:#1a1a2e;">Original Independent Contractor Agreement <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${c.ica_status==='signed'?'#dcfce7':'#f1f5f9'};color:${c.ica_status==='signed'?'#166534':'#64748b'};">${c.ica_status==='signed'?'SIGNED &amp; FROZEN':icaLabel.toUpperCase()}</span></div>
+                  <div style="font-size:12px;color:#64748b;margin-top:3px;">${c.ica_status==='signed' ? `Signed ${origDate} • Rep: ${escapeHtml(c.ica_signature_name || c.full_name)} • Company: ${escapeHtml(c.ica_company_signatory || 'Nader Ordubadi')}` : 'Original terms remain editable until signed.'}</div>
+                </div>
+                ${c.ica_status==='signed' || c.ica_status==='sent' ? `<button onclick="openAdminICAPDF('${c.id}')" style="padding:5px 11px;border-radius:7px;border:1px solid #d8b4fe;background:#faf5ff;color:#7e22ce;font-size:11px;font-weight:700;cursor:pointer;">📄 View Original PDF</button>` : ''}
+              </div>
+            `;
+            const amList = (c.amendments || []).map(am => {
+              const stCfg = am.status === 'signed'
+                ? { bg: '#dcfce7', fg: '#166534', label: 'SIGNED ' + (am.rep_signed_at ? new Date(am.rep_signed_at).toLocaleDateString() : '') }
+                : am.status === 'voided'
+                ? { bg: '#f1f5f9', fg: '#64748b', label: 'VOIDED' }
+                : { bg: '#fef3c7', fg: '#b45309', label: 'AWAITING REP SIGNATURE' };
+              const diffParts = [
+                'Rate: ' + fmtRateVal(am.prev_commission_rate) + ' → ' + fmtRateVal(am.new_commission_rate),
+                'Duration: ' + fmtDurVal(am.prev_duration_months) + ' → ' + fmtDurVal(am.new_duration_months),
+                'Retainer: ' + fmtUsdCents(am.prev_retainer_cents) + ' → ' + fmtUsdCents(am.new_retainer_cents),
+                'Bonus: ' + fmtUsdCents(am.prev_signup_bonus_cents) + ' → ' + fmtUsdCents(am.new_signup_bonus_cents)
+              ];
+              return `
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;">
+                  <div style="flex:1;min-width:240px;">
+                    <div style="font-size:13px;font-weight:800;color:#1a1a2e;">Amendment #${am.amendment_number} <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${stCfg.bg};color:${stCfg.fg};">${stCfg.label}</span></div>
+                    <div style="font-size:12px;color:#475569;margin-top:4px;">${diffParts.join(' &nbsp;•&nbsp; ')}</div>
+                    <div style="font-size:11px;color:#64748b;margin-top:3px;">
+                      Admin: ${escapeHtml(am.admin_signatory)} (${am.admin_signed_at ? new Date(am.admin_signed_at).toLocaleDateString() : ''})
+                      ${am.rep_signature_name ? ` &nbsp;•&nbsp; Rep: ${escapeHtml(am.rep_signature_name)}` : ''}
+                      &nbsp;•&nbsp; ${am.apply_to_existing_merchants ? 'Applies to existing &amp; new merchants' : 'New merchants only'}
+                    </div>
+                    ${am.notes ? `<div style="font-size:11px;color:#64748b;font-style:italic;margin-top:3px;">Note: ${escapeHtml(am.notes)}</div>` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button onclick="openAdminAmendmentPDF('${c.id}','${am.id}')" style="padding:5px 11px;border-radius:7px;border:1px solid #d8b4fe;background:#faf5ff;color:#7e22ce;font-size:11px;font-weight:700;cursor:pointer;">📄 View PDF</button>
+                    ${am.status === 'pending_rep' ? `<button onclick="voidContractorAmendment('${c.id}','${am.id}',${am.amendment_number})" style="padding:5px 10px;border-radius:7px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;">🚫 Void</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+            return origHtml + (amList || '<div style="font-size:12px;color:#94a3b8;padding:4px 2px;">No amendments issued yet.</div>');
+          })()}
         </div>
         <div style="background:#f8fafc;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -12002,6 +12065,44 @@
         window.open(url, '_blank');
       } catch(e) {
         showToast('⚠️ Could not generate PDF.');
+      }
+    }
+
+    async function openAdminAmendmentPDF(contractorId, amendId) {
+      const token = sessionStorage.getItem('perkfinity_admin_token');
+      showToast('Generating Amendment PDF...');
+      try {
+        const res = await fetch(API_BASE + '/admin/contractors/' + contractorId + '/amendments/' + amendId + '/pdf', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Failed to load PDF');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      } catch(e) {
+        showToast('⚠️ Could not generate Amendment PDF.');
+      }
+    }
+
+    async function voidContractorAmendment(contractorId, amendId, num) {
+      const reason = prompt(`Void Amendment #${num}? (Optional reason — note: this only cancels pending unsigned amendments.)`, '');
+      if (reason === null) return;
+      const token = sessionStorage.getItem('perkfinity_admin_token');
+      try {
+        const res = await fetch(API_BASE + '/admin/contractors/' + contractorId + '/amendments/' + amendId + '/void', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ void_reason: reason.trim() || null })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`✅ Amendment #${num} voided.`);
+          openContractorDetail(contractorId);
+        } else {
+          showToast('⚠️ ' + (json.error || 'Failed to void amendment.'));
+        }
+      } catch(e) {
+        showToast('⚠️ Connection error.');
       }
     }
 
@@ -12476,6 +12577,154 @@
         } else { document.getElementById('ec-err').textContent = json.error||'Failed.'; document.getElementById('ec-err').style.display = 'block'; }
       } catch(e) { document.getElementById('ec-err').textContent = 'Connection error.'; document.getElementById('ec-err').style.display = 'block'; }
       finally { btn.disabled = false; btn.textContent = 'Save'; }
+    }
+
+    // ── Create & E-Sign ICA Amendment Modal ─────────────────────────
+    function openCreateAmendmentModal() {
+      const c = window._currentContractorDetail;
+      if (!c) return;
+      const curRate = Math.round((parseFloat(c.commission_rate || 0.25)) * 100);
+      const isOngoing = c.commission_duration_months === null || c.commission_duration_months === undefined || c.commission_duration_months === '';
+      const curDur = isOngoing ? 12 : (parseInt(c.commission_duration_months, 10) || 12);
+      const curRetDollars = (parseInt(c.retainer_cents, 10) || 0) / 100;
+      const curBonusDollars = (parseInt(c.signup_bonus_cents, 10) || 0) / 100;
+      const hasBonus = curBonusDollars > 0;
+      const nextNum = ((c.amendments || []).reduce((mx, a) => Math.max(mx, Number(a.amendment_number) || 0), 0)) + 1;
+
+      const existing = document.getElementById('create-amendment-overlay');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.id = 'create-amendment-overlay';
+      el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10006;display:flex;align-items:center;justify-content:center;padding:16px;';
+      el.innerHTML = `
+        <div style="width:520px;max-width:100%;max-height:92vh;overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);padding:26px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div style="font-size:18px;font-weight:800;color:#1a1a2e;">📝 Draft &amp; E-Sign Amendment #${nextNum}</div>
+            <button onclick="document.getElementById('create-amendment-overlay').remove()" style="background:none;border:none;font-size:22px;color:#94a3b8;cursor:pointer;">&times;</button>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#475569;">
+            <strong>Contractor:</strong> ${escapeHtml(c.full_name)} (${escapeHtml(c.email)})<br/>
+            <strong>Current Active Terms:</strong> ${curRate}% rate • ${isOngoing ? 'Ongoing' : curDur + ' mo'} • $${curRetDollars}/mo retainer • $${curBonusDollars} sign-up bonus
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label class="form-label" style="color:#475569;">New Rate % (1–50)</label>
+              <input type="number" class="form-input" id="am-rate" value="${curRate}" min="1" max="50" step="1" style="color:#1a1a2e;background:#f8fafc;border-color:#e2e8f0;"/>
+            </div>
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label class="form-label" style="color:#475569;margin-bottom:0;">New Duration (mo)</label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#5b3fa5;cursor:pointer;">
+                  <input type="checkbox" id="am-ongoing" ${isOngoing ? 'checked' : ''} onchange="document.getElementById('am-dur-wrap').style.display=this.checked?'none':'block';document.getElementById('am-ongoing-badge').style.display=this.checked?'block':'none';"/> Ongoing
+                </label>
+              </div>
+              <div id="am-dur-wrap" style="display:${isOngoing ? 'none' : 'block'};">
+                <input type="number" class="form-input" id="am-duration" value="${curDur}" min="1" step="1" style="color:#1a1a2e;background:#f8fafc;border-color:#e2e8f0;"/>
+              </div>
+              <div id="am-ongoing-badge" style="display:${isOngoing ? 'block' : 'none'};padding:8px 10px;background:#f3e8ff;color:#6b21a8;border-radius:6px;font-size:12px;font-weight:700;text-align:center;">♾️ Ongoing</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label class="form-label" style="color:#475569;">New Monthly Retainer $</label>
+              <input type="number" class="form-input" id="am-retainer" value="${curRetDollars}" min="0" step="1" style="color:#1a1a2e;background:#f8fafc;border-color:#e2e8f0;"/>
+            </div>
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label class="form-label" style="color:#475569;margin-bottom:0;">Sign-Up Bonus $/store</label>
+                <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#5b3fa5;cursor:pointer;">
+                  <input type="checkbox" id="am-has-bonus" ${hasBonus ? 'checked' : ''} onchange="document.getElementById('am-bonus-wrap').style.display=this.checked?'block':'none';"/> Enable
+                </label>
+              </div>
+              <div id="am-bonus-wrap" style="display:${hasBonus ? 'block' : 'none'};">
+                <input type="number" class="form-input" id="am-bonus" value="${hasBonus ? curBonusDollars : 50}" min="1" step="5" style="color:#1a1a2e;background:#f8fafc;border-color:#e2e8f0;"/>
+              </div>
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:8px 0 12px;cursor:pointer;font-size:12px;color:#334155;">
+            <input type="checkbox" id="am-apply-existing" style="margin-top:2px;"/>
+            <span><strong>Apply new duration to existing attributed active merchants</strong><br/><span style="color:#64748b;">Recalculates commission end dates for previously signed active merchants. Leave unchecked to apply only to future merchants.</span></span>
+          </label>
+
+          <div class="form-group">
+            <label class="form-label" style="color:#475569;">Amendment Notes (Optional — shown on Amendment PDF)</label>
+            <textarea class="form-input" id="am-notes" rows="2" placeholder="e.g., Extending commission term to 24 months and adding $50 per-merchant fast-start bonus." style="color:#1a1a2e;background:#f8fafc;border-color:#e2e8f0;resize:vertical;"></textarea>
+          </div>
+
+          <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:800;color:#4c1d95;margin-bottom:8px;">✍️ Company Electronic Signature (Required)</div>
+            <input type="text" class="form-input" id="am-admin-sig" value="${escapeHtml(c.ica_company_signatory || 'Nader Ordubadi')}" placeholder="Authorized Signatory Full Name" style="color:#1a1a2e;background:#fff;border-color:#c4b5fd;margin-bottom:8px;"/>
+            <label style="display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:#4c1d95;cursor:pointer;">
+              <input type="checkbox" id="am-admin-consent" style="margin-top:2px;"/>
+              <span>I electronically sign Amendment #${nextNum} on behalf of Perkfinity and authorize emailing it to ${escapeHtml(c.full_name)} for counter-signature.</span>
+            </label>
+          </div>
+
+          <div id="am-err" style="color:#ef4444;font-size:12.5px;margin-bottom:10px;display:none;font-weight:600;"></div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="document.getElementById('create-amendment-overlay').remove()" class="toolbar-btn" style="padding:10px 18px;">Cancel</button>
+            <button onclick="submitCreateAmendment('${c.id}')" class="toolbar-btn primary" style="padding:10px 20px;" id="am-save-btn">✍️ Sign &amp; Send to Rep</button>
+          </div>
+        </div>
+      `;
+      el.onclick = e => { if (e.target === el) el.remove(); };
+      document.body.appendChild(el);
+    }
+
+    async function submitCreateAmendment(contractorId) {
+      const rate = parseFloat(document.getElementById('am-rate').value);
+      const isOngoing = document.getElementById('am-ongoing').checked;
+      const duration = isOngoing ? null : parseInt(document.getElementById('am-duration').value, 10);
+      const retainer = parseFloat(document.getElementById('am-retainer').value) || 0;
+      const hasBonus = document.getElementById('am-has-bonus').checked;
+      const signupBonus = hasBonus ? (parseFloat(document.getElementById('am-bonus').value) || 0) : 0;
+      const applyExisting = document.getElementById('am-apply-existing').checked;
+      const notes = document.getElementById('am-notes').value.trim();
+      const adminSig = document.getElementById('am-admin-sig').value.trim();
+      const consent = document.getElementById('am-admin-consent').checked;
+      const errEl = document.getElementById('am-err');
+      errEl.style.display = 'none';
+
+      if (isNaN(rate) || rate < 1 || rate > 50) { errEl.textContent = 'Commission rate must be between 1% and 50%.'; errEl.style.display = 'block'; return; }
+      if (!isOngoing && (isNaN(duration) || duration < 1)) { errEl.textContent = 'Please enter a valid duration (minimum 1 month) or check Ongoing.'; errEl.style.display = 'block'; return; }
+      if (!adminSig) { errEl.textContent = 'Authorized signatory full name is required.'; errEl.style.display = 'block'; return; }
+      if (!consent) { errEl.textContent = 'Please check the electronic signature consent box.'; errEl.style.display = 'block'; return; }
+
+      const btn = document.getElementById('am-save-btn');
+      btn.disabled = true; btn.textContent = 'Signing & Sending…';
+      const token = sessionStorage.getItem('perkfinity_admin_token');
+      try {
+        const res = await fetch(API_BASE + '/admin/contractors/' + contractorId + '/amendments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({
+            commission_rate: rate / 100,
+            commission_duration_months: isOngoing ? null : duration,
+            retainer_cents: Math.round(retainer * 100),
+            signup_bonus_cents: Math.round(signupBonus * 100),
+            apply_to_existing_merchants: applyExisting,
+            notes: notes || null,
+            admin_signatory: adminSig
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          document.getElementById('create-amendment-overlay').remove();
+          showToast('✅ ' + (json.message || 'Amendment created & sent!'));
+          openContractorDetail(contractorId);
+        } else {
+          errEl.textContent = json.error || 'Failed to create amendment.';
+          errEl.style.display = 'block';
+        }
+      } catch(e) {
+        errEl.textContent = 'Connection error. Please try again.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = '✍️ Sign & Send to Rep';
+      }
     }
 
     function openEditContractorProfileModal() {

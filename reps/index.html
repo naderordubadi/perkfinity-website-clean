@@ -217,7 +217,7 @@
   <div id="ica-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:11000;align-items:center;justify-content:center;">
     <div style="background:#fff;border-radius:12px;width:95%;max-width:900px;height:90%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px rgba(0,0,0,0.5);">
       <div style="padding:16px 24px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;background:#f8fafc;">
-        <h2 style="margin:0;font-size:18px;font-weight:800;color:#1e293b;font-family:'Inter',sans-serif;">Independent Contractor Agreement</h2>
+        <h2 id="ica-modal-title" style="margin:0;font-size:18px;font-weight:800;color:#1e293b;font-family:'Inter',sans-serif;">Independent Contractor Agreement</h2>
         <button onclick="document.getElementById('ica-modal').style.display='none'" style="background:none;border:none;font-size:24px;color:#94a3b8;cursor:pointer;">&times;</button>
       </div>
       <div style="flex:1;background:#e2e8f0;position:relative;">
@@ -252,6 +252,7 @@
       <h1 id="welcome-heading">Welcome back</h1>
       <p id="welcome-sub">Here's your performance overview.</p>
     </div>
+    <div id="pending-amendment-banner" style="display:none;margin-bottom:20px;"></div>
 
     <!-- KPI Row -->
     <div class="kpi-grid" id="kpi-grid">
@@ -1000,13 +1001,70 @@
       const ICA_STATUS = { not_sent: { label: 'Not Sent', color: '#ef4444', bg: '#450a0a' }, sent: { label: 'Sent — Awaiting Signature', color: '#f59e0b', bg: '#451a03' }, signed: { label: 'Signed ✅', color: '#22c55e', bg: '#052e16' } };
       const stripeSt = STRIPE_STATUS[profile.stripe_onboarding_status] || { label: profile.stripe_onboarding_status || 'Unknown', color: '#94a3b8', bg: '#1e293b' };
       const ica = ICA_STATUS[profile.ica_status] || { label: profile.ica_status || 'Unknown', color: '#94a3b8', bg: '#1e293b' };
-      
+      const amendments = Array.isArray(profile.amendments) ? profile.amendments : [];
+      const fmtRateStr = r => (Math.round((Number(r) || 0.25) * 10000) / 100) + '%';
+      const fmtDurStr = m => (m === null || m === undefined) ? 'Ongoing' : (m + ' mo');
+      const fmtUsdCentsStr = c => '$' + ((Number(c) || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (Number(c) || 0) % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+
+      const pendingAm = amendments.find(a => a.status === 'pending_rep');
+      const bannerEl = document.getElementById('pending-amendment-banner');
+      if (bannerEl) {
+        if (pendingAm) {
+          bannerEl.style.display = 'block';
+          bannerEl.innerHTML = `
+            <div style="background:linear-gradient(135deg,#2e1065,#1e1b4b);border:1px solid #8b5cf6;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 25px rgba(91,63,165,0.22);">
+              <div style="flex:1;min-width:240px;">
+                <div style="font-size:15px;font-weight:800;color:#f8fafc;">📝 Compensation Amendment #${pendingAm.amendment_number} Ready for Your Signature</div>
+                <div style="font-size:13px;color:#cbd5e1;margin-top:5px;">
+                  Rate: <strong>${fmtRateStr(pendingAm.prev_commission_rate)} → ${fmtRateStr(pendingAm.new_commission_rate)}</strong> &nbsp;•&nbsp;
+                  Term: <strong>${fmtDurStr(pendingAm.prev_duration_months)} → ${fmtDurStr(pendingAm.new_duration_months)}</strong> &nbsp;•&nbsp;
+                  Retainer: <strong>${fmtUsdCentsStr(pendingAm.prev_retainer_cents)} → ${fmtUsdCentsStr(pendingAm.new_retainer_cents)}</strong> &nbsp;•&nbsp;
+                  Sign-Up Bonus: <strong>${fmtUsdCentsStr(pendingAm.prev_signup_bonus_cents)} → ${fmtUsdCentsStr(pendingAm.new_signup_bonus_cents)}</strong>
+                </div>
+                ${pendingAm.notes ? `<div style="font-size:12px;color:#e2e8f0;margin-top:4px;font-style:italic;">"${escRepHtml(pendingAm.notes)}"</div>` : ''}
+              </div>
+              <button onclick="openAmendmentModal('${pendingAm.id}', ${pendingAm.amendment_number})" style="padding:11px 20px;border:none;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">✍️ Review &amp; Sign Amendment #${pendingAm.amendment_number} →</button>
+            </div>
+          `;
+        } else {
+          bannerEl.style.display = 'none';
+          bannerEl.innerHTML = '';
+        }
+      }
+
       const stripeAction = profile.stripe_onboarding_status !== 'complete'
         ? `<button onclick="startStripeOnboarding()" style="margin-top:10px;padding:9px 18px;border-radius:9px;border:none;background:linear-gradient(135deg,#7c5cc2,#5b3fa5);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Complete Onboarding →</button>`
         : '';
       const icaAction = profile.ica_status === 'sent'
         ? `<button onclick="openICAModal()" style="margin-top:10px;padding:9px 18px;border:none;border-radius:9px;background:linear-gradient(135deg,#7c5cc2,#5b3fa5);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Sign Agreement →</button>`
-        : (profile.ica_status === 'signed' ? `<button onclick="viewSignedICA()" style="margin-top:10px;padding:9px 18px;border:none;border-radius:9px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-size:13px;font-weight:700;cursor:pointer;">📄 View Signed PDF</button>` : `<span style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:9px;background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;">Not yet available</span>`);
+        : (profile.ica_status === 'signed' ? `<button onclick="viewSignedICA()" style="margin-top:10px;padding:9px 18px;border:none;border-radius:9px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-size:13px;font-weight:700;cursor:pointer;">📄 View Original Signed PDF</button>` : `<span style="display:inline-block;margin-top:10px;padding:9px 18px;border-radius:9px;background:var(--card2);color:var(--muted);font-size:13px;font-weight:700;">Not yet available</span>`);
+      const amendmentsHtml = amendments.length ? `
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid #334155;">
+          <div style="font-size:12px;font-weight:800;color:#cbd5e1;letter-spacing:0.06em;margin-bottom:10px;">📜 ICA AMENDMENTS (${amendments.length})</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${amendments.map(am => {
+              const badge = am.status === 'signed'
+                ? { bg: '#052e16', fg: '#4ade80', label: 'SIGNED ' + (am.rep_signed_at ? fmtDateUTC(am.rep_signed_at) : '') }
+                : am.status === 'voided'
+                ? { bg: '#1e293b', fg: '#94a3b8', label: 'VOIDED' }
+                : { bg: '#451a03', fg: '#fbbf24', label: 'AWAITING YOUR SIGNATURE' };
+              return `
+                <div style="padding:14px 16px;border-radius:10px;background:#0f172a;border:1px solid ${am.status==='pending_rep'?'#f59e0b60':'#334155'};display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:220px;">
+                    <div style="font-size:13px;font-weight:800;color:#f8fafc;">Amendment #${am.amendment_number} <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${badge.bg};color:${badge.fg};">${badge.label}</span></div>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Rate: ${fmtRateStr(am.prev_commission_rate)} → ${fmtRateStr(am.new_commission_rate)} • Term: ${fmtDurStr(am.prev_duration_months)} → ${fmtDurStr(am.new_duration_months)} • Bonus: ${fmtUsdCentsStr(am.prev_signup_bonus_cents)} → ${fmtUsdCentsStr(am.new_signup_bonus_cents)}</div>
+                    ${am.notes ? `<div style="font-size:11.5px;color:#cbd5e1;font-style:italic;margin-top:3px;">${escRepHtml(am.notes)}</div>` : ''}
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button onclick="viewAmendmentPDF('${am.id}')" style="padding:7px 12px;border-radius:8px;background:#1e293b;border:1px solid #334155;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;">📄 View PDF</button>
+                    ${am.status === 'pending_rep' ? `<button onclick="openAmendmentModal('${am.id}', ${am.amendment_number})" style="padding:7px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,#7c5cc2,#5b3fa5);color:#fff;font-size:12px;font-weight:700;cursor:pointer;">✍️ Review &amp; Sign</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
       document.getElementById('compliance-content').innerHTML = `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div style="padding:16px;border-radius:12px;background:${stripeSt.bg};border:1px solid ${stripeSt.color}30;">
@@ -1015,11 +1073,12 @@
             ${stripeAction}
           </div>
           <div style="padding:16px;border-radius:12px;background:${ica.bg};border:1px solid ${ica.color}30;">
-            <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;margin-bottom:8px;">ICA STATUS</div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;margin-bottom:8px;">ORIGINAL ICA STATUS</div>
             <div style="font-size:14px;font-weight:800;color:${ica.color};">${ica.label}</div>
             ${icaAction}
           </div>
         </div>
+        ${amendmentsHtml}
         ${profile.stripe_onboarding_status !== 'complete' ? '<div style="margin-top:14px;padding:10px 14px;background:#1e293b;border-radius:8px;font-size:12px;color:var(--muted);">⚠️ Stripe Connect onboarding must be completed before earnings and payout history are visible.</div>' : ''}
       `;
     }
@@ -1064,6 +1123,13 @@
   }
 
   // ── Document Rendering ───────────────────────────────────────────────
+  let _activeAmendmentId = null;
+  let _activeAmendmentNumber = null;
+
+  function escRepHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
+  }
+
   async function viewSignedICA() {
     showToast('Loading PDF...');
     try {
@@ -1079,7 +1145,26 @@
     }
   }
 
-  async function openICAModal() {
+  async function viewAmendmentPDF(amendId) {
+    showToast('Loading Amendment PDF...');
+    try {
+      const r = await fetch(API_BASE + '/rep/amendments/' + amendId + '/pdf', {
+        headers: { 'Authorization': 'Bearer ' + getToken() }
+      });
+      if (!r.ok) throw new Error('Failed to load PDF');
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (e) {
+      showToast('⚠️ Could not load amendment document.');
+    }
+  }
+
+  async function _loadModalPdf(endpoint, titleText, btnLabel) {
+    const titleEl = document.getElementById('ica-modal-title');
+    if (titleEl) titleEl.textContent = titleText;
+    const btn = document.getElementById('ica-sig-submit');
+    if (btn) btn.textContent = btnLabel;
     document.getElementById('ica-modal').style.display = 'flex';
     document.getElementById('ica-sig-name').value = '';
     document.getElementById('ica-sig-error').style.display = 'none';
@@ -1087,10 +1172,10 @@
     const loader = document.getElementById('ica-pdf-loader');
     iframe.style.display = 'none';
     loader.style.display = 'block';
-    loader.textContent = 'Loading agreement...';
+    loader.textContent = 'Loading document...';
 
     try {
-      const r = await fetch(API_BASE + '/rep/ica-pdf', {
+      const r = await fetch(API_BASE + endpoint, {
         headers: { 'Authorization': 'Bearer ' + getToken() }
       });
       if (!r.ok) throw new Error('Failed to load PDF');
@@ -1102,8 +1187,20 @@
         iframe.style.display = 'block';
       };
     } catch (e) {
-      loader.textContent = '⚠️ Could not load agreement document.';
+      loader.textContent = '⚠️ Could not load document.';
     }
+  }
+
+  async function openICAModal() {
+    _activeAmendmentId = null;
+    _activeAmendmentNumber = null;
+    await _loadModalPdf('/rep/ica-pdf', 'Independent Contractor Agreement', 'Sign Agreement');
+  }
+
+  async function openAmendmentModal(amendId, amendNum) {
+    _activeAmendmentId = amendId;
+    _activeAmendmentNumber = amendNum;
+    await _loadModalPdf('/rep/amendments/' + amendId + '/pdf', `ICA Amendment #${amendNum} — Review & Signature`, `Sign Amendment #${amendNum}`);
   }
 
   async function submitSignICA() {
@@ -1111,27 +1208,31 @@
     const errEl = document.getElementById('ica-sig-error');
     const btn = document.getElementById('ica-sig-submit');
     if (!name) { errEl.textContent = 'Please type your name to sign.'; errEl.style.display = 'block'; return; }
-    
+
+    const isAmendment = Boolean(_activeAmendmentId);
+    const endpoint = isAmendment ? `/rep/amendments/${_activeAmendmentId}/sign` : '/rep/sign-ica';
+    const defaultLabel = isAmendment ? `Sign Amendment #${_activeAmendmentNumber}` : 'Sign Agreement';
+
     errEl.style.display = 'none';
     btn.disabled = true; btn.textContent = 'Signing...';
     try {
-      const r = await fetch(API_BASE + '/rep/sign-ica', {
+      const r = await fetch(API_BASE + endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
         body: JSON.stringify({ signatureName: name })
       });
       const data = await r.json();
       if (!r.ok || !data.success) {
-        throw new Error(data.error || 'Failed to sign ICA');
+        throw new Error(data.error || 'Failed to sign document');
       }
       document.getElementById('ica-modal').style.display = 'none';
-      showToast('ICA signed successfully!');
-      setTimeout(() => window.location.reload(), 1500);
+      showToast(isAmendment ? `Amendment #${_activeAmendmentNumber} signed!` : 'ICA signed successfully!');
+      setTimeout(() => window.location.reload(), 1400);
     } catch(e) {
       errEl.textContent = e.message;
       errEl.style.display = 'block';
     } finally {
-      btn.disabled = false; btn.textContent = 'Sign Agreement';
+      btn.disabled = false; btn.textContent = defaultLabel;
     }
   }
 
