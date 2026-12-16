@@ -1007,19 +1007,30 @@
       const fmtUsdCentsStr = c => '$' + ((Number(c) || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: (Number(c) || 0) % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
 
       const pendingAm = amendments.find(a => a.status === 'pending_rep');
+      const fmtTerrNote = am => {
+        if (am.territory_action === 'revoke_to_open') {
+          return `Territory: <strong>${escRepHtml(am.prev_territory_label || 'Exclusive')} → Open Territory (Non-Exclusive, No Quota)</strong>`;
+        }
+        if (am.territory_action === 'reassign') {
+          return `Territory: <strong>${escRepHtml(am.new_territory_label || 'Assigned')}${Array.isArray(am.new_territory_zips) && am.new_territory_zips.length ? ' (' + escRepHtml(am.new_territory_zips.join(', ')) + ')' : ''}</strong>`;
+        }
+        return '';
+      };
       const bannerEl = document.getElementById('pending-amendment-banner');
       if (bannerEl) {
         if (pendingAm) {
+          const terrBannerLine = fmtTerrNote(pendingAm);
           bannerEl.style.display = 'block';
           bannerEl.innerHTML = `
             <div style="background:linear-gradient(135deg,#2e1065,#1e1b4b);border:1px solid #8b5cf6;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 25px rgba(91,63,165,0.22);">
               <div style="flex:1;min-width:240px;">
-                <div style="font-size:15px;font-weight:800;color:#f8fafc;">📝 Compensation Amendment #${pendingAm.amendment_number} Ready for Your Signature</div>
+                <div style="font-size:15px;font-weight:800;color:#f8fafc;">📝 Agreement Amendment #${pendingAm.amendment_number} Ready for Your Signature</div>
                 <div style="font-size:13px;color:#cbd5e1;margin-top:5px;">
                   Rate: <strong>${fmtRateStr(pendingAm.prev_commission_rate)} → ${fmtRateStr(pendingAm.new_commission_rate)}</strong> &nbsp;•&nbsp;
                   Term: <strong>${fmtDurStr(pendingAm.prev_duration_months)} → ${fmtDurStr(pendingAm.new_duration_months)}</strong> &nbsp;•&nbsp;
                   Retainer: <strong>${fmtUsdCentsStr(pendingAm.prev_retainer_cents)} → ${fmtUsdCentsStr(pendingAm.new_retainer_cents)}</strong> &nbsp;•&nbsp;
                   Sign-Up Bonus: <strong>${fmtUsdCentsStr(pendingAm.prev_signup_bonus_cents)} → ${fmtUsdCentsStr(pendingAm.new_signup_bonus_cents)}</strong>
+                  ${terrBannerLine ? `<br/>${terrBannerLine}` : ''}
                 </div>
                 ${pendingAm.notes ? `<div style="font-size:12px;color:#e2e8f0;margin-top:4px;font-style:italic;">"${escRepHtml(pendingAm.notes)}"</div>` : ''}
               </div>
@@ -1052,7 +1063,7 @@
                 <div style="padding:14px 16px;border-radius:10px;background:#0f172a;border:1px solid ${am.status==='pending_rep'?'#f59e0b60':'#334155'};display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:13px;font-weight:800;color:#f8fafc;">Amendment #${am.amendment_number} <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:${badge.bg};color:${badge.fg};">${badge.label}</span></div>
-                    <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Rate: ${fmtRateStr(am.prev_commission_rate)} → ${fmtRateStr(am.new_commission_rate)} • Term: ${fmtDurStr(am.prev_duration_months)} → ${fmtDurStr(am.new_duration_months)} • Bonus: ${fmtUsdCentsStr(am.prev_signup_bonus_cents)} → ${fmtUsdCentsStr(am.new_signup_bonus_cents)}</div>
+                    <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Rate: ${fmtRateStr(am.prev_commission_rate)} → ${fmtRateStr(am.new_commission_rate)} • Term: ${fmtDurStr(am.prev_duration_months)} → ${fmtDurStr(am.new_duration_months)} • Bonus: ${fmtUsdCentsStr(am.prev_signup_bonus_cents)} → ${fmtUsdCentsStr(am.new_signup_bonus_cents)}${fmtTerrNote(am) ? ' • ' + fmtTerrNote(am) : ''}</div>
                     ${am.notes ? `<div style="font-size:11.5px;color:#cbd5e1;font-style:italic;margin-top:3px;">${escRepHtml(am.notes)}</div>` : ''}
                   </div>
                   <div style="display:flex;gap:8px;align-items:center;">

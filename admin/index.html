@@ -11803,6 +11803,11 @@
                 'Retainer: ' + fmtUsdCents(am.prev_retainer_cents) + ' → ' + fmtUsdCents(am.new_retainer_cents),
                 'Bonus: ' + fmtUsdCents(am.prev_signup_bonus_cents) + ' → ' + fmtUsdCents(am.new_signup_bonus_cents)
               ];
+              if (am.territory_action === 'revoke_to_open') {
+                diffParts.push('Territory: ' + (am.prev_territory_label || 'Exclusive') + ' → Open Territory (No Quota)');
+              } else if (am.territory_action === 'reassign') {
+                diffParts.push('Territory: Reassigned to ' + (am.new_territory_label || 'New Territory') + ((am.new_territory_zips || []).length ? ' (' + am.new_territory_zips.join(', ') + ')' : ''));
+              }
               return `
                 <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;">
                   <div style="flex:1;min-width:240px;">
@@ -12590,6 +12595,10 @@
       const curBonusDollars = (parseInt(c.signup_bonus_cents, 10) || 0) / 100;
       const hasBonus = curBonusDollars > 0;
       const nextNum = ((c.amendments || []).reduce((mx, a) => Math.max(mx, Number(a.amendment_number) || 0), 0)) + 1;
+      const hasActiveTerr = Boolean(c.territory && c.territory.label);
+      const curTerrDesc = hasActiveTerr
+        ? `${c.territory.label} (${(c.territory.zip_codes || []).join(', ')})`
+        : 'Open Territory (Non-Exclusive, No Quota)';
 
       const existing = document.getElementById('create-amendment-overlay');
       if (existing) existing.remove();
@@ -12604,7 +12613,8 @@
           </div>
           <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#475569;">
             <strong>Contractor:</strong> ${escapeHtml(c.full_name)} (${escapeHtml(c.email)})<br/>
-            <strong>Current Active Terms:</strong> ${curRate}% rate • ${isOngoing ? 'Ongoing' : curDur + ' mo'} • $${curRetDollars}/mo retainer • $${curBonusDollars} sign-up bonus
+            <strong>Current Compensation:</strong> ${curRate}% rate • ${isOngoing ? 'Ongoing' : curDur + ' mo'} • $${curRetDollars}/mo retainer • $${curBonusDollars} sign-up bonus<br/>
+            <strong>Current Territory:</strong> ${escapeHtml(curTerrDesc)}
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -12644,9 +12654,28 @@
             </div>
           </div>
 
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:4px 0 10px;">
+            <label class="form-label" style="color:#475569;">🗺️ Territory &amp; Quota Change</label>
+            <select class="form-input" id="am-territory-action" onchange="document.getElementById('am-terr-reassign-wrap').style.display=this.value==='reassign'?'grid':'none';" style="color:#1a1a2e;background:#fff;border-color:#cbd5e1;">
+              <option value="unchanged">Keep Current Territory (${hasActiveTerr ? escapeHtml(c.territory.label) : 'Open Territory'})</option>
+              ${hasActiveTerr ? '<option value="revoke_to_open">Revoke Exclusive ZIPs → Switch to Open Territory &amp; Remove Quota</option>' : ''}
+              <option value="reassign">${hasActiveTerr ? 'Reassign Exclusive Territory &amp; ZIPs' : 'Assign Exclusive Territory &amp; ZIPs'}</option>
+            </select>
+            <div id="am-terr-reassign-wrap" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+              <div>
+                <label class="form-label" style="color:#475569;font-size:11px;">New Territory Label</label>
+                <input type="text" class="form-input" id="am-terr-label" value="${hasActiveTerr ? escapeHtml(c.territory.label) : ''}" placeholder="e.g., South OC" style="color:#1a1a2e;background:#fff;border-color:#cbd5e1;"/>
+              </div>
+              <div>
+                <label class="form-label" style="color:#475569;font-size:11px;">ZIP Codes (comma-separated)</label>
+                <input type="text" class="form-input" id="am-terr-zips" value="${hasActiveTerr ? escapeHtml((c.territory.zip_codes || []).join(', ')) : ''}" placeholder="92691, 92692" style="color:#1a1a2e;background:#fff;border-color:#cbd5e1;"/>
+              </div>
+            </div>
+          </div>
+
           <label style="display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:8px 0 12px;cursor:pointer;font-size:12px;color:#334155;">
             <input type="checkbox" id="am-apply-existing" style="margin-top:2px;"/>
-            <span><strong>Apply new duration to existing attributed active merchants</strong><br/><span style="color:#64748b;">Recalculates commission end dates for previously signed active merchants. Leave unchecked to apply only to future merchants.</span></span>
+            <span><strong>Apply new duration to already-paying attributed merchants</strong><br/><span style="color:#64748b;">Updates total duration (measured from Month 1) on merchants already paying. Trial/unbilled merchants automatically get the new duration and Fast-Start bonus upon first payment; already-paying merchants never get a retroactive Fast-Start bonus.</span></span>
           </label>
 
           <div class="form-group">
@@ -12682,6 +12711,11 @@
       const hasBonus = document.getElementById('am-has-bonus').checked;
       const signupBonus = hasBonus ? (parseFloat(document.getElementById('am-bonus').value) || 0) : 0;
       const applyExisting = document.getElementById('am-apply-existing').checked;
+      const territoryAction = document.getElementById('am-territory-action').value;
+      const newTerrLabel = territoryAction === 'reassign' ? document.getElementById('am-terr-label').value.trim() : null;
+      const newTerrZips = territoryAction === 'reassign'
+        ? document.getElementById('am-terr-zips').value.split(/[\s,]+/).map(z => z.trim()).filter(Boolean)
+        : [];
       const notes = document.getElementById('am-notes').value.trim();
       const adminSig = document.getElementById('am-admin-sig').value.trim();
       const consent = document.getElementById('am-admin-consent').checked;
@@ -12690,6 +12724,7 @@
 
       if (isNaN(rate) || rate < 1 || rate > 50) { errEl.textContent = 'Commission rate must be between 1% and 50%.'; errEl.style.display = 'block'; return; }
       if (!isOngoing && (isNaN(duration) || duration < 1)) { errEl.textContent = 'Please enter a valid duration (minimum 1 month) or check Ongoing.'; errEl.style.display = 'block'; return; }
+      if (territoryAction === 'reassign' && (!newTerrLabel || newTerrZips.length === 0)) { errEl.textContent = 'Please enter a territory label and at least one ZIP code.'; errEl.style.display = 'block'; return; }
       if (!adminSig) { errEl.textContent = 'Authorized signatory full name is required.'; errEl.style.display = 'block'; return; }
       if (!consent) { errEl.textContent = 'Please check the electronic signature consent box.'; errEl.style.display = 'block'; return; }
 
@@ -12706,6 +12741,9 @@
             retainer_cents: Math.round(retainer * 100),
             signup_bonus_cents: Math.round(signupBonus * 100),
             apply_to_existing_merchants: applyExisting,
+            territory_action: territoryAction,
+            new_territory_label: newTerrLabel,
+            new_territory_zips: newTerrZips,
             notes: notes || null,
             admin_signatory: adminSig
           })
