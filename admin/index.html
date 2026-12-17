@@ -3108,8 +3108,8 @@
       <div id="tab-applications" class="tab-content">
         <div class="page-header">
           <div>
-            <div class="page-title">Brand Applications (Online &amp; Hybrid)</div>
-            <div class="page-subtitle">Review, approve, or decline applications from online businesses.</div>
+            <div class="page-title">Merchant Applications</div>
+            <div class="page-subtitle">Review, approve, or decline incoming merchant applications.</div>
           </div>
           <button class="toolbar-btn" onclick="loadApplications()">🔄 Refresh</button>
         </div>
@@ -3123,6 +3123,8 @@
             <option value="">All Types</option>
             <option value="online">🌐 Online</option>
             <option value="hybrid">🔀 Hybrid</option>
+            <option value="physical">🏪 Physical</option>
+            <option value="mobile">🚐 Mobile</option>
           </select>
           <select class="toolbar-select" id="app-filter-plan" onchange="applyApplicationFilters()">
             <option value="">All Plans</option>
@@ -3144,10 +3146,11 @@
 
         <!-- Status filter buttons -->
         <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
-          <button class="toolbar-btn" id="app-filter-all" onclick="filterApps('all',this)" style="background:rgba(139,92,246,0.15);border-color:var(--purple);color:var(--purple);">All</button>
-          <button class="toolbar-btn" id="app-filter-pending" onclick="filterApps('pending',this)">⏳ Pending</button>
+          <button class="toolbar-btn" id="app-filter-needs_review" onclick="filterApps('needs_review',this)" style="background:rgba(139,92,246,0.15);border-color:var(--purple);color:var(--purple);">⏳ Needs Review</button>
           <button class="toolbar-btn" id="app-filter-approved" onclick="filterApps('approved',this)">✅ Approved</button>
           <button class="toolbar-btn" id="app-filter-declined" onclick="filterApps('declined',this)">❌ Declined</button>
+          <button class="toolbar-btn" id="app-filter-in_progress" onclick="filterApps('in_progress',this)">📝 Incomplete</button>
+          <button class="toolbar-btn" id="app-filter-all" onclick="filterApps('all',this)">All</button>
         </div>
 
         <div class="section-card" style="padding:0;overflow:hidden;">
@@ -3994,11 +3997,11 @@
 
       const infoRow = (label, value) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#64748b;font-weight:600;font-size:13px;">${label}</span><span style="font-weight:700;font-size:13px;color:#1a1a2e;text-align:right;max-width:65%;word-break:break-all;">${value || '—'}</span></div>`;
 
-      const scMap = { pending:'#f59e0b', approved:'#22c55e', declined:'#ef4444', followup:'#3b82f6' };
-      const slMap = { pending:'⏳ Pending Review', approved:'✅ Approved', declined:'❌ Declined', followup:'💬 Follow Up' };
+      const scMap = { pending:'#f59e0b', approved:'#22c55e', declined:'#ef4444', followup:'#3b82f6', in_progress:'#64748b' };
+      const slMap = { pending:'⏳ Pending Review', approved:'✅ Approved', declined:'❌ Declined', followup:'💬 Follow Up', in_progress:'📝 Incomplete' };
       const sc = scMap[a.application_status] || '#666';
       const sl = slMap[a.application_status] || a.application_status;
-      const tierLabel = { online_starter:'Starter ($149/mo)', online_growth:'Growth ($299/mo)', online_scale:'Scale ($499/mo)' }[a.subscription_tier] || a.subscription_tier;
+      const tierLabel = { online_starter:'Starter ($149/mo)', online_growth:'Growth ($299/mo)', online_scale:'Scale ($499/mo)', free_for_life:'Free For Life' }[a.subscription_tier] || a.subscription_tier;
 
       const body = document.getElementById('merchant-detail-body');
       body.innerHTML = `
@@ -9682,9 +9685,30 @@
 
     // ── Online Brand Applications ────────────────────────────────
     let _allApplications = [];
-    let _appFilter = 'all';
+    let _appFilter = 'needs_review';
     let _appSortField = 'created_at';
     let _appSortDir = 'desc';
+
+    function updateApplicationPillCounts() {
+      const counts = {
+        needs_review: _allApplications.filter(a => ['pending', 'followup'].includes(a.application_status)).length,
+        approved: _allApplications.filter(a => a.application_status === 'approved').length,
+        declined: _allApplications.filter(a => a.application_status === 'declined').length,
+        in_progress: _allApplications.filter(a => a.application_status === 'in_progress').length,
+        all: _allApplications.length,
+      };
+      const labels = {
+        needs_review: `⏳ Needs Review (${counts.needs_review})`,
+        approved: `✅ Approved (${counts.approved})`,
+        declined: `❌ Declined (${counts.declined})`,
+        in_progress: `📝 Incomplete (${counts.in_progress})`,
+        all: `All (${counts.all})`,
+      };
+      Object.entries(labels).forEach(([key, text]) => {
+        const el = document.getElementById(`app-filter-${key}`);
+        if (el) el.textContent = text;
+      });
+    }
 
     async function loadApplications() {
       const tbody = document.getElementById('tbody-applications');
@@ -9694,9 +9718,10 @@
         // adminFetch already returns parsed JSON — do NOT call .json() again
         const json = await adminFetch('/admin/online-applications');
         _allApplications = json.data || [];
+        updateApplicationPillCounts();
         applyApplicationFilters();
-        // Update pending badge
-        const pending = _allApplications.filter(a => a.application_status === 'pending').length;
+        // Update pending badge (Pending + Follow Up)
+        const pending = _allApplications.filter(a => ['pending', 'followup'].includes(a.application_status)).length;
         const badge = document.getElementById('apps-pending-badge');
         if (badge) { badge.textContent = pending; badge.style.display = pending > 0 ? 'inline' : 'none'; }
       } catch(e) {
@@ -9708,13 +9733,25 @@
     function renderApplications(apps) {
       const tbody = document.getElementById('tbody-applications');
       if (!apps.length) {
-        tbody.innerHTML = '<tr><td colspan="9" style="padding:40px;text-align:center;color:var(--muted);">No applications found.</td></tr>';
+        const emptyMsg = _appFilter === 'needs_review'
+          ? '🎉 All caught up — no applications waiting for review.'
+          : 'No applications found.';
+        tbody.innerHTML = `<tr><td colspan="9" style="padding:40px;text-align:center;color:var(--muted);">${emptyMsg}</td></tr>`;
         return;
       }
       const statusBadge = s => {
-        const map = { pending:'#f59e0b', approved:'#22c55e', declined:'#ef4444', followup:'#3b82f6' };
-        const label = { pending:'⏳ Pending', approved:'✅ Approved', declined:'❌ Declined', followup:'💬 Follow Up' };
+        const map = { pending:'#f59e0b', approved:'#22c55e', declined:'#ef4444', followup:'#3b82f6', in_progress:'#64748b' };
+        const label = { pending:'⏳ Pending', approved:'✅ Approved', declined:'❌ Declined', followup:'💬 Follow Up', in_progress:'📝 Incomplete' };
         return `<span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:${map[s]||'#666'}22;color:${map[s]||'#666'};">${label[s]||s}</span>`;
+      };
+      const presenceBadge = p => {
+        const badges = {
+          hybrid:   '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(234,179,8,0.12);color:#ca8a04;">🔀 Hybrid</span>',
+          physical: '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(139,92,246,0.14);color:#8b5cf6;">🏪 Physical</span>',
+          mobile:   '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(59,130,246,0.14);color:#3b82f6;">🚐 Mobile</span>',
+          online:   '<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(20,184,166,0.15);color:#14b8a6;">🌐 Online</span>',
+        };
+        return badges[p] || badges.online;
       };
       const tierLabel = t => ({
         online_starter: '<span class="badge tier1">Starter ($149)</span>',
@@ -9730,10 +9767,7 @@
             ${a.website ? `<a href="${a.website}" target="_blank" style="font-size:11px;color:var(--purple);">${a.website.replace('https://','')}</a>` : ''}
           </td>
           <td style="padding:14px 12px;color:var(--muted);">${a.business_category||'—'}</td>
-          <td style="padding:14px 12px;">${a.business_presence==='hybrid'
-            ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(234,179,8,0.12);color:#ca8a04;">🔀 Hybrid</span>`
-            : `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(20,184,166,0.15);color:#14b8a6;">🌐 Online</span>`
-          }</td>
+          <td style="padding:14px 12px;">${presenceBadge(a.business_presence)}</td>
           <td style="padding:14px 12px;color:var(--muted);">${tierLabel(a.subscription_tier)}</td>
           <td style="padding:14px 12px;color:var(--muted);">${a.member_count||0}</td>
           <td style="padding:14px 12px;color:var(--muted);">${formatTrialTermsShort(a)}</td>
@@ -9749,7 +9783,7 @@
               <button onclick="event.stopPropagation();approveAppAsDemoRow('${a.id}')" style="padding:6px 12px;border-radius:8px;border:none;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-size:11px;font-weight:800;cursor:pointer;margin-right:4px;">Demo</button>
               <button onclick="event.stopPropagation();followUpApp('${a.id}')" style="padding:6px 12px;border-radius:8px;border:none;background:rgba(59,130,246,0.15);color:#3b82f6;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(59,130,246,0.3);margin-right:4px;">💬 Follow Up</button>
               <button onclick="event.stopPropagation();declineApp('${a.id}')" style="padding:6px 12px;border-radius:8px;border:none;background:rgba(239,68,68,0.12);color:#ef4444;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(239,68,68,0.3);">Decline</button>
-            ` : `<span style="font-size:12px;color:var(--mutedLight);">${a.application_status}</span>`}
+            ` : `<span style="font-size:12px;color:var(--mutedLight);">${a.application_status === 'in_progress' ? 'Incomplete' : a.application_status}</span>`}
           </td>
         </tr>`).join('');
     }
@@ -9769,7 +9803,11 @@
       let data = [..._allApplications];
 
       // Status pill filter
-      if (_appFilter !== 'all') data = data.filter(a => a.application_status === _appFilter);
+      if (_appFilter === 'needs_review') {
+        data = data.filter(a => ['pending', 'followup'].includes(a.application_status));
+      } else if (_appFilter !== 'all') {
+        data = data.filter(a => a.application_status === _appFilter);
+      }
 
       // Search
       const search = (document.getElementById('app-search')?.value || '').toLowerCase();
@@ -9990,11 +10028,11 @@
       } catch(e) { showToast('Request failed', true); }
     }
 
-    // Poll pending count on load (updates badge without opening tab)
+    // Poll pending count on load (updates badge without opening tab — includes Pending + Follow Up)
     async function pollPendingApplications() {
       try {
         // adminFetch already returns parsed JSON — do NOT call .json() again
-        const json = await adminFetch('/admin/online-applications?status=pending');
+        const json = await adminFetch('/admin/online-applications?status=needs_review');
         const pending = (json.data || []).length;
         const badge = document.getElementById('apps-pending-badge');
         if (badge) { badge.textContent = pending; badge.style.display = pending > 0 ? 'inline' : 'none'; }
