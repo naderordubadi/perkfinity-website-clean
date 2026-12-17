@@ -315,16 +315,16 @@ const NICHE_RULES = [
   },
   {
     id: 'photography_creative_design',
-    test: /\b(photography|photographer|videograph\w*|graphic\s+design|brand\s+identity|packaging\s+design|visual\s+communication|creative\s+studio|redline\s+design|print\s+shop|branding\s+agency)\b/i,
+    test: /\b(photography|photographer|videograph\w*|web\s+design|website\s+design|graphic\s+design|brand\s+identity|packaging\s+design|visual\s+communication|creative\s+studio|redline\s+design|print\s+shop|branding\s+agency)\b/i,
     primaryNiche: 'Creative Studio, Branding & Design Services',
     categoryHeading: 'Photography, Branding & Creative Service Deals',
     schemaType: 'ProfessionalService',
     keywords: [
+      'web design deals',
+      'website design & branding discounts',
       'brand identity & graphic design deals',
-      'packaging design discounts',
-      'creative studio coupons',
-      'photography & visual design specials',
-      'business branding offers'
+      'logo design & packaging specials',
+      'creative studio coupons'
     ]
   },
   {
