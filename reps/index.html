@@ -925,7 +925,7 @@
       if (payouts.length) {
         document.getElementById('payouts-card').style.display = 'block';
         document.getElementById('payouts-tbody').innerHTML = payouts.map(p => {
-          const bonuses = (p.milestone_bonus_cents||0) + (p.retention_bonus_cents||0) + (p.special_bonus_cents||0);
+          const bonuses = (p.milestone_bonus_cents||0) + (p.retention_bonus_cents||0) + (p.signup_bonus_cents||0) + (p.special_bonus_cents||0);
           const retainerTd = hasRetainer ? `<td>${p.retainer_cents ? fmt$(p.retainer_cents) : '—'}</td>` : '';
           return `<tr>
             <td style="color:var(--muted);">${fmtDateUTC(p.period_start)} – ${fmtDateUTC(p.period_end)}</td>
