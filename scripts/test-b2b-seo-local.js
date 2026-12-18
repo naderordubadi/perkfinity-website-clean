@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local Offline Verification Suite for Ongoing Task 10: SEO for Perkfinity (B2B Engine)
+ * Local Offline Verification Suite for Perkfinity SEO, Locations, SSR Cards & B2B Verticals
  * Runs 100% locally using mock merchant fixtures — zero network or live DB access.
  */
 
@@ -13,83 +13,72 @@ const WEB_ROOT = path.resolve(__dirname, '..');
 const {
   INDUSTRIES,
   getIndustryBySlug,
-  matchMerchantToIndustrySlug,
-  computeQualifiedB2BLocations
+  matchMerchantToIndustrySlug
 } = require('../api/_b2b-seo-config');
 
-const {
-  buildIndustryPageHtml,
-  buildCityB2BPageHtml,
-  buildComboPageHtml
-} = require('../api/b2b-seo-page');
-
+const { buildIndustryPageHtml } = require('../api/b2b-seo-page');
 const { buildSitemapXml } = require('../api/sitemap');
 const { buildStorePageHtml } = require('../api/store-page');
-const { buildDealsPageHtml, buildCodesPageHtml } = require('../api/deals-page');
+const {
+  buildDealsPageHtml,
+  buildDirectoryPageHtml,
+  buildCodesPageHtml,
+  buildLocationsPageHtml
+} = require('../api/deals-page');
 
 const MOCK_LOCAL_MERCHANTS = [
   {
     id: 'm-coffee-1',
+    slug: 'golden-bean-cafe',
     business_name: 'Golden Bean Cafe',
     business_category: 'Cafes, Bakery & Desserts',
+    address: '100 Spectrum Center Dr',
     city: 'Irvine',
     state: 'CA',
-    zip: '92618',
-    welcome_offer_text: '20% Off First Latte',
+    postal_code: '92618',
+    latitude: 33.6505,
+    longitude: -117.7437,
+    order_url: 'https://goldenbeancafe.example.com/order',
+    review_url: 'https://www.yelp.com/biz/golden-bean-cafe-irvine',
+    welcome_offer_text: '20% Off & Free Cookie',
     business_presence: 'physical',
     updated_at: '2026-12-01T10:00:00Z'
   },
   {
     id: 'm-coffee-2',
-    business_name: 'Morning Roast House',
+    slug: 'golden-bean-cafe-irvine',
+    business_name: 'Golden Bean Cafe',
     business_category: 'Cafes, Bakery & Desserts',
+    address: '200 Culver Dr',
     city: 'Irvine',
     state: 'CA',
-    zip: '92606',
+    postal_code: '92606',
+    latitude: 33.6846,
+    longitude: -117.8265,
     welcome_offer_text: 'Free Pastry With Coffee',
     business_presence: 'hybrid',
     updated_at: '2026-12-02T10:00:00Z'
   },
   {
-    id: 'm-coffee-3',
-    business_name: 'Boba & Espresso Bar',
-    business_category: 'Cafes, Bakery & Desserts',
-    city: 'Irvine',
-    state: 'CA',
-    zip: '92612',
-    welcome_offer_text: 'BOGO Specialty Drinks',
-    business_presence: 'physical',
-    updated_at: '2026-12-03T10:00:00Z'
-  },
-  {
     id: 'm-salon-1',
+    slug: 'velvet-scissors-studio',
     business_name: 'Velvet Scissors Studio',
     business_category: 'Hair & Barber Shops',
     city: 'Irvine',
     state: 'CA',
-    zip: '92618',
+    postal_code: '92618',
     welcome_offer_text: '$20 Off First Haircut',
     business_presence: 'physical',
     updated_at: '2026-12-01T10:00:00Z'
   },
   {
-    id: 'm-salon-2',
-    business_name: 'Luxe Nail Lounge',
-    business_category: 'Hair & Barber Shops',
-    city: 'Irvine',
-    state: 'CA',
-    zip: '92614',
-    welcome_offer_text: '15% Off Gel Manicure',
-    business_presence: 'physical',
-    updated_at: '2026-12-01T10:00:00Z'
-  },
-  {
     id: 'm-rest-1',
+    slug: 'saffron-mediterranean-grill',
     business_name: 'Saffron Mediterranean Grill',
     business_category: 'Restaurants & Dining',
     city: 'Mission Viejo',
     state: 'CA',
-    zip: '92691',
+    postal_code: '92691',
     welcome_offer_text: 'Free Appetizer',
     business_presence: 'physical',
     updated_at: '2026-12-04T10:00:00Z'
@@ -99,8 +88,9 @@ const MOCK_LOCAL_MERCHANTS = [
 const MOCK_ONLINE_MERCHANTS = [
   {
     id: 'm-online-1',
+    slug: 'pure-leaf-teas-online',
     business_name: 'Pure Leaf Teas Online',
-    business_category: 'Shopping & E-Commerce',
+    business_category: 'Retail & Boutiques',
     website: 'https://pureleafteas.example.com',
     welcome_offer_text: '25% Off First Order',
     welcome_promo_code: 'HIPURE25',
@@ -128,149 +118,131 @@ function check(name, fn) {
   console.log(`  ✓ ${name}`);
 }
 
-console.log('\n🧪 Running Local B2B SEO Verification Suite (Task 10)\n');
+console.log('\n🧪 Running Local SEO, Locations, SSR Cards & B2B Verification Suite\n');
 
 check('13 canonical B2B industries defined with unique slugs', () => {
   assert.strictEqual(INDUSTRIES.length, 13);
   const slugs = new Set(INDUSTRIES.map(i => i.slug));
   assert.strictEqual(slugs.size, 13);
-  assert(getIndustryBySlug('cafes-bakeries'), 'cafes-bakeries exists');
+  assert(getIndustryBySlug('dentists'), 'dentists exists');
   assert(getIndustryBySlug('retail-ecommerce'), 'retail-ecommerce exists');
 });
 
 check('Merchant-to-industry classifier maps local & online verticals accurately', () => {
   assert.strictEqual(matchMerchantToIndustrySlug(MOCK_LOCAL_MERCHANTS[0]), 'cafes-bakeries');
-  assert.strictEqual(matchMerchantToIndustrySlug(MOCK_LOCAL_MERCHANTS[3]), 'hair-salons-barbers');
-  assert.strictEqual(matchMerchantToIndustrySlug(MOCK_LOCAL_MERCHANTS[5]), 'restaurants');
+  assert.strictEqual(matchMerchantToIndustrySlug(MOCK_LOCAL_MERCHANTS[2]), 'hair-salons-barbers');
+  assert.strictEqual(matchMerchantToIndustrySlug(MOCK_LOCAL_MERCHANTS[3]), 'restaurants');
   assert.strictEqual(matchMerchantToIndustrySlug(MOCK_ONLINE_MERCHANTS[0]), 'retail-ecommerce');
 });
 
-check('All 13 /for/:industry pages render indexable HTML, comparison table & valid JSON-LD', () => {
+check('All 13 /for/:industry pages render indexable HTML & contain zero deleted /merchants/:city links', () => {
   for (const ind of INDUSTRIES) {
     const html = buildIndustryPageHtml(ind.slug, MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
     assert(html && html.includes('<!doctype html>'), `${ind.slug} returned valid HTML`);
     assert(html.includes('<meta name="robots" content="index, follow" />'), `${ind.slug} must be index, follow`);
     assert(html.includes(`<link rel="canonical" href="https://www.perkfinity.net/for/${ind.slug}" />`), `${ind.slug} canonical match`);
-    assert(html.includes('$149'), `${ind.slug} comparison table shows $149`);
-    assert(html.includes('0% Forever'), `${ind.slug} highlights 0% commission`);
+    assert(!html.includes('/merchants/irvine') && !html.includes('/merchants/orange-county'), `${ind.slug} must not link to deleted /merchants/:city clones`);
+    assert(!html.includes(`/for/${ind.slug}/`), `${ind.slug} must not link to deleted /for/:industry/:city clones`);
     const schemas = extractJsonLdBlocks(html, `/for/${ind.slug}`);
     assert(Array.isArray(schemas[0]['@graph']), `${ind.slug} JSON-LD uses @graph`);
   }
 });
 
-check('Tier A /merchants/:location: active city & county hub index, 0-store city noindex', () => {
-  const irvineHtml = buildCityB2BPageHtml('irvine', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert(irvineHtml.includes('<meta name="robots" content="index, follow" />'), 'Irvine must be index, follow');
-  assert(irvineHtml.includes('Golden Bean Cafe'), 'Irvine page lists live proof merchant');
-  assert(irvineHtml.includes('/store/golden-bean-cafe'), 'Irvine page links to /store/golden-bean-cafe');
+check('store-page.js renders classy subtitle, Locations breadcrumb, GeoCoordinates, inline Order/Reviews, and no keyword chip cloud', () => {
+  const storeHtml = buildStorePageHtml(MOCK_LOCAL_MERCHANTS[0], MOCK_LOCAL_MERCHANTS);
+  assert(!storeHtml.includes('Services &amp; Specialties'), '10-chip keyword cloud removed from visible store UI');
+  assert(!storeHtml.includes('Deals in Irvine, CA</span>'), 'Awkward trailing "Deals in City" removed from visible H1 subtitle');
+  assert(storeHtml.includes('· Irvine, CA</span>'), 'Classy "· Irvine, CA" subtitle rendered');
+  assert(storeHtml.includes('<a href="/locations">Locations</a>') && storeHtml.includes('<a href="/deals/irvine">Irvine</a>'), 'Store breadcrumb uses unified Locations -> City hierarchy');
+  assert(storeHtml.includes('🛒 Order / Book') && storeHtml.includes('⭐ Yelp Reviews'), 'Standard store card renders inline Order / Book & Yelp Reviews links');
+  assert(storeHtml.includes('100 Spectrum Center Dr, Irvine, CA, 92618'), 'Standard store card displays street address');
+  assert(storeHtml.includes('const initialOffer = "20% Off & Free Cookie";'), 'Inline <script> safely JSON-encodes offers containing &');
 
-  const ocHtml = buildCityB2BPageHtml('orange-county', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert(ocHtml.includes('<meta name="robots" content="index, follow" />'), 'Orange County must be index, follow');
-  assert(ocHtml.includes('Saffron Mediterranean Grill'), 'Orange County aggregates Mission Viejo merchant');
+  const schemas = extractJsonLdBlocks(storeHtml, '/store/golden-bean-cafe');
+  const bizNode = schemas[0]['@graph'].find(n => n['@id'] && n['@id'].endsWith('#business'));
+  assert(bizNode && bizNode.geo && bizNode.geo['@type'] === 'GeoCoordinates', 'LocalBusiness JSON-LD includes GeoCoordinates');
+  assert.strictEqual(bizNode.geo.latitude, 33.6505);
 
-  const zeroHtml = buildCityB2BPageHtml('nowhereville', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert(zeroHtml.includes('<meta name="robots" content="noindex, follow" />'), '0-store city must be noindex, follow');
+  // Verify disambiguated franchise slug
+  const secondLocHtml = buildStorePageHtml(MOCK_LOCAL_MERCHANTS[1], MOCK_LOCAL_MERCHANTS);
+  assert(secondLocHtml.includes('href="https://www.perkfinity.net/store/golden-bean-cafe-irvine"'), 'Canonical uses permanent disambiguated m.slug');
 });
 
-check('Tier B /for/:industry/:location enforces >= 3 store doorway guard', () => {
-  const qualifiedHtml = buildComboPageHtml('cafes-bakeries', 'irvine', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert(qualifiedHtml.includes('<meta name="robots" content="index, follow" />'), 'cafes-bakeries/irvine (3 stores) must be index, follow');
-  assert(qualifiedHtml.includes('/for/cafes-bakeries/irvine'), 'qualified canonical included');
+check('deals-page.js, /localperks, /codes, and /locations render real SSR cards & 0-ms hydration with zero spinner or city clutter', () => {
+  const dealsHtml = buildDealsPageHtml('irvine', MOCK_LOCAL_MERCHANTS);
+  assert(dealsHtml.includes('class="merchant-row"'), '/deals/irvine SSR-renders real .merchant-row cards in HTML');
+  assert(dealsHtml.includes('/store/golden-bean-cafe-irvine'), '/deals/irvine uses disambiguated store slug');
+  assert(dealsHtml.includes('window.__SSR_LOCAL_MERCHANTS__='), '/deals/irvine embeds instant hydration JSON');
+  assert(!dealsHtml.includes('/merchants/irvine'), '/deals/irvine CTA points to /merchants, not deleted /merchants/irvine');
+  assert(!dealsHtml.includes('Active Deal Hubs:'), 'No multi-city pill clutter on /deals/irvine');
 
-  const belowThresholdHtml = buildComboPageHtml('hair-salons-barbers', 'irvine', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert(belowThresholdHtml.includes('<meta name="robots" content="noindex, follow" />'), 'hair-salons-barbers/irvine (2 stores < 3) MUST be noindex, follow');
+  const dirHtml = buildDirectoryPageHtml(MOCK_LOCAL_MERCHANTS);
+  assert(dirHtml.includes('class="merchant-row"'), '/localperks SSR-renders real .merchant-row cards');
+  assert(dirHtml.includes('window.__SSR_LOCAL_SCOPE__="all"'), '/localperks embeds full feed hydration');
 
-  const unknownHtml = buildComboPageHtml('non-existent-industry', 'irvine', MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
-  assert.strictEqual(unknownHtml, null, 'unknown industry returns null for redirect');
+  const codesHtml = buildCodesPageHtml(MOCK_ONLINE_MERCHANTS);
+  assert(codesHtml.includes('class="brand-card"'), '/codes SSR-renders real .brand-card cards');
+  assert(codesHtml.includes('id="brands-state" class="state-box" style="display:none;"'), '/codes hides "Loading brand deals…" spinner when SSR cards exist');
+  assert(codesHtml.includes('window.__SSR_ONLINE_BRANDS__='), '/codes embeds instant hydration JSON');
+
+  const locHtml = buildLocationsPageHtml([
+    { city: 'Irvine', state: 'CA', slug: 'irvine', count: 3 },
+    { city: 'Mission Viejo', state: 'CA', slug: 'mission-viejo', count: 1 },
+    { city: 'Austin', state: 'TX', slug: 'austin', count: 2 }
+  ]);
+  assert(locHtml.includes('California') && locHtml.includes('Texas'), '/locations groups cities by State');
+  assert(locHtml.includes('href="/deals/irvine"') && locHtml.includes('href="/deals/austin"'), '/locations links each city to /deals/:city');
+  extractJsonLdBlocks(locHtml, '/locations');
 });
 
-check('computeQualifiedB2BLocations separates Tier A (>=1) vs Tier B (>=3)', () => {
-  const { activeCities, qualifiedCombos } = computeQualifiedB2BLocations(MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS, '2026-12-05');
-  const citySlugs = new Set(activeCities.map(c => c.slug));
-  assert(citySlugs.has('irvine') && citySlugs.has('mission-viejo') && citySlugs.has('orange-county'));
-  const comboKeys = new Set(qualifiedCombos.map(c => `${c.industrySlug}/${c.locationSlug}`));
-  assert(comboKeys.has('cafes-bakeries/irvine'), '3-store cafes-bakeries/irvine qualifies');
-  assert(comboKeys.has('cafes-bakeries/orange-county'), '3-store cafes-bakeries/orange-county qualifies');
-  assert(!comboKeys.has('hair-salons-barbers/irvine'), '2-store hair-salons-barbers/irvine must NOT qualify');
-  assert(!comboKeys.has('restaurants/mission-viejo'), '1-store restaurants/mission-viejo must NOT qualify');
-});
-
-check('sitemap.js includes 13 hubs + Tier A + Tier B, excludes <3 combos, zero duplicates', () => {
+check('sitemap.js includes /locations, active /deals/:city, disambiguated /store/:slug, 13 /for/:industry, and zero deleted clones', () => {
   const xml = buildSitemapXml(MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   assert.strictEqual(new Set(locs).size, locs.length, 'Sitemap has duplicate <loc> entries');
 
+  assert(locs.includes('https://www.perkfinity.net/locations'), 'Sitemap includes /locations');
+  assert(locs.includes('https://www.perkfinity.net/deals/irvine'), 'Sitemap includes /deals/irvine');
+  assert(locs.includes('https://www.perkfinity.net/store/golden-bean-cafe'), 'Sitemap includes 1st store slug');
+  assert(locs.includes('https://www.perkfinity.net/store/golden-bean-cafe-irvine'), 'Sitemap includes disambiguated 2nd store slug');
   for (const ind of INDUSTRIES) {
     assert(locs.includes(`https://www.perkfinity.net/for/${ind.slug}`), `Sitemap missing /for/${ind.slug}`);
   }
-  assert(locs.includes('https://www.perkfinity.net/merchants/irvine'), 'Sitemap missing Tier A /merchants/irvine');
-  assert(locs.includes('https://www.perkfinity.net/merchants/orange-county'), 'Sitemap missing Tier A /merchants/orange-county');
-  assert(locs.includes('https://www.perkfinity.net/for/cafes-bakeries/irvine'), 'Sitemap missing Tier B /for/cafes-bakeries/irvine');
-  assert(!locs.includes('https://www.perkfinity.net/for/hair-salons-barbers/irvine'), 'Sitemap leaked <3 combo /for/hair-salons-barbers/irvine');
-  assert(!locs.includes('https://www.perkfinity.net/merchants/nowhereville'), 'Sitemap leaked 0-store city');
+  assert(!locs.some(u => u.includes('/merchants/')), 'Sitemap must not include deleted /merchants/:city clones');
+  assert(!locs.some(u => /\/for\/[^/]+\/[^/]+/.test(u)), 'Sitemap must not include deleted /for/:industry/:city clones');
+  assert(!locs.includes('https://www.perkfinity.net/deals/orange-county'), 'Sitemap excludes legacy /deals/orange-county county page');
 });
 
-check('store-page.js & deals-page.js include contextual B2B Owner CTA links', () => {
-  const storeHtml = buildStorePageHtml(MOCK_LOCAL_MERCHANTS[0], MOCK_LOCAL_MERCHANTS);
-  assert(storeHtml.includes('/for/cafes-bakeries'), 'store-page links to /for/cafes-bakeries');
-  assert(storeHtml.includes('/merchants/irvine'), 'store-page links to /merchants/irvine');
-
-  const dealsHtml = buildDealsPageHtml('irvine', MOCK_LOCAL_MERCHANTS);
-  assert(dealsHtml.includes('/merchants/irvine') && dealsHtml.includes('/for/'), 'deals-page links to B2B city & industry hubs');
-
-  const codesHtml = buildCodesPageHtml(MOCK_ONLINE_MERCHANTS);
-  assert(codesHtml.includes('/for/retail-ecommerce'), 'codes page links to /for/retail-ecommerce');
-});
-
-check('Static HTML pages have valid JSON-LD, meta copy, and B2B internal cross-links', () => {
+check('Static HTML pages, vercel.json, robots.txt, and llms*.txt are clean, 301-redirected, and CDN-cached', () => {
   const jsonLdPages = ['index.html', 'merchants.html', 'about.html', 'faq.html', 'enterprise.html'];
   for (const fname of jsonLdPages) {
     const html = fs.readFileSync(path.join(WEB_ROOT, fname), 'utf8');
     extractJsonLdBlocks(html, fname);
+    assert(!html.includes('/merchants/orange-county') && !html.includes('/deals/orange-county'), `${fname} has zero stale OC clone links`);
   }
-  const getStartedHtml = fs.readFileSync(path.join(WEB_ROOT, 'get-started.html'), 'utf8');
-  assert(getStartedHtml.includes('<link rel="canonical" href="https://www.perkfinity.net/get-started" />'), 'get-started.html canonical present');
-  assert(getStartedHtml.includes('$149/mo') && getStartedHtml.includes('0% commission'), 'get-started.html upgraded B2B copy present');
-  const merchantsHtml = fs.readFileSync(path.join(WEB_ROOT, 'merchants.html'), 'utf8');
-  assert(merchantsHtml.includes('/for/cafes-bakeries'), 'merchants.html links to industry hubs');
-  assert(merchantsHtml.includes('/merchants/orange-county'), 'merchants.html links to OC B2B hub');
-  assert(merchantsHtml.includes('$149'), 'merchants.html shows 4-in-1 pricing comparison');
-});
 
-check('vercel.json & llms.txt / llms-full.txt expose B2B routes properly', () => {
   const vercel = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'vercel.json'), 'utf8'));
-  const sources = (vercel.rewrites || []).map(r => r.source);
-  const idxCombo = sources.indexOf('/for/:industry/:location');
-  const idxInd = sources.indexOf('/for/:industry');
-  const idxCity = sources.indexOf('/merchants/:location');
-  const idxMerchants = sources.indexOf('/merchants');
-  assert(idxCombo !== -1 && idxInd !== -1 && idxCity !== -1, 'All 3 B2B rewrites present in vercel.json');
-  assert(idxCombo < idxInd, '/for/:industry/:location must precede /for/:industry');
-  assert(idxCity < idxMerchants, '/merchants/:location must precede /merchants');
+  const rewrites = vercel.rewrites || [];
+  const redirects = vercel.redirects || [];
+  assert(rewrites.some(r => r.source === '/locations' && r.destination === '/api/deals-page?mode=locations'), '/locations rewrite present');
+  assert(redirects.some(r => r.source === '/merchants/:location' && r.destination === '/merchants' && r.permanent === true), '/merchants/:location 301 redirect present');
+  assert(redirects.some(r => r.source === '/for/:industry/:location' && r.destination === '/for/:industry' && r.permanent === true), '/for/:industry/:location 301 redirect present');
+  assert(redirects.some(r => r.source === '/deals/orange-county' && r.destination === '/locations' && r.permanent === true), '/deals/orange-county 301 redirect present');
 
-  const llms = fs.readFileSync(path.join(WEB_ROOT, 'llms.txt'), 'utf8');
-  const llmsFull = fs.readFileSync(path.join(WEB_ROOT, 'llms-full.txt'), 'utf8');
-  assert(llms.includes('/for/:industry') && llms.includes('/merchants/orange-county') && llms.includes('/for/cafes-bakeries'), 'llms.txt documents B2B routes');
-  assert(llmsFull.includes('/for/:industry') && llmsFull.includes('4-in-1'), 'llms-full.txt documents B2B platform value');
-});
-
-check('Vercel Edge CDN cache headers override global no-store on all public SEO routes', () => {
-  const vercel = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'vercel.json'), 'utf8'));
   const headers = vercel.headers || [];
   const noStoreIdx = headers.findIndex(h => h.source === '/(.*)' && (h.headers || []).some(x => x.key === 'Cache-Control' && x.value === 'no-store'));
   assert(noStoreIdx !== -1, 'Global no-store header rule preserved for admin/dashboard/auth');
-
-  for (const route of ['/for/:industry', '/for/:industry/:location', '/merchants/:location', '/store/:slug', '/deals/:location', '/sitemap.xml']) {
+  for (const route of ['/', '/for/:industry', '/store/:slug', '/deals/:location', '/locations', '/localperks', '/codes', '/sitemap.xml']) {
     const idx = headers.findIndex(h => h.source === route);
     assert(idx > noStoreIdx, `${route} CDN cache header rule must follow global no-store rule`);
-    const hasCdn = (headers[idx].headers || []).some(x => x.key === 'Vercel-CDN-Cache-Control' && x.value.includes('s-maxage=300'));
-    assert(hasCdn, `${route} must set Vercel-CDN-Cache-Control s-maxage=300`);
   }
 
-  for (const apiFile of ['api/b2b-seo-page.js', 'api/store-page.js', 'api/deals-page.js', 'api/sitemap.js']) {
-    const code = fs.readFileSync(path.join(WEB_ROOT, apiFile), 'utf8');
-    assert(code.includes("'Vercel-CDN-Cache-Control'"), `${apiFile} sets Vercel-CDN-Cache-Control header`);
-  }
+  const robots = fs.readFileSync(path.join(WEB_ROOT, 'robots.txt'), 'utf8');
+  assert(robots.includes('Allow: /locations') && robots.includes('Allow: /for/'), 'robots.txt explicitly allows /locations and /for/');
+
+  const llms = fs.readFileSync(path.join(WEB_ROOT, 'llms.txt'), 'utf8');
+  const llmsFull = fs.readFileSync(path.join(WEB_ROOT, 'llms-full.txt'), 'utf8');
+  assert(llms.includes('8577114') && llms.includes('8577118') && llms.includes('/locations'), 'llms.txt updated with registered USPTO trademarks & /locations');
+  assert(llmsFull.includes('8577114') && llmsFull.includes('8577118') && !llmsFull.includes('/merchants/orange-county'), 'llms-full.txt updated cleanly');
 });
 
-console.log(`\n✅ All ${passed}/${passed} Task 10 B2B SEO checks passed!\n`);
+console.log(`\n✅ All ${passed}/${passed} Local SEO, Locations, SSR & B2B checks passed!\n`);

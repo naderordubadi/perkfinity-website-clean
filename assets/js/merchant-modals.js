@@ -62,7 +62,8 @@ window.getWebAttributionSource = function() {
 window.closeFullPageTakeover = function() {
   const modal = document.getElementById('fullpage-takeover-overlay');
   if (modal) modal.style.display = 'none';
-  document.body.style.overflow = '';
+  const fullMapActive = document.getElementById('web-map-panel')?.classList.contains('web-map-fullscreen');
+  document.body.style.overflow = fullMapActive ? 'hidden' : '';
 };
 
 window.openFullPageTakeover = function(merchant, sourceContext) {
@@ -230,7 +231,8 @@ window.openFullPageTakeover = function(merchant, sourceContext) {
 window.closePopup = function() {
   const modal = document.getElementById('reveal-popup-dynamic');
   if (modal) modal.style.display = 'none';
-  document.body.style.overflow = '';
+  const fullMapActive = document.getElementById('web-map-panel')?.classList.contains('web-map-fullscreen');
+  document.body.style.overflow = fullMapActive ? 'hidden' : '';
 };
 
 window.openPopup = function(merchant, sourceContext) {
@@ -264,13 +266,30 @@ window.openPopup = function(merchant, sourceContext) {
   const mapsDirectionsUrl = (!isOnlineOnly && !isMobileBiz && streetAddr && fullAddr)
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddr)}`
     : '';
+  const getCompactReviewLabel = function(url, ratingPlatform, ratingScore) {
+    if (typeof window.getReviewSocialBtnLabel === 'function') {
+      return window.getReviewSocialBtnLabel(url, ratingPlatform, ratingScore, true);
+    }
+    const u = (url || '').toLowerCase();
+    if (u.includes('instagram.com') || u.includes('instagr.am')) return '📸 Instagram';
+    if (u.includes('facebook.com') || u.includes('fb.me') || u.includes('fb.com')) return '👍 Facebook';
+    if (u.includes('tiktok.com')) return '🎵 TikTok';
+    if (u.includes('yelp.com') || ratingPlatform === 'Yelp') return '⭐ Yelp Reviews';
+    if (u.includes('google.com') || u.includes('g.page') || u.includes('maps.app.goo.gl') || ratingPlatform === 'Google') return '⭐ Google Reviews';
+    return '⭐ Reviews';
+  };
+  const attributedOrderUrl = merchant.order_url ? window.buildAttributedUrl(merchant.order_url, src, 'order_booking').replace(/'/g, '%27') : '';
+  const attributedReviewUrl = merchant.review_url ? window.buildAttributedUrl(merchant.review_url, src, 'review_social').replace(/'/g, '%27') : '';
   const attributedWebsiteUrl = merchant.website ? window.buildAttributedUrl(merchant.website, src, 'official_website').replace(/'/g, '%27') : '';
+  const compactReviewLabel = getCompactReviewLabel(merchant.review_url, merchant.rating_platform, merchant.rating_score);
   const initials = businessName.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
   
   let contactParts = [];
+  if (attributedOrderUrl) contactParts.push(`<a href="${attributedOrderUrl}" target="_blank" rel="noopener nofollow" onclick="window.trackOutboundClick('${merchant.id}', 'order', '${attributedOrderUrl}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">🛒 Order / Book</a>`);
   if (merchant.public_phone) contactParts.push(`<a href="tel:${merchant.public_phone.replace(/\D/g, '')}" onclick="window.trackOutboundClick('${merchant.id}', 'phone', 'tel:${merchant.public_phone.replace(/\D/g, '')}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">📞 Call Business</a>`);
   if (merchant.public_email) contactParts.push(`<a href="mailto:${merchant.public_email}" onclick="window.trackOutboundClick('${merchant.id}', 'email', 'mailto:${merchant.public_email}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">✉️ Email Business</a>`);
   if (attributedWebsiteUrl) contactParts.push(`<a href="${attributedWebsiteUrl}" target="_blank" rel="noopener nofollow" onclick="window.trackOutboundClick('${merchant.id}', 'website', '${attributedWebsiteUrl}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">🌐 Website</a>`);
+  if (attributedReviewUrl) contactParts.push(`<a href="${attributedReviewUrl}" target="_blank" rel="noopener nofollow" onclick="window.trackOutboundClick('${merchant.id}', 'review_social', '${attributedReviewUrl}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">${compactReviewLabel}</a>`);
   if (mapsDirectionsUrl) contactParts.push(`<a href="${mapsDirectionsUrl}" target="_blank" rel="noopener nofollow" onclick="window.trackOutboundClick('${merchant.id}', 'map_directions', '${mapsDirectionsUrl}', '${src}')" style="color:var(--purple);font-weight:700;text-decoration:none;">📍 Directions</a>`);
   const contactHtml = contactParts.length > 0 ? `<div style="margin-top:6px;font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;">${contactParts.join('<span style="color:var(--muted)">•</span>')}</div>` : '';
 
@@ -327,7 +346,14 @@ window.openPopup = function(merchant, sourceContext) {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    if (typeof window.closePopup === 'function') window.closePopup();
-    if (typeof window.closeFullPageTakeover === 'function') window.closeFullPageTakeover();
+    const std = document.getElementById('reveal-popup-dynamic');
+    const vip = document.getElementById('fullpage-takeover-overlay');
+    const stdOpen = Boolean(std && std.style.display && std.style.display !== 'none');
+    const vipOpen = Boolean(vip && vip.style.display && vip.style.display !== 'none');
+    if (stdOpen || vipOpen) {
+      if (stdOpen && typeof window.closePopup === 'function') window.closePopup();
+      if (vipOpen && typeof window.closeFullPageTakeover === 'function') window.closeFullPageTakeover();
+      e.stopImmediatePropagation();
+    }
   }
 });

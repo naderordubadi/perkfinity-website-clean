@@ -17,21 +17,28 @@
       "headers": [{ "key": "Content-Type", "value": "application/json" }]
     },
     {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
+      ]
+    },
+    {
+      "source": "/(merchants|about|faq|contact|enterprise|get-started|privacy-policy|terms-of-use)(\\.html)?",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
+      ]
+    },
+    {
+      "source": "/(robots\\.txt|llms\\.txt|llms-full\\.txt)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=900, stale-while-revalidate=3600" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=900, stale-while-revalidate=3600" }
+      ]
+    },
+    {
       "source": "/for/:industry",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
-        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
-      ]
-    },
-    {
-      "source": "/for/:industry/:location",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
-        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
-      ]
-    },
-    {
-      "source": "/merchants/:location",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
         { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
@@ -46,6 +53,13 @@
     },
     {
       "source": "/deals/:location",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
+      ]
+    },
+    {
+      "source": "/locations",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" },
         { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=3600" }
@@ -111,6 +125,7 @@
   "rewrites": [
     { "source": "/store/:slug", "destination": "/api/store-page?slug=:slug" },
     { "source": "/deals/:location", "destination": "/api/deals-page?location=:location" },
+    { "source": "/locations", "destination": "/api/deals-page?mode=locations" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/sitemap-live.xml", "destination": "/api/sitemap" },
     { "source": "/join/:code", "destination": "/join" },
@@ -155,9 +170,7 @@
       "destination": "/api/deals-page"
     },
     { "source": "/localperks", "destination": "/api/deals-page?mode=directory" },
-    { "source": "/for/:industry/:location", "destination": "/api/b2b-seo-page?mode=combo&industry=:industry&location=:location" },
     { "source": "/for/:industry", "destination": "/api/b2b-seo-page?mode=industry&industry=:industry" },
-    { "source": "/merchants/:location", "destination": "/api/b2b-seo-page?mode=city&location=:location" },
     { "source": "/merchants", "destination": "/merchants.html" },
     { "source": "/about", "destination": "/about.html" },
     { "source": "/faq", "destination": "/faq.html" },
@@ -169,6 +182,9 @@
     { "source": "/get-started", "destination": "/get-started.html" }
   ],
   "redirects": [
+    { "source": "/for/:industry/:location", "destination": "/for/:industry", "permanent": true },
+    { "source": "/merchants/:location", "destination": "/merchants", "permanent": true },
+    { "source": "/deals/orange-county", "destination": "/locations", "permanent": true },
     { "source": "/codes.html", "destination": "/codes", "permanent": true },
     { "source": "/deals/store/:merchant", "destination": "/store/:merchant", "permanent": true },
     { "source": "/deals", "destination": "/localperks", "permanent": true },

@@ -813,11 +813,15 @@
     <div class="footer-inner">
       <span class="footer-brand">Perkfinity</span>
       <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/localperks">Nearby Deals</a>
+        <a href="/codes">Promo Codes</a>
+        <a href="/locations">Locations</a>
         <a href="/about">About Us</a>
         <a href="/merchants">For Businesses</a>
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms-of-use">Terms of Use</a>
-        <a href="mailto:hello@perkfinity.net">Contact</a>
+        <a href="/faq">FAQ</a>
+        <a href="/contact">Contact</a>
       </nav>
       <div class="footer-copy">© 2026 Perkfinity® · perkfinity.net · by Safe Box Financial Technologies and Education LLC</div>
     </div>
@@ -882,17 +886,27 @@
     let allBrands = [];
     let activeCategory = 'all';
 
+    let _allOnlineBrandsCache = Array.isArray(window.__SSR_ONLINE_BRANDS__) && window.__SSR_ONLINE_BRANDS__.length > 0
+      ? window.__SSR_ONLINE_BRANDS__
+      : null;
+
     async function loadBrands(cat) {
       const grid  = document.getElementById('brands-grid');
       const state = document.getElementById('brands-state');
-      grid.innerHTML = '';
-      state.innerHTML = '<div class="spinner"></div><p>Loading brand deals…</p>';
-      state.style.display = 'block';
+      if (!_allOnlineBrandsCache) {
+        grid.innerHTML = '';
+        state.innerHTML = '<div class="spinner"></div><p>Loading brand deals…</p>';
+        state.style.display = 'block';
+      }
       try {
-        const qs = (cat && cat !== 'all') ? `?category=${encodeURIComponent(cat)}` : '';
-        const res = await fetch(`${BACKEND}/api/v1/public/online-merchants${qs}`);
-        const json = await res.json();
-        allBrands = json.data || [];
+        if (!_allOnlineBrandsCache) {
+          const res = await fetch(`${BACKEND}/api/v1/public/online-merchants`);
+          const json = await res.json();
+          _allOnlineBrandsCache = Array.isArray(json.data) ? json.data : [];
+        }
+        allBrands = (!cat || cat === 'all')
+          ? _allOnlineBrandsCache
+          : _allOnlineBrandsCache.filter(b => b.business_category === cat);
         renderBrands(allBrands);
 
         // Check for deep-link URL search parameters (e.g. ?search=... or ?brand=...)
@@ -966,7 +980,7 @@
         </div>`;
 
         const brandName = (b.business_name || b.merchant_name || 'Brand');
-        const brandSlug = slugify(brandName);
+        const brandSlug = b.slug || slugify(brandName);
         const card = document.createElement('article');
         card.className = 'brand-card';
         card.onclick = () => openOnlineBrandCard(b);

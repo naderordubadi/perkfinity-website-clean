@@ -5,8 +5,10 @@ User-agent: *
 Allow: /
 Allow: /codes
 Allow: /localperks
+Allow: /locations
 Allow: /deals/
 Allow: /store/
+Allow: /for/
 Allow: /merchants
 Allow: /get-started
 Allow: /apply

@@ -7,7 +7,7 @@
  *  - Tier A (/merchants/:location >= 1 active store) & Tier B (/for/:industry/:location >= 3 active stores) qualification
  */
 
-const { classifyMerchantSEO, resolveRegionHub } = require('./_seo-keywords');
+const { classifyMerchantSEO } = require('./_seo-keywords');
 
 const COUNTY_HUBS = {
   'orange-county': { slug: 'orange-county', name: 'Orange County', state: 'CA', type: 'county' },
@@ -517,135 +517,11 @@ function matchMerchantToIndustrySlug(merchant) {
   return 'retail-ecommerce';
 }
 
-function resolveB2BLocationInfo(rawSlug, merchants = []) {
-  const clean = slugifyBasic(rawSlug);
-  if (!clean) return null;
-  if (COUNTY_HUBS[clean]) return COUNTY_HUBS[clean];
-  if (clean.endsWith('-county')) {
-    const name = clean.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-    return { slug: clean, name, state: 'CA', type: 'county' };
-  }
-  const cityMatch = (merchants || []).find(m => slugifyBasic(m.city) === clean);
-  if (cityMatch) {
-    return { slug: clean, name: String(cityMatch.city).trim(), state: cityMatch.state || 'CA', type: 'city' };
-  }
-  const name = clean.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  return { slug: clean, name, state: 'CA', type: 'city' };
-}
-
-function filterMerchantsForLocation(allMerchants, locSlug) {
-  const clean = slugifyBasic(locSlug);
-  const safeAll = Array.isArray(allMerchants) ? allMerchants : [];
-  if (!clean) return [];
-  const isCounty = isCountySlug(clean);
-  return safeAll.filter(m => {
-    if (m.business_presence === 'online') return false;
-    if (isCounty) {
-      const hub = resolveRegionHub(m.city, m.state);
-      return hub && hub.slug === clean;
-    }
-    return slugifyBasic(m.city) === clean;
-  });
-}
-
-function maxDateStr(a, b) {
-  if (!a) return b;
-  if (!b) return a;
-  return a > b ? a : b;
-}
-
-function fmtIsoDate(d, fallback = '2026-12-05') {
-  if (!d) return fallback;
-  const parsed = new Date(d);
-  if (Number.isNaN(parsed.getTime())) return fallback;
-  const now = new Date();
-  return (parsed > now ? now : parsed).toISOString().split('T')[0];
-}
-
-function computeQualifiedB2BLocations(localMerchants = [], onlineMerchants = [], templateDate = '2026-12-05') {
-  const safeLocal = (Array.isArray(localMerchants) ? localMerchants : []).filter(m => m.business_presence !== 'online');
-  const safeOnline = Array.isArray(onlineMerchants) ? onlineMerchants : [];
-  const dedupedAll = [];
-  const seenIds = new Set();
-  [...safeLocal, ...safeOnline].forEach(m => {
-    const key = m.id || slugifyBasic(m.business_name);
-    if (!key || seenIds.has(key)) return;
-    seenIds.add(key);
-    dedupedAll.push(m);
-  });
-
-  // Tier A locations: cities (>= 1 non-online store) + county hubs (>= 1 store in region)
-  const locationMap = new Map();
-  const comboMap = new Map();
-
-  function trackLocationAndCombo(locObj, merchant, indSlug, mod) {
-    if (!locObj || !locObj.slug) return;
-    const prevLoc = locationMap.get(locObj.slug);
-    locationMap.set(locObj.slug, {
-      slug: locObj.slug,
-      name: locObj.name,
-      state: locObj.state || 'CA',
-      type: locObj.type,
-      count: (prevLoc?.count || 0) + 1,
-      lastmod: maxDateStr(prevLoc?.lastmod, mod)
-    });
-
-    const comboKey = `${indSlug}::${locObj.slug}`;
-    const prevCombo = comboMap.get(comboKey);
-    comboMap.set(comboKey, {
-      industrySlug: indSlug,
-      locationSlug: locObj.slug,
-      locationName: locObj.name,
-      locationState: locObj.state || 'CA',
-      locationType: locObj.type,
-      count: (prevCombo?.count || 0) + 1,
-      lastmod: maxDateStr(prevCombo?.lastmod, mod)
-    });
-  }
-
-  dedupedAll.forEach(m => {
-    if (m.business_presence === 'online') return;
-    const mod = maxDateStr(fmtIsoDate(m.updated_at), templateDate);
-    const indSlug = matchMerchantToIndustrySlug(m);
-    const cSlug = slugifyBasic(m.city);
-    if (cSlug && !isCountySlug(cSlug)) {
-      trackLocationAndCombo({
-        slug: cSlug,
-        name: String(m.city).trim(),
-        state: m.state || 'CA',
-        type: 'city'
-      }, m, indSlug, mod);
-    }
-    const hub = resolveRegionHub(m.city, m.state);
-    if (hub && hub.isCountyHub && hub.slug) {
-      trackLocationAndCombo({
-        slug: hub.slug,
-        name: hub.name,
-        state: m.state || 'CA',
-        type: 'county'
-      }, m, indSlug, mod);
-    }
-  });
-
-  const activeCities = Array.from(locationMap.values())
-    .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
-
-  // Tier B Doorway Guard: strictly >= 3 active stores for any Location × Industry pair
-  const qualifiedCombos = Array.from(comboMap.values())
-    .filter(c => c.count >= 3)
-    .sort((a, b) => (b.count - a.count) || a.locationName.localeCompare(b.locationName));
-
-  return { activeCities, qualifiedCombos };
-}
-
 module.exports = {
   INDUSTRIES,
   COUNTY_HUBS,
   slugifyBasic,
   isCountySlug,
   getIndustryBySlug,
-  matchMerchantToIndustrySlug,
-  resolveB2BLocationInfo,
-  filterMerchantsForLocation,
-  computeQualifiedB2BLocations
+  matchMerchantToIndustrySlug
 };

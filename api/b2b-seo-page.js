@@ -12,10 +12,7 @@ const {
   INDUSTRIES,
   slugifyBasic,
   getIndustryBySlug,
-  matchMerchantToIndustrySlug,
-  resolveB2BLocationInfo,
-  filterMerchantsForLocation,
-  computeQualifiedB2BLocations
+  matchMerchantToIndustrySlug
 } = require('./_b2b-seo-config');
 
 function escapeHtml(str) {
@@ -187,8 +184,8 @@ function renderProofGridHtml(merchants, heading, subheading, emptyCtaHref = '/ap
 
   const cards = safeList.map(m => {
     const bName = m.business_name || m.merchant_name || 'Participating Business';
-    const bSlug = slugify(bName);
-    const cityLabel = m.city ? `${String(m.city).trim()}${m.state ? ', ' + m.state : ''}` : 'Online Nationwide';
+    const bSlug = m.slug || slugify(bName);
+    const cityLabel = m.city ? `${String(m.city).split(',')[0].trim()}${m.state ? ', ' + m.state : ''}` : 'Online Nationwide';
     const offer = m.welcome_offer_text || 'Exclusive Member Perk';
     const indSlug = matchMerchantToIndustrySlug(m);
     const indObj = getIndustryBySlug(indSlug);
@@ -526,6 +523,7 @@ ${JSON.stringify(schemaGraph, null, 2)}
         <a href="/apply">Apply</a>
         <a href="/enterprise">Enterprise (5+ Locations)</a>
         <a href="/localperks">Local Deals Directory</a>
+        <a href="/locations">Locations</a>
         <a href="/faq#businesses">FAQ</a>
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms-of-use">Terms of Use</a>
@@ -543,8 +541,6 @@ function buildIndustryPageHtml(industrySlug, localMerchants = [], onlineMerchant
 
   const all = dedupeMerchants(localMerchants, onlineMerchants);
   const matching = all.filter(m => matchMerchantToIndustrySlug(m) === ind.slug);
-  const { activeCities, qualifiedCombos } = computeQualifiedB2BLocations(localMerchants, onlineMerchants);
-  const industryCombos = qualifiedCombos.filter(c => c.industrySlug === ind.slug);
 
   const canonicalUrl = `https://www.perkfinity.net/for/${ind.slug}`;
   const schemaGraph = {
@@ -597,30 +593,12 @@ function buildIndustryPageHtml(industrySlug, localMerchants = [], onlineMerchant
           item: {
             '@type': 'LocalBusiness',
             name: m.business_name || m.merchant_name,
-            url: `https://www.perkfinity.net/store/${slugify(m.business_name || m.merchant_name)}`
+            url: `https://www.perkfinity.net/store/${m.slug || slugify(m.business_name || m.merchant_name)}`
           }
         }))
       }] : [])
     ]
   };
-
-  const comboLinksHtml = industryCombos.length > 0 ? `
-    <div style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e8f0;">
-      <strong style="font-size:13px;color:#334155;">Qualified Regional ${escapeHtml(ind.shortName)} Hubs:</strong>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        ${industryCombos.map(c => `<a href="/for/${ind.slug}/${c.locationSlug}" class="slot-pill live">${escapeHtml(ind.shortName)} in ${escapeHtml(c.locationName)} (${c.count} live)</a>`).join('')}
-      </div>
-    </div>
-  ` : '';
-
-  const cityHubsHtml = activeCities.length > 0 ? `
-    <div style="margin-top:18px;">
-      <strong style="font-size:13px;color:#334155;">Active City Business Hubs:</strong>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        ${activeCities.slice(0, 10).map(c => `<a href="/merchants/${c.slug}" class="slot-pill open">${escapeHtml(c.name)} Businesses (${c.count})</a>`).join('')}
-      </div>
-    </div>
-  ` : '';
 
   const bodyHtml = `
     <section class="pain-section">
@@ -648,8 +626,6 @@ function buildIndustryPageHtml(industrySlug, localMerchants = [], onlineMerchant
             </ul>
           </div>
         </div>
-        ${comboLinksHtml}
-        ${cityHubsHtml}
       </div>
     </section>
 
@@ -681,270 +657,6 @@ function buildIndustryPageHtml(industrySlug, localMerchants = [], onlineMerchant
   });
 }
 
-function buildCityB2BPageHtml(rawLocSlug, localMerchants = [], onlineMerchants = []) {
-  const loc = resolveB2BLocationInfo(rawLocSlug, localMerchants);
-  if (!loc) return null;
-
-  const matching = filterMerchantsForLocation(localMerchants, loc.slug);
-  const isIndexable = matching.length >= 1;
-  const canonicalUrl = `https://www.perkfinity.net/merchants/${loc.slug}`;
-
-  // Group represented vs open industry slots in this city/county
-  const indCounts = new Map();
-  matching.forEach(m => {
-    const slug = matchMerchantToIndustrySlug(m);
-    indCounts.set(slug, (indCounts.get(slug) || 0) + 1);
-  });
-  const represented = INDUSTRIES.filter(i => (indCounts.get(i.slug) || 0) > 0);
-  const openSlots = INDUSTRIES.filter(i => (indCounts.get(i.slug) || 0) === 0);
-
-  const cityFaqs = [
-    {
-      q: `How does Perkfinity help ${loc.name} businesses get found on Google and AI search?`,
-      a: `Every approved ${loc.name} merchant receives an indexed SEO store page (/store/your-brand) plus inclusion in /deals/${loc.slug} and Perkfinity's interactive iOS/Android Map View — capturing high-intent local searches without paying $500–$2,000+/mo agency retainers.`
-    },
-    {
-      q: `Are there any commissions or POS hardware fees for ${loc.name} stores?`,
-      a: `Never. Plans start at $149/mo flat with 0% commission forever. Print the included 5.5" x 8.5" QR stand at your counter — customers scan in 2 seconds with their own phone.`
-    },
-    {
-      q: `What kinds of businesses already participate in ${loc.name}?`,
-      a: matching.length > 0
-        ? `Currently ${matching.length} active local ${matching.length === 1 ? 'business participates' : 'businesses participate'} in ${loc.name} across ${represented.map(r => r.shortName).join(', ')} — and new categories are open now.`
-        : `Perkfinity is actively onboarding founding ${loc.name} storefronts, restaurants, dental & medical clinics, salons, and home services.`
-    },
-    {
-      q: `When is my card charged if I apply today?`,
-      a: `Your card is never charged until your ${loc.name} business application is reviewed and approved.`
-    }
-  ];
-
-  const schemaGraph = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Perkfinity', item: 'https://www.perkfinity.net/' },
-          { '@type': 'ListItem', position: 2, name: 'For Businesses', item: 'https://www.perkfinity.net/merchants' },
-          { '@type': 'ListItem', position: 3, name: `${loc.name} Businesses`, item: canonicalUrl }
-        ]
-      },
-      {
-        '@type': 'Service',
-        name: `Perkfinity Local SEO & Customer Loyalty for ${loc.name}, ${loc.state} Businesses`,
-        serviceType: 'Local Business SEO, QR Customer Loyalty & Acquisition Platform',
-        areaServed: { '@type': 'Place', name: `${loc.name}, ${loc.state}` },
-        url: canonicalUrl,
-        provider: {
-          '@type': 'Organization',
-          name: 'Perkfinity',
-          url: 'https://www.perkfinity.net'
-        },
-        description: `Zero-commission local SEO, map discovery, and QR loyalty platform for businesses in ${loc.name}, ${loc.state}.`
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: cityFaqs.map(f => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a }
-        }))
-      },
-      ...(matching.length > 0 ? [{
-        '@type': 'ItemList',
-        name: `Participating ${loc.name} Businesses on Perkfinity`,
-        url: canonicalUrl,
-        numberOfItems: Math.min(matching.length, 15),
-        itemListElement: matching.slice(0, 15).map((m, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          item: {
-            '@type': 'LocalBusiness',
-            name: m.business_name || m.merchant_name,
-            url: `https://www.perkfinity.net/store/${slugify(m.business_name || m.merchant_name)}`
-          }
-        }))
-      }] : [])
-    ]
-  };
-
-  const title = `Local SEO & Zero-Commission Loyalty for ${loc.name}, ${loc.state} Businesses | Perkfinity`;
-  const description = matching.length > 0
-    ? `Join ${matching.length} active ${loc.name}, ${loc.state} businesses growing on Google SEO, ChatGPT & the Perkfinity App. Flat $149/mo, 0% commission, zero POS hardware.`
-    : `Attract ${loc.name}, ${loc.state} local shoppers with indexed Google SEO, interactive map pins & 2-second QR loyalty. Flat $149/mo, 0% commission.`;
-
-  const bodyHtml = `
-    <section class="pain-section">
-      <div class="section-inner">
-        <div class="section-label">${escapeHtml(loc.name)}, ${escapeHtml(loc.state)} Category Landscape</div>
-        <h2 class="section-title">${matching.length > 0 ? `${matching.length} active ${escapeHtml(loc.name)} businesses are already reaching local members` : `Claim founding local visibility in ${escapeHtml(loc.name)}`}</h2>
-        <p class="section-sub">See which industries are already live in ${escapeHtml(loc.name)} — and where founding open slots remain.</p>
-        <div class="slot-grid">
-          <div class="slot-box">
-            <h3>✅ Live Categories in ${escapeHtml(loc.name)} (${represented.length})</h3>
-            <div class="slot-pills">
-              ${represented.length > 0
-                ? represented.map(r => {
-                    const cnt = indCounts.get(r.slug) || 0;
-                    const href = cnt >= 3 ? `/for/${r.slug}/${loc.slug}` : `/for/${r.slug}`;
-                    return `<a href="${href}" class="slot-pill live">${r.icon} ${escapeHtml(r.shortName)} (${cnt})</a>`;
-                  }).join('\n')
-                : `<span style="font-size:13px;color:#64748b;">No categories filled yet — be #1!</span>`
-              }
-            </div>
-          </div>
-          <div class="slot-box">
-            <h3>🌟 Wide-Open Founding Categories (${openSlots.length})</h3>
-            <div class="slot-pills">
-              ${openSlots.map(o => `<a href="/for/${o.slug}" class="slot-pill open">${o.icon} ${escapeHtml(o.shortName)} — Open</a>`).join('\n')}
-            </div>
-          </div>
-        </div>
-        <div style="margin-top:20px;font-size:14px;color:#475569;">
-          Consumer View: <a href="/deals/${loc.slug}" style="color:#5b3fa5;font-weight:800;">Browse active ${escapeHtml(loc.name)} member deals →</a>
-        </div>
-      </div>
-    </section>
-
-    ${renderProofGridHtml(
-      matching,
-      `Active Participating Businesses in ${loc.name}`,
-      matching.length > 0
-        ? `Local businesses already attracting ${loc.name} members via Perkfinity Map View, QR stands & Google SEO store pages.`
-        : `Your business can appear right here as the first featured spot in ${loc.name}.`
-    )}
-
-    ${renderComparisonTableHtml(`${loc.name} Businesses`)}
-    ${renderPricingStripHtml()}
-    ${renderFaqAccordionHtml(cityFaqs, `${loc.name} Business Owner FAQ`)}
-  `;
-
-  return renderShellHtml({
-    title,
-    description,
-    canonicalUrl,
-    noindex: !isIndexable,
-    schemaGraph,
-    heroEyebrow: `📍 ${loc.name}, ${loc.state} Merchant Network`,
-    heroH1Html: `Grow Your ${escapeHtml(loc.name)} Business With <span>Local SEO &amp; Zero-Commission Perks</span>`,
-    heroSub: `Connect directly with ${loc.name} residents and shoppers searching Google, AI answers, and the Perkfinity mobile app — flat $149/mo with zero commissions and zero POS hardware.`,
-    bodyHtml
-  });
-}
-
-function buildComboPageHtml(industrySlug, rawLocSlug, localMerchants = [], onlineMerchants = []) {
-  const ind = getIndustryBySlug(industrySlug);
-  const loc = resolveB2BLocationInfo(rawLocSlug, localMerchants);
-  if (!ind || !loc) return null;
-
-  const locMerchants = filterMerchantsForLocation(localMerchants, loc.slug);
-  const matching = locMerchants.filter(m => matchMerchantToIndustrySlug(m) === ind.slug);
-  // Tier B Strict Doorway Guard: ONLY indexable when >= 3 active merchants exist in this exact (industry, location) pair
-  const isIndexable = matching.length >= 3;
-  const canonicalUrl = `https://www.perkfinity.net/for/${ind.slug}/${loc.slug}`;
-
-  const comboFaqs = [
-    ...ind.faqs.slice(0, 3),
-    {
-      q: `How many ${ind.shortName.toLowerCase()} businesses use Perkfinity in ${loc.name}?`,
-      a: `Currently ${matching.length} active ${ind.shortName.toLowerCase()} ${matching.length === 1 ? 'business participates' : 'businesses participate'} in ${loc.name}, ${loc.state}, giving neighborhood consumers trusted local discovery across /deals/${loc.slug} and the mobile app.`
-    }
-  ];
-
-  const schemaGraph = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Perkfinity', item: 'https://www.perkfinity.net/' },
-          { '@type': 'ListItem', position: 2, name: ind.shortName, item: `https://www.perkfinity.net/for/${ind.slug}` },
-          { '@type': 'ListItem', position: 3, name: `${loc.name}, ${loc.state}`, item: canonicalUrl }
-        ]
-      },
-      {
-        '@type': 'Service',
-        name: `${ind.shortName} Marketing & Local SEO in ${loc.name}, ${loc.state}`,
-        serviceType: ind.serviceType,
-        areaServed: { '@type': 'Place', name: `${loc.name}, ${loc.state}` },
-        url: canonicalUrl,
-        provider: { '@type': 'Organization', name: 'Perkfinity', url: 'https://www.perkfinity.net' },
-        description: `Zero-commission local SEO and QR loyalty platform for ${ind.shortName.toLowerCase()} businesses in ${loc.name}, ${loc.state}.`
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: comboFaqs.map(f => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a }
-        }))
-      },
-      ...(matching.length > 0 ? [{
-        '@type': 'ItemList',
-        name: `${ind.shortName} Businesses in ${loc.name}`,
-        url: canonicalUrl,
-        numberOfItems: matching.length,
-        itemListElement: matching.map((m, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          item: {
-            '@type': 'LocalBusiness',
-            name: m.business_name || m.merchant_name,
-            url: `https://www.perkfinity.net/store/${slugify(m.business_name || m.merchant_name)}`
-          }
-        }))
-      }] : [])
-    ]
-  };
-
-  const title = `${ind.shortName} Marketing, Local SEO & Perks in ${loc.name}, ${loc.state} | Perkfinity`;
-  const description = `${matching.length} active ${loc.name} ${ind.shortName.toLowerCase()} spots use Perkfinity for Google SEO, AI discovery & zero-commission QR loyalty. Flat $149/mo, 0% commission.`;
-
-  const bodyHtml = `
-    ${renderProofGridHtml(
-      matching,
-      `${matching.length} Participating ${ind.shortName} Businesses in ${loc.name}`,
-      `Verified ${loc.name} businesses driving direct visits, phone calls, and repeat members on Perkfinity.`
-    )}
-
-    <section class="pain-section" style="padding-top:20px;">
-      <div class="section-inner">
-        <div class="roi-callout">
-          <div>
-            <h3>📈 ${escapeHtml(ind.roiMath.headline)} in ${escapeHtml(loc.name)}</h3>
-            <p>${escapeHtml(ind.roiMath.detail)}</p>
-          </div>
-          <div class="offers-box">
-            <h4>Quick Links</h4>
-            <ul>
-              <li><a href="/for/${ind.slug}" style="color:#065f46;font-weight:700;">All ${escapeHtml(ind.shortName)} SEO Benefits →</a></li>
-              <li><a href="/merchants/${loc.slug}" style="color:#065f46;font-weight:700;">All ${escapeHtml(loc.name)} Business Categories →</a></li>
-              <li><a href="/deals/${loc.slug}" style="color:#065f46;font-weight:700;">Live ${escapeHtml(loc.name)} Member Deals →</a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    ${renderComparisonTableHtml(`${loc.name} ${ind.shortName}`)}
-    ${renderPricingStripHtml()}
-    ${renderFaqAccordionHtml(comboFaqs, `${loc.name} ${ind.shortName} FAQ`)}
-  `;
-
-  return renderShellHtml({
-    title,
-    description,
-    canonicalUrl,
-    noindex: !isIndexable,
-    schemaGraph,
-    heroEyebrow: `${ind.icon} ${ind.shortName} · ${loc.name}, ${loc.state}`,
-    heroH1Html: `${escapeHtml(ind.shortName)} SEO &amp; Customer Growth in <span>${escapeHtml(loc.name)}</span>`,
-    heroSub: ind.heroSub,
-    bodyHtml
-  });
-}
-
 module.exports = async function handler(req, res) {
   try {
     const q = req.query || {};
@@ -952,28 +664,32 @@ module.exports = async function handler(req, res) {
 
     let mode = q.mode || '';
     let industry = q.industry || '';
-    let location = q.location || '';
 
     if (!mode) {
       const comboMatch = urlStr.match(/\/for\/([^/?#]+)\/([^/?#]+)/);
       const indMatch = urlStr.match(/\/for\/([^/?#]+)/);
       const cityMatch = urlStr.match(/\/merchants\/([^/?#]+)/);
       if (comboMatch) {
-        mode = 'combo';
-        industry = decodeURIComponent(comboMatch[1]);
-        location = decodeURIComponent(comboMatch[2]);
+        const targetInd = slugifyBasic(decodeURIComponent(comboMatch[1]));
+        const dest = getIndustryBySlug(targetInd) ? `https://www.perkfinity.net/for/${targetInd}` : 'https://www.perkfinity.net/merchants';
+        res.writeHead(308, { Location: dest });
+        return res.end();
+      } else if (cityMatch) {
+        res.writeHead(308, { Location: 'https://www.perkfinity.net/merchants' });
+        return res.end();
       } else if (indMatch) {
         mode = 'industry';
         industry = decodeURIComponent(indMatch[1]);
-      } else if (cityMatch) {
-        mode = 'city';
-        location = decodeURIComponent(cityMatch[1]);
       }
     }
 
     const cleanInd = slugifyBasic(industry);
-    const cleanLoc = slugifyBasic(location);
-    if ((industry && (/[\${}]/.test(industry) || !cleanInd)) || (location && (/[\${}]/.test(location) || !cleanLoc))) {
+    if (mode === 'combo') {
+      const dest = getIndustryBySlug(cleanInd) ? `https://www.perkfinity.net/for/${cleanInd}` : 'https://www.perkfinity.net/merchants';
+      res.writeHead(308, { Location: dest });
+      return res.end();
+    }
+    if (mode === 'city' || !cleanInd || /[\${}]/.test(industry)) {
       res.writeHead(308, { Location: 'https://www.perkfinity.net/merchants' });
       return res.end();
     }
@@ -983,15 +699,7 @@ module.exports = async function handler(req, res) {
       fetchOnlineMerchants().catch(() => [])
     ]);
 
-    let html = null;
-    if (mode === 'combo') {
-      html = buildComboPageHtml(cleanInd, cleanLoc, localMerchants, onlineMerchants);
-    } else if (mode === 'industry') {
-      html = buildIndustryPageHtml(cleanInd, localMerchants, onlineMerchants);
-    } else if (mode === 'city') {
-      html = buildCityB2BPageHtml(cleanLoc, localMerchants, onlineMerchants);
-    }
-
+    const html = buildIndustryPageHtml(cleanInd, localMerchants, onlineMerchants);
     if (!html) {
       res.writeHead(308, { Location: 'https://www.perkfinity.net/merchants' });
       return res.end();
@@ -1009,5 +717,3 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.buildIndustryPageHtml = buildIndustryPageHtml;
-module.exports.buildCityB2BPageHtml = buildCityB2BPageHtml;
-module.exports.buildComboPageHtml = buildComboPageHtml;

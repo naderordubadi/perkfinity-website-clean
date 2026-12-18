@@ -919,39 +919,6 @@
             <div id="web-map-preview-card" style="display:none; position:absolute; left:14px; right:14px; bottom:14px; max-width:410px; margin:0 auto; z-index:30; background:#ffffff; border-radius:18px; border:1px solid rgba(15,23,42,0.14); box-shadow:0 14px 36px rgba(0,0,0,0.28); overflow:hidden; cursor:pointer;"></div>
           </div>
         </div>
-        <noscript>
-          <div style="background:#fff; border-radius:16px; padding:32px; margin-top:24px; box-shadow:0 4px 20px rgba(0,0,0,0.06); max-width:800px; margin-left:auto; margin-right:auto;">
-            <h2 style="font-size:20px; font-weight:800; color:#1a1a2e; margin-top:0;">Local Business &amp; Food Truck Perks in Orange County</h2>
-            <p style="color:#555; line-height:1.6;">Perkfinity connects shoppers with independent storefronts, food trucks, pop-up markets, and local services in Mission Viejo, Laguna Niguel, Laguna Hills, Aliso Viejo, and across South Orange County. Scan the countertop QR stand at participating counters to unlock instant rewards.</p>
-            <h3 style="font-size:16px; font-weight:700; color:#5b3fa5;">Service Areas &amp; Categories</h3>
-            <ul style="color:#444; line-height:1.8;">
-              <li><strong>Local Dining &amp; Drinks:</strong> Local cafes, juice bars, family restaurants, smoothie shops, and food trucks.</li>
-              <li><strong>Personal Care &amp; Salons:</strong> Barbershops, hair salons, nail spas, and wellness centers.</li>
-              <li><strong>Family &amp; Children:</strong> STEM learning centers, martial arts, tutoring, and family entertainment.</li>
-              <li><strong>Automotive &amp; Home Services:</strong> Trusted local mechanics, detailing, and home contractors.</li>
-            </ul>
-            <p style="color:#555; font-size:14px; margin-bottom:14px;">To discover deals near your current location and scan in-store QR counter stands, download the free Perkfinity app for iOS and Android, or enable JavaScript.</p>
-            <h3 style="font-size:16px; font-weight:700; color:#5b3fa5;">Active Regional Directories</h3>
-            <p style="color:#555; line-height:1.6; margin-bottom:14px;">
-              <a href="/deals/orange-county" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Orange County Deals Hub</a> · 
-              <a href="/deals/mission-viejo" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Mission Viejo Local Perks</a> · 
-              <a href="/deals/laguna-niguel" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Laguna Niguel Perks</a> · 
-              <a href="/deals/aliso-viejo" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Aliso Viejo Deals</a>
-            </p>
-            <h3 style="font-size:16px; font-weight:700; color:#5b3fa5;">Featured Local Merchant Deals, Coupons &amp; Offers</h3>
-            <p style="color:#555; line-height:1.8; margin-bottom:0;">
-              <a href="/store/juicy-way" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Juicy Way (Mission Viejo) Deals &amp; Coupons</a> — Smoothies, fresh juices, acai bowls, discounts &amp; cafe specials · 
-              <a href="/store/sattva-rasoi" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Sattva Rasoi (Mission Viejo) Deals &amp; Offers</a> — Authentic Indian dining, lunch specials, takeout coupons &amp; discounts · 
-              <a href="/store/stemtree-of-mission-viejo" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Stemtree (Mission Viejo) Discounts &amp; Deals</a> — STEM classes, coding, science tutoring &amp; enrollment savings · 
-              <a href="/store/cali-curry-house" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Cali Curry House Deals &amp; Coupons</a> — Indian cuisine, curry specials, lunch combos &amp; dining discounts · 
-              <a href="/store/chai-me-to-the-moon" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Chai Me To The Moon Deals &amp; Specials</a> — Artisanal chai, specialty teas, bakery treats &amp; cafe offers · 
-              <a href="/store/a-z-tech-automotive" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">A-Z Tech Automotive (Mission Viejo) Coupons &amp; Deals</a> — Auto repair, brake service, tire specials &amp; oil change discounts · 
-              <a href="/store/chaska" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Chaska (Laguna Niguel) Deals &amp; Offers</a> — Indian street food, dinner combos &amp; dining discounts · 
-              <a href="/store/highseas-trading-co" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">Highseas Trading Co Deals &amp; Discounts</a> — Hawaiian shirts, coastal apparel &amp; clothing offers · 
-              <a href="/store/dermfx" style="color:#5b3fa5; font-weight:700; text-decoration:underline;">DermFx (Mission Viejo) Deals &amp; Specials</a> — Med spa treatments, skincare, Botox &amp; laser discounts
-            </p>
-          </div>
-        </noscript>
         <div id="lp-state" class="state-box" style="display:none;"></div>
       </div>
     </section>
@@ -962,11 +929,15 @@
     <div class="footer-inner">
       <span class="footer-brand">Perkfinity®</span>
       <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/localperks">Nearby Deals</a>
+        <a href="/codes">Promo Codes</a>
+        <a href="/locations">Locations</a>
         <a href="/about">About Us</a>
         <a href="/merchants">For Businesses</a>
         <a href="/privacy-policy">Privacy Policy</a>
         <a href="/terms-of-use">Terms of Use</a>
-        <a href="mailto:hello@perkfinity.net">Contact</a>
+        <a href="/faq">FAQ</a>
+        <a href="/contact">Contact</a>
       </nav>
       <div class="footer-copy">© 2026 Perkfinity® · perkfinity.net · by Safe Box Financial Technologies and Education LLC</div>
     </div>
@@ -1179,25 +1150,44 @@
       const stateEl = document.getElementById('lp-state');
       const countEl = document.getElementById('results-count');
 
+      const allCities = (cityVal ? [cityVal, ...extraCities] : [...extraCities]).map(c => c.split(',')[0].trim().toLowerCase()).filter(Boolean);
+      const allZips   = (zipVal  ? [zipVal,  ...extraZips]  : [...extraZips]).map(z => z.trim()).filter(Boolean);
+
+      // Hydrate instantaneously from SSR payload (0 extra Neon/API calls on initial load)
+      let activeSourceFeed = _allLocalMerchantsCache;
+      if (!activeSourceFeed && Array.isArray(window.__SSR_LOCAL_MERCHANTS__) && window.__SSR_LOCAL_MERCHANTS__.length > 0) {
+        if (window.__SSR_LOCAL_SCOPE__ === 'all') {
+          _allLocalMerchantsCache = window.__SSR_LOCAL_MERCHANTS__;
+          activeSourceFeed = _allLocalMerchantsCache;
+        } else if (
+          typeof window.__SSR_LOCAL_SCOPE__ === 'string' &&
+          window.__SSR_LOCAL_SCOPE__.startsWith('city:') &&
+          allCities.length === 1 &&
+          allZips.length === 0 &&
+          slugify(allCities[0]) === window.__SSR_LOCAL_SCOPE__.slice(5)
+        ) {
+          activeSourceFeed = window.__SSR_LOCAL_MERCHANTS__;
+        }
+      }
+
       listEl.innerHTML = '';
-      if (!_allLocalMerchantsCache) {
+      if (!activeSourceFeed) {
         stateEl.innerHTML = '<div class="spinner"></div><p>Searching…</p>';
         stateEl.style.display = 'block';
       }
 
       try {
-        // Fetch full active local merchant feed ONCE and filter 100% client-side (0 extra Neon DB queries!)
-        if (!_allLocalMerchantsCache) {
+        // Fetch full active local merchant feed ONCE when needed and filter client-side
+        if (!activeSourceFeed) {
           const res  = await fetch(`${BACKEND}/api/v1/public/local-merchants`);
           const json = await res.json();
           _allLocalMerchantsCache = Array.isArray(json.data) ? json.data : [];
+          activeSourceFeed = _allLocalMerchantsCache;
         }
 
-        const allCities = (cityVal ? [cityVal, ...extraCities] : [...extraCities]).map(c => c.trim().toLowerCase()).filter(Boolean);
-        const allZips   = (zipVal  ? [zipVal,  ...extraZips]  : [...extraZips]).map(z => z.trim()).filter(Boolean);
         const qLower    = q.toLowerCase();
 
-        let results = _allLocalMerchantsCache.filter(m => {
+        let results = activeSourceFeed.filter(m => {
           if (qLower) {
             const matchName  = (m.business_name || m.merchant_name || '').toLowerCase().includes(qLower);
             const matchCity  = (m.city || '').toLowerCase().includes(qLower);
@@ -1228,6 +1218,11 @@
         const onDealsPath = window.location.pathname.startsWith('/deals/');
         if (results.length === 0 && (window.__PERKFINITY_EMPTY_LOCATION_FALLBACK || onDealsPath) && !_didEmptyCityFallback && !q && !zipVal && allCities.length > 0) {
           _didEmptyCityFallback = true;
+          if (!_allLocalMerchantsCache) {
+            const res = await fetch(`${BACKEND}/api/v1/public/local-merchants`);
+            const json = await res.json();
+            _allLocalMerchantsCache = Array.isArray(json.data) ? json.data : [];
+          }
           let fbResults = _allLocalMerchantsCache.slice();
           if (activeCategory !== 'all') fbResults = fbResults.filter(m => m.business_category === activeCategory);
           if (fbResults.length > 0) {
@@ -1256,7 +1251,7 @@
         if (currentStoreSlug && typeof slugify === 'function') {
           const sSlug = slugify(currentStoreSlug);
           const matchIdx = results.findIndex(m => {
-            const mSlug = slugify(m.business_name || m.merchant_name);
+            const mSlug = m.slug || slugify(m.business_name || m.merchant_name);
             return mSlug === sSlug || mSlug.includes(sSlug) || sSlug.includes(mSlug);
           });
           if (matchIdx > -1) {
@@ -1330,7 +1325,7 @@
           </div>`;
 
           const merchName = (m.business_name || m.merchant_name || 'Brand');
-          const merchSlug = slugify(merchName);
+          const merchSlug = m.slug || slugify(merchName);
           const row = document.createElement('article');
           row.className = 'merchant-row';
           row.dataset.merchantId = m.id;
@@ -1395,11 +1390,11 @@
       if (storeParam && window._localMerchantsMap) {
         const storeSlug = slugify(storeParam);
         // Exact slug match
-        targetMerchant = Object.values(window._localMerchantsMap).find(m => slugify(m.business_name || m.merchant_name) === storeSlug);
+        targetMerchant = Object.values(window._localMerchantsMap).find(m => (m.slug || slugify(m.business_name || m.merchant_name)) === storeSlug);
         // Partial/fuzzy match
         if (!targetMerchant) {
           targetMerchant = Object.values(window._localMerchantsMap).find(m => {
-            const mSlug = slugify(m.business_name || m.merchant_name);
+            const mSlug = m.slug || slugify(m.business_name || m.merchant_name);
             return mSlug.includes(storeSlug) || storeSlug.includes(mSlug);
           });
         }
@@ -1438,7 +1433,7 @@
           const onlineMerchants = json.data || [];
           const storeSlug = slugify(storeParam);
           const onlineMatch = onlineMerchants.find(m => {
-            const mSlug = slugify(m.business_name || m.merchant_name);
+            const mSlug = m.slug || slugify(m.business_name || m.merchant_name);
             return mSlug === storeSlug || mSlug.includes(storeSlug) || storeSlug.includes(mSlug);
           });
           if (onlineMatch) {
@@ -1452,7 +1447,7 @@
         _autoOpenTriggered = true;
 
         const bName = targetMerchant.business_name || targetMerchant.merchant_name || 'Brand';
-        const bCity = targetMerchant.city || 'Orange County';
+        const bCity = (targetMerchant.city || '').split(',')[0].trim() || 'Local Area';
         const bState = targetMerchant.state || 'CA';
         const catInfo = getCategoryKeywords(targetMerchant.business_category);
 
@@ -1471,7 +1466,7 @@
         if (breadcrumb) {
           const parentSlug = slugify(bCity);
           const parentDealsHref = '/deals/' + parentSlug;
-          breadcrumb.innerHTML = `<a href="/deals/orange-county" style="color:#c4b5fd; text-decoration:none;">Orange County</a> &rsaquo; <a href="` + parentDealsHref + `" style="color:#c4b5fd; text-decoration:none;">${bCity}</a> &rsaquo; <span style="color:#fff;">${bName}</span>`;
+          breadcrumb.innerHTML = `<a href="/locations" style="color:#c4b5fd; text-decoration:none;">Locations</a> &rsaquo; <a href="` + parentDealsHref + `" style="color:#c4b5fd; text-decoration:none;">${bCity}</a> &rsaquo; <span style="color:#fff;">${bName}</span>`;
           breadcrumb.style.display = 'block';
         }
 
@@ -1621,8 +1616,8 @@
       'san-clemente': { name: 'San Clemente', type: 'city', state: 'CA', county: 'Orange County', parentSlug: 'orange-county' },
       'dana-point': { name: 'Dana Point', type: 'city', state: 'CA', county: 'Orange County', parentSlug: 'orange-county' },
       'ladera-ranch': { name: 'Ladera Ranch', type: 'city', state: 'CA', county: 'Orange County', parentSlug: 'orange-county' },
-      'los-angeles': { name: 'Los Angeles', type: 'county', state: 'CA' },
-      'la': { name: 'Los Angeles', type: 'county', state: 'CA' },
+      'los-angeles': { name: 'Los Angeles', type: 'city', state: 'CA' },
+      'la': { name: 'Los Angeles', type: 'city', state: 'CA' },
       'pasadena': { name: 'Pasadena', type: 'city', state: 'CA', county: 'Los Angeles', parentSlug: 'los-angeles' },
       'long-beach': { name: 'Long Beach', type: 'city', state: 'CA', county: 'Los Angeles', parentSlug: 'los-angeles' },
       'glendale': { name: 'Glendale', type: 'city', state: 'CA', county: 'Los Angeles', parentSlug: 'los-angeles' }
@@ -1685,13 +1680,8 @@
         if (!isSsrDealsPage) document.title = `${geo.name} Deals, Local Discounts & Promo Codes | Perkfinity`;
         const cityInput = document.getElementById('city-input');
         if (cityInput) cityInput.value = geo.name;
-        if (breadcrumb) {
-          if (geo.county && geo.parentSlug) {
-            const parentDealsHref = '/deals/' + geo.parentSlug;
-            breadcrumb.innerHTML = `<a href="` + parentDealsHref + `" style="color:#c4b5fd; text-decoration:none;">${geo.county}</a> &rsaquo; <span style="color:#fff;">${geo.name}</span>`;
-          } else {
-            breadcrumb.innerHTML = `<a href="/localperks" style="color:#c4b5fd; text-decoration:none;">Nearby Deals</a> &rsaquo; <span style="color:#fff;">${geo.name}</span>`;
-          }
+        if (!isSsrDealsPage && breadcrumb) {
+          breadcrumb.innerHTML = `<a href="/locations" style="color:#c4b5fd; text-decoration:none;">Locations</a> &rsaquo; <span style="color:#fff;">${geo.name}</span>`;
           breadcrumb.style.display = 'block';
         }
       }
@@ -1865,6 +1855,22 @@
         const activeTerm = sqVal || cityVal || zipVal;
         if (fsInput) fsInput.value = activeTerm;
         if (fsClear) fsClear.style.display = activeTerm ? 'block' : 'none';
+      } else {
+        try {
+          const curUrl = new URL(window.location.href);
+          let changed = false;
+          if (curUrl.hash === '#map' || curUrl.hash === '#fullmap') {
+            curUrl.hash = '';
+            changed = true;
+          }
+          if (curUrl.searchParams.get('map') === 'full') {
+            curUrl.searchParams.delete('map');
+            changed = true;
+          }
+          if (changed && window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', curUrl.pathname + curUrl.search + curUrl.hash);
+          }
+        } catch {}
       }
 
       if (panel) panel.classList.toggle('web-map-fullscreen', _webMapFullPage);
@@ -1884,16 +1890,33 @@
       }, 40);
     }
 
+    async function openWebMapFullPage() {
+      _userManuallyToggledMap = true;
+      const wrap = document.getElementById('results-split-wrap');
+      if (wrap) wrap.classList.add('map-active');
+      _webMapOpen = true;
+      setWebMapFullPage(true);
+      await setWebMapView(true);
+      if (_webMapInstance) {
+        try { _webMapInstance.resize(); } catch {}
+        if (!_webSelectedPinId && _webCurrentSpreadPins.length > 0) {
+          fitWebMapStartingBounds(_webCurrentSpreadPins, 0);
+        }
+      }
+    }
+    window.openWebMapFullPage = openWebMapFullPage;
+
     function toggleWebMapFullPage() {
       setWebMapFullPage(!_webMapFullPage);
     }
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && _webMapFullPage) {
-        const stdPopup = document.getElementById('merchantModalOverlay') || document.getElementById('popup-overlay');
-        const vipPopup = document.getElementById('vipFullPageOverlay');
-        const modalOpen = (stdPopup && stdPopup.style.display !== 'none' && stdPopup.classList.contains('open')) || (stdPopup && stdPopup.style.display === 'flex') || (vipPopup && vipPopup.style.display !== 'none');
-        if (!modalOpen) setWebMapFullPage(false);
+        const stdPopup = document.getElementById('reveal-popup-dynamic') || document.getElementById('merchantModalOverlay') || document.getElementById('popup-overlay');
+        const vipPopup = document.getElementById('fullpage-takeover-overlay') || document.getElementById('vipFullPageOverlay');
+        const stdOpen = Boolean(stdPopup && stdPopup.style.display && stdPopup.style.display !== 'none');
+        const vipOpen = Boolean(vipPopup && vipPopup.style.display && vipPopup.style.display !== 'none');
+        if (!stdOpen && !vipOpen) setWebMapFullPage(false);
       }
     });
 
@@ -2172,10 +2195,13 @@
       fitWebMapStartingBounds(pins, 350);
     }
 
-    // Auto-load all merchants on page open (and default to 50/50 Split View on Desktop & Horizontal Duo!)
+    // Auto-load all merchants on page open (and default to 50/50 Split View on Desktop & Horizontal Duo, or Full-Page Map when requested!)
+    const wantsFullPageMap = window.location.hash === '#map' || window.location.hash === '#fullmap' || urlParams.get('map') === 'full';
     doSearch();
     loadCarousel();
-    if (window.matchMedia) {
+    if (wantsFullPageMap) {
+      openWebMapFullPage();
+    } else if (window.matchMedia) {
       const splitMql = window.matchMedia(SPLIT_DEFAULT_MQ);
       if (splitMql.matches) {
         setWebMapView(true);
@@ -2186,6 +2212,11 @@
         });
       }
     }
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#map' || window.location.hash === '#fullmap') {
+        openWebMapFullPage();
+      }
+    });
   </script>
 </body>
 </html>

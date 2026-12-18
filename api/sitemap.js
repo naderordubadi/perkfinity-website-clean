@@ -2,21 +2,22 @@
  * Website-Perkfinity/api/sitemap.js
  *
  * Dynamic XML Sitemap Generator (/sitemap.xml).
- * - Lists core static pages with stable deployment dates.
- * - Dynamically lists only active (≥1 live merchant) /deals/:city hubs, /localperks, /codes,
- *   and active /store/:slug landing pages using real m.updated_at dates.
- * - Excludes 0-merchant cities and deduplicates all <loc> URLs so Google Search Console stays 100% clean.
+ * - Lists core static & directory pages (/locations, /localperks, /codes, /merchants, etc.).
+ * - Dynamically lists only active (≥1 live merchant) /deals/:city hubs (strictly city, not county)
+ *   and active /store/:slug landing pages using real m.slug + m.updated_at dates.
+ * - Lists the 13 distinct B2B industry pages (/for/:industry) while excluding deleted B2B city/combo clones.
  */
 
 const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page');
-const { INDUSTRIES, computeQualifiedB2BLocations } = require('./_b2b-seo-config');
+const { INDUSTRIES } = require('./_b2b-seo-config');
 
 const STATIC_DEPLOY_DATE = '2026-12-05';
-const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-05';
+const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-18';
 const FALLBACK_MERCHANT_DATE = '2026-11-01';
 
 const COUNTY_SLUGS = new Set([
   'orange-county',
+  'oc',
   'los-angeles-county',
   'san-diego-county',
   'riverside-county',
@@ -27,7 +28,7 @@ const CORE_PAGES = [
   { loc: 'https://www.perkfinity.net/', changefreq: 'daily', priority: '1.0', lastmodKey: 'all' },
   { loc: 'https://www.perkfinity.net/codes', changefreq: 'daily', priority: '0.9', lastmodKey: 'online' },
   { loc: 'https://www.perkfinity.net/localperks', changefreq: 'daily', priority: '0.9', lastmodKey: 'local' },
-  { loc: 'https://www.perkfinity.net/deals/orange-county', changefreq: 'daily', priority: '0.9', lastmodKey: 'local' },
+  { loc: 'https://www.perkfinity.net/locations', changefreq: 'daily', priority: '0.9', lastmodKey: 'local' },
   { loc: 'https://www.perkfinity.net/merchants', changefreq: 'weekly', priority: '0.8' },
   { loc: 'https://www.perkfinity.net/get-started', changefreq: 'weekly', priority: '0.8' },
   { loc: 'https://www.perkfinity.net/apply', changefreq: 'weekly', priority: '0.8' },
@@ -62,7 +63,6 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
   const localList = Array.isArray(merchants) ? merchants : [];
   const onlineList = Array.isArray(onlineMerchants) ? onlineMerchants : [];
 
-  // Map active citySlug -> max updated_at (only non-online merchants, excluding *-county)
   const cityMap = new Map();
   let maxLocalDate = '';
 
@@ -70,7 +70,8 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     if (m.business_presence === 'online') return;
     const mod = maxDate(formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE), SEO_TEMPLATE_DEPLOY_DATE);
     maxLocalDate = maxDate(maxLocalDate, mod);
-    const cs = slugify(m.city);
+    const cleanCity = String(m.city || '').split(',')[0].trim();
+    const cs = slugify(cleanCity);
     if (cs && !isCountySlug(cs)) {
       cityMap.set(cs, maxDate(cityMap.get(cs), mod));
     }
@@ -82,17 +83,16 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     maxOnlineDate = maxDate(maxOnlineDate, mod);
   });
 
-  const maxAllDate = maxDate(maxLocalDate, maxOnlineDate) || STATIC_DEPLOY_DATE;
+  const maxAllDate = maxDate(maxLocalDate, maxOnlineDate) || SEO_TEMPLATE_DEPLOY_DATE;
   const hubDates = {
-    all: maxDate(maxAllDate, STATIC_DEPLOY_DATE),
-    local: maxDate(maxLocalDate, STATIC_DEPLOY_DATE),
-    online: maxDate(maxOnlineDate, STATIC_DEPLOY_DATE)
+    all: maxDate(maxAllDate, SEO_TEMPLATE_DEPLOY_DATE),
+    local: maxDate(maxLocalDate, SEO_TEMPLATE_DEPLOY_DATE),
+    online: maxDate(maxOnlineDate, SEO_TEMPLATE_DEPLOY_DATE)
   };
 
-  // Collect unique active storeSlug -> max(updated_at, SEO_TEMPLATE_DEPLOY_DATE) across both local & online lists
   const storeMap = new Map();
   [...localList, ...onlineList].forEach(m => {
-    const s = slugify(m.business_name);
+    const s = m.slug || slugify(m.business_name);
     if (!s) return;
     const mod = maxDate(formatLastMod(m.updated_at, FALLBACK_MERCHANT_DATE), SEO_TEMPLATE_DEPLOY_DATE);
     storeMap.set(s, maxDate(storeMap.get(s), mod));
@@ -125,19 +125,10 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     addEntry(`https://www.perkfinity.net/store/${slug}`, lastmod, 'weekly', '0.85');
   });
 
-  // B2B Industry Hubs (/for/:industry) — 13 high-intent verticals
-  const b2bHubLastmod = maxDate(hubDates.all, STATIC_DEPLOY_DATE);
+  // B2B Industry Hubs (/for/:industry) — 13 distinct high-intent verticals
+  const b2bHubLastmod = maxDate(hubDates.all, SEO_TEMPLATE_DEPLOY_DATE);
   INDUSTRIES.forEach(ind => {
     addEntry(`https://www.perkfinity.net/for/${ind.slug}`, b2bHubLastmod, 'weekly', '0.85');
-  });
-
-  // Tier A (/merchants/:location >= 1 active store) & Tier B (/for/:industry/:location >= 3 active stores)
-  const { activeCities, qualifiedCombos } = computeQualifiedB2BLocations(localList, onlineList, SEO_TEMPLATE_DEPLOY_DATE);
-  activeCities.forEach(loc => {
-    addEntry(`https://www.perkfinity.net/merchants/${loc.slug}`, loc.lastmod || b2bHubLastmod, 'weekly', '0.8');
-  });
-  qualifiedCombos.forEach(combo => {
-    addEntry(`https://www.perkfinity.net/for/${combo.industrySlug}/${combo.locationSlug}`, combo.lastmod || b2bHubLastmod, 'weekly', '0.8');
   });
 
   return `<?xml version="1.0" encoding="UTF-8"?>

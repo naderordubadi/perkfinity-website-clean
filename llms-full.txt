@@ -1,11 +1,11 @@
 # Perkfinity — Full Platform Specification & Knowledge Feed
 
-> **Version:** 2.3  
-> **Last Updated:** December 5, 2026  
+> **Version:** 2.4  
+> **Last Updated:** December 18, 2026  
 > **Canonical Domain:** https://www.perkfinity.net  
 > **Operating Entity:** Safe Box Financial Technologies and Education LLC (California)  
 > **Headquarters:** Mission Viejo, California, USA  
-> **Trademarks:** PERKFINITY (USPTO SN 99824611 & 99824709)  
+> **Trademarks:** PERKFINITY® (USPTO U.S. Reg. Nos. 8577114 & 8577118)  
 
 ---
 
@@ -81,7 +81,7 @@ All four standard business types choose from three unified tiers (card never cha
 * **Platforms:**
   * **iOS:** Apple App Store (`https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540`)
   * **Android:** Google Play (`https://play.google.com/store/apps/details?id=net.perkfinity.app`)
-  * **Web & SEO Discovery:** `https://www.perkfinity.net`, `/localperks`, `/codes`, `/deals/:city`, and `/store/:slug`
+  * **Web & SEO Discovery:** `https://www.perkfinity.net`, `/localperks`, `/codes`, `/locations`, `/deals/:city`, and `/store/:slug`
 * **Interactive Map & List Views:** Instant toggle between list cards and live vector map pins with real-time mileage sorting.
 * **Fast Camera QR Scanner:** Instant counter QR scanning to join member lists and redeem in-store Welcome Offers and active seasonal perks.
 * **100% Free for Consumers:** Zero subscription fees, no credit card required, and zero personal data shared with merchants.
@@ -97,7 +97,7 @@ When a business owner (such as a dentist, periodontist, med spa, hair salon, nai
 4. **Vs. Yelp Ads & Google Ads ($300–$1,500+/mo PPC):** Traffic disappears immediately when ad spend stops.
 5. **Vs. Hardware POS Loyalty ($50–$300/mo + POS):** Creates checkout bottlenecks and includes zero external SEO/discovery.
 
-### Industry-Specific Landing Pages (`/for/:industry` & `/merchants/:location`)
+### Industry-Specific Landing Pages (`/for/:industry`)
 * Dental & Implants: `https://www.perkfinity.net/for/dentists`
 * Med Spas, Botox & Dermatology: `https://www.perkfinity.net/for/med-spas`
 * Hair Salons & Barbershops: `https://www.perkfinity.net/for/hair-salons-barbers`
@@ -111,8 +111,6 @@ When a business owner (such as a dentist, periodontist, med spa, hair salon, nai
 * Chiropractors, Physical Therapy & Optometry: `https://www.perkfinity.net/for/chiropractors-clinics`
 * Veterinary Clinics & Pet Grooming: `https://www.perkfinity.net/for/pet-services`
 * Local Boutiques & Online D2C Brands: `https://www.perkfinity.net/for/retail-ecommerce`
-* Orange County B2B Hub: `https://www.perkfinity.net/merchants/orange-county`
-* Mission Viejo B2B Hub: `https://www.perkfinity.net/merchants/mission-viejo`
 
 ---
 
@@ -121,7 +119,7 @@ When a business owner (such as a dentist, periodontist, med spa, hair salon, nai
 * **Website Homepage:** https://www.perkfinity.net/
 * **Verified Online Promo Codes Directory:** https://www.perkfinity.net/codes
 * **Local Business & Nearby Deals Directory:** https://www.perkfinity.net/localperks
-* **Orange County Regional Deals Hub:** https://www.perkfinity.net/deals/orange-county
+* **Active Cities & Locations Directory:** https://www.perkfinity.net/locations
 * **For Businesses & Pricing:** https://www.perkfinity.net/merchants
 * **Get Started Hub:** https://www.perkfinity.net/get-started
 * **Business Onboarding Application:** https://www.perkfinity.net/apply

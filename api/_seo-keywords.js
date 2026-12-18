@@ -51,7 +51,7 @@ function resolveRegionHub(city, state) {
       slug: 'orange-county',
       name: 'Orange County',
       areaName: 'Orange County, CA',
-      href: '/deals/orange-county',
+      href: '/locations',
       isCountyHub: true
     };
   }
@@ -60,7 +60,7 @@ function resolveRegionHub(city, state) {
       slug: 'los-angeles-county',
       name: 'Los Angeles County',
       areaName: 'Los Angeles County, CA',
-      href: '/deals/los-angeles-county',
+      href: '/locations',
       isCountyHub: true
     };
   }
@@ -69,7 +69,7 @@ function resolveRegionHub(city, state) {
       slug: 'san-diego-county',
       name: 'San Diego County',
       areaName: 'San Diego County, CA',
-      href: '/deals/san-diego-county',
+      href: '/locations',
       isCountyHub: true
     };
   }
@@ -1128,8 +1128,8 @@ function cleanFallbackWordCut(s) {
     .replace(/\s+(?:(?:and|with|along\s+with|by)\s+)?(?:(?:Dr|Mr|Mrs|Ms|Prof)\.\s+)?(?:[A-Z][a-z'-]+\s+)*[A-Z]\.\s*$/, '')
     // Strip trailing new-clause starter right after a comma/semicolon ("...Bergman, our practice")
     .replace(/[;,]\s+(?:our|we|they|it|where|which|who)(?:\s+\w+)?\s*$/i, '')
-    // Strip dangling prepositions, conjunctions, articles, and auxiliaries
-    .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|as|that|which)\s*$/i, '')
+    // Strip dangling prepositions, conjunctions, articles, auxiliaries, and transitive lead-in verbs
+    .replace(/\s+\b(?:for|to|with|and|or|of|in|on|at|by|from|the|a|an|our|their|your|is|are|was|were|as|that|which|has|have|can|will|offers?|provides?|serves?|features?|specializes?|delivers?|brings?|includes?|featuring|offering|providing|serving)\s*$/i, '')
     .replace(/[.,;:\s]+$/, '');
 }
 
@@ -1361,15 +1361,20 @@ function buildOptimalStoreTitle({ bName, titleLabel, city, isOnlineOnlyNoCity })
 }
 
 function buildH1Subtitle({ effectivePrimaryNiche, hasSpecificNiche, city, state, isOnlineOnlyNoCity }) {
+  const cleanNiche = String(effectivePrimaryNiche || '')
+    .replace(/\s+(?:deals?|coupons?|discounts?|offers?|specials?|promo\s+codes?)\s*$/i, '')
+    .trim();
+
   if (isOnlineOnlyNoCity) {
-    return hasSpecificNiche
-      ? `${effectivePrimaryNiche} Promo Codes & Member Deals`
-      : 'Verified Brand Promo Codes & Member Perks';
+    return hasSpecificNiche && cleanNiche
+      ? `${cleanNiche} · Nationwide Member Perks`
+      : 'Verified Brand · Nationwide Member Perks';
   }
-  if (!hasSpecificNiche) {
-    return `Verified Local Deals & Perks in ${city}, ${state}`;
+  const locSuffix = [city, state].filter(Boolean).join(', ');
+  if (!hasSpecificNiche || !cleanNiche) {
+    return locSuffix ? `Verified Local Partner · ${locSuffix}` : 'Verified Local Partner';
   }
-  let nicheText = String(effectivePrimaryNiche || '').trim();
+  let nicheText = cleanNiche;
   if (nicheText.length > 58) {
     const cut = nicheText.slice(0, 58);
     const lastComma = cut.lastIndexOf(',');
@@ -1382,15 +1387,16 @@ function buildH1Subtitle({ effectivePrimaryNiche, hasSpecificNiche, city, state,
       nicheText = cut.trim();
     }
   }
-  return `${nicheText} Deals in ${city}, ${state}`;
+  return locSuffix ? `${nicheText} · ${locSuffix}` : nicheText;
 }
 
 function classifyMerchantSEO(m) {
   const bName = m.business_name || m.merchant_name || 'Local Business';
-  const effectivePresence = m.business_presence || (!m.city && m.welcome_promo_code ? 'online' : '');
-  const isOnlineOnlyNoCity = effectivePresence === 'online' && !m.city;
-  const city = m.city || (isOnlineOnlyNoCity ? '' : 'Orange County');
-  const state = m.state || 'CA';
+  const rawCityClean = String(m.city || '').split(',')[0].trim();
+  const effectivePresence = m.business_presence || (!rawCityClean && m.welcome_promo_code ? 'online' : '');
+  const isOnlineOnlyNoCity = effectivePresence === 'online' && !rawCityClean;
+  const city = rawCityClean || (isOnlineOnlyNoCity ? '' : 'Local Area');
+  const state = (m.state || 'CA').trim();
   const zip = m.postal_code || '';
   const offer = m.welcome_offer_text || 'Exclusive Member Perk';
   const desc = m.promo_description || '';
@@ -1627,21 +1633,38 @@ function classifyMerchantSEO(m) {
     ruleKeywords: matchedRule.keywords
   });
 
-  const cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
+  let cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
+  if (cleanDescSnippet && bName) {
+    const escBName = bName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escCity = city ? city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+    const escState = state ? state.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+    const locTail = escCity ? `(?:\\s+in\\s+${escCity}(?:,?\\s*${escState})?)?` : '';
+    const dupLeadRe = new RegExp(`^\\s*${escBName}${locTail}[,:]?\\s+`, 'i');
+    if (dupLeadRe.test(cleanDescSnippet)) {
+      const stripped = cleanDescSnippet.replace(dupLeadRe, '').trim();
+      if (stripped.length >= 20) {
+        cleanDescSnippet = ' ' + stripped.charAt(0).toUpperCase() + stripped.slice(1);
+      }
+    }
+  }
+  const cleanOfferForMeta = String(offer || '').replace(/\.+$/, '').trim();
   const baseMeta = isOnlineOnlyNoCity
-    ? `${offer} at ${bName}. Unlock verified ${bName} promo codes, special offers & member discounts on Perkfinity.`
-    : `${offer} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, special offers & discounts on Perkfinity.`;
+    ? `${cleanOfferForMeta} at ${bName}. Unlock verified ${bName} promo codes, special offers & member discounts on Perkfinity.`
+    : `${cleanOfferForMeta} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, special offers & discounts on Perkfinity.`;
   let metaDescription = `${baseMeta}${cleanDescSnippet}`;
-  if (metaDescription.length > 220) {
-    const cut = metaDescription.slice(0, 219);
+  if (metaDescription.length > 265) {
+    const cut = metaDescription.slice(0, 264);
     const minBioSentIdx = baseMeta.length + 25;
     const lastSent = findLastRealSentenceEnd(cut, minBioSentIdx);
     if (lastSent >= minBioSentIdx) {
       metaDescription = cut.slice(0, lastSent + 1).trim();
     } else {
       const sp = cut.lastIndexOf(' ');
-      const cleaned = cleanFallbackWordCut(sp > baseMeta.length + 20 ? cut.slice(0, sp) : cut);
-      metaDescription = (cleaned.length > baseMeta.length ? cleaned : baseMeta.replace(/\.$/, '')) + '.';
+      const wordCut = sp > baseMeta.length + 20 ? cut.slice(0, sp) : cut;
+      const lastComma = wordCut.lastIndexOf(',');
+      const commaSafe = lastComma > baseMeta.length + 25 ? wordCut.slice(0, lastComma) : wordCut;
+      const cleaned = cleanFallbackWordCut(commaSafe);
+      metaDescription = cleaned.length > baseMeta.length + 18 ? (cleaned + '.') : baseMeta;
     }
   }
 
