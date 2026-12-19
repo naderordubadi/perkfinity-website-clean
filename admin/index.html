@@ -1654,6 +1654,11 @@
               <div style="font-size:1.1rem; font-weight:800; color:#a855f7;" id="act-vip_takeover">0</div>
               <div style="font-size:11px; color:var(--mutedLight); font-weight:600;">VIP Takeovers</div>
             </div>
+            <div style="background:var(--cardDark, rgba(255,255,255,0.03)); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px; text-align:center;">
+              <div style="font-size:1.4rem;">🤝</div>
+              <div style="font-size:1.1rem; font-weight:800; color:#ec4899;" id="act-friend_share">0</div>
+              <div style="font-size:11px; color:var(--mutedLight); font-weight:600;" id="act-friend_share-lbl">Friend Shares</div>
+            </div>
           </div>
         </div>
 
@@ -5196,6 +5201,13 @@
         document.getElementById('act-email').textContent = (bd.email || 0).toLocaleString();
         document.getElementById('act-map_directions').textContent = (bd.map_directions || 0).toLocaleString();
         document.getElementById('act-vip_takeover').textContent = (bd.vip_takeover || 0).toLocaleString();
+        const elActShare = document.getElementById('act-friend_share');
+        const elActShareLbl = document.getElementById('act-friend_share-lbl');
+        if (elActShare) elActShare.textContent = (bd.friend_share || 0).toLocaleString();
+        if (elActShareLbl) {
+          const fOpens = Number(bd.friend_link_open || 0);
+          elActShareLbl.textContent = fOpens > 0 ? `Friend Shares (${fOpens.toLocaleString()} opens)` : 'Friend Shares';
+        }
 
         filterTrafficTable();
       } catch (err) {
@@ -5380,7 +5392,9 @@
           phone: { label: 'Phone Calls', icon: '📞' },
           email: { label: 'Email Inquiries', icon: '✉️' },
           map_directions: { label: 'Map Directions', icon: '📍' },
-          vip_takeover: { label: 'VIP Takeover Opens', icon: '👑' }
+          vip_takeover: { label: 'VIP Takeover Opens', icon: '👑' },
+          friend_share: { label: 'Friend Offer Shares', icon: '🤝' },
+          friend_link_open: { label: 'Friend Link Opens', icon: '🔗' }
         };
 
         const grid = document.getElementById('roi-actions-grid');
@@ -5546,7 +5560,7 @@
         return;
       }
       const merchants = _trafficSummaryData.merchants;
-      const headers = ['Merchant Name', 'Subscription Tier', 'Presence', 'Storefront Views', 'Total Reach', 'Web Actions', 'Store SEO Reach', 'City Hub Reach', 'App Actions', 'Total Actions', 'Website', 'Orders', 'Reviews', 'Calls', 'Emails', 'Map Directions', 'VIP Takeover'];
+      const headers = ['Merchant Name', 'Subscription Tier', 'Presence', 'Storefront Views', 'Total Reach', 'Web Actions', 'Store SEO Reach', 'City Hub Reach', 'App Actions', 'Total Actions', 'Website', 'Orders', 'Reviews', 'Calls', 'Emails', 'Map Directions', 'VIP Takeover', 'Friend Shares', 'Friend Link Opens'];
       const rows = merchants.map(m => {
         const bd = m.action_breakdown || {};
         return [
@@ -5566,7 +5580,9 @@
           bd.phone || 0,
           bd.email || 0,
           bd.map_directions || 0,
-          bd.vip_takeover || 0
+          bd.vip_takeover || 0,
+          bd.friend_share || 0,
+          bd.friend_link_open || 0
         ].join(',');
       });
 
@@ -5588,7 +5604,7 @@
       const ch = m.channels || {};
       const ws = ch.web_sources || {};
       const netCross = m.network_cross_traffic || d.network_cross_traffic || {};
-      const headers = ['Merchant Name', 'Tier', 'Storefront Views & Reach', 'Total Actions', 'In-Store Redemptions', 'App Traffic', 'Web Traffic (Total)', 'Store SEO Pages', 'City Deal Hubs', 'Web Directory & Codes', 'Website Clicks', 'Orders', 'Reviews', 'Calls', 'Emails', 'Directions', 'VIP Takeovers', 'Network External Shoppers', 'Neighboring Origin Stores', 'Cross-Store Redemptions'];
+      const headers = ['Merchant Name', 'Tier', 'Storefront Views & Reach', 'Total Actions', 'In-Store Redemptions', 'App Traffic', 'Web Traffic (Total)', 'Store SEO Pages', 'City Deal Hubs', 'Web Directory & Codes', 'Website Clicks', 'Orders', 'Reviews', 'Calls', 'Emails', 'Directions', 'VIP Takeovers', 'Friend Shares', 'Friend Link Opens', 'Network External Shoppers', 'Neighboring Origin Stores', 'Cross-Store Redemptions'];
       const row = [
         `"${(d.merchant_name || '').replace(/"/g, '""')}"`,
         d.tier || 'free',
@@ -5607,6 +5623,8 @@
         bd.email || 0,
         bd.map_directions || 0,
         bd.vip_takeover || 0,
+        bd.friend_share || 0,
+        bd.friend_link_open || 0,
         Number(netCross.external_members || 0),
         Number(netCross.origin_store_count || 0),
         Number(netCross.external_redemptions || 0)

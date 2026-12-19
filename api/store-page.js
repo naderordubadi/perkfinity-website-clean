@@ -482,13 +482,13 @@ function buildStorePageHtml(m, allMerchants) {
   <meta property="og:url" content="${canonicalUrl}" />
   <meta property="og:title" content="${escapeHtml(seo.pageTitle)}" />
   <meta property="og:description" content="${escapeHtml(seo.metaDescription)}" />
-  <meta property="og:image" content="${escapeHtml(bannerUrl || logoUrl || 'https://perkfinity.net/assets/Perkfinity-App-Icon.png')}" />
+  <meta property="og:image" content="${escapeHtml(bannerUrl || logoUrl || 'https://www.perkfinity.net/assets/Perkfinity-App-Icon.png')}" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(seo.pageTitle)}" />
   <meta name="twitter:description" content="${escapeHtml(seo.metaDescription)}" />
-  <meta name="twitter:image" content="${escapeHtml(bannerUrl || logoUrl || 'https://perkfinity.net/assets/Perkfinity-App-Icon.png')}" />
+  <meta name="twitter:image" content="${escapeHtml(bannerUrl || logoUrl || 'https://www.perkfinity.net/assets/Perkfinity-App-Icon.png')}" />
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -500,7 +500,7 @@ function buildStorePageHtml(m, allMerchants) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="/config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
-  <script src="/assets/js/merchant-modals.js?v=2.1"></script>
+  <script src="/assets/js/merchant-modals.js?v=2.4"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -673,6 +673,33 @@ function buildStorePageHtml(m, allMerchants) {
     .act-btn-web { background: #64748B; color: #fff; }
     .act-btn-phone { background: #0D9488; color: #fff; }
     .act-btn-email { background: #4F46E5; color: #fff; }
+    .act-btn-share {
+      background: #F5F3FF; color: #5B21B6; border: 1.5px solid #C4B5FD;
+      cursor: pointer; font-family: inherit;
+    }
+    .act-btn-share:hover { background: #EDE9FE; }
+    .friend-share-banner {
+      max-width: 1040px; margin: 0 auto 22px;
+      background: linear-gradient(135deg, #F5F3FF 0%, #ECFDF5 100%);
+      border: 1.5px solid #C4B5FD; border-radius: 18px; padding: 18px 22px;
+      display: none; align-items: center; justify-content: space-between; gap: 16px;
+      box-shadow: 0 10px 26px -10px rgba(91, 63, 165, 0.18);
+    }
+    .friend-share-banner.is-standard { max-width: 520px; }
+    .friend-share-title { font-size: 15px; font-weight: 800; color: #311C87; margin: 0 0 4px; }
+    .friend-share-desc { font-size: 13.5px; color: #334155; margin: 0; line-height: 1.45; font-weight: 500; }
+    .friend-share-cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: linear-gradient(135deg, #6D28D9 0%, #5B3FA5 100%); color: #fff;
+      font-weight: 800; font-size: 13.5px; padding: 12px 20px; border-radius: 12px;
+      text-decoration: none; white-space: nowrap; flex-shrink: 0; border: none; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(91, 63, 165, 0.25); transition: transform 0.12s, opacity 0.15s;
+    }
+    .friend-share-cta:hover { transform: translateY(-1px); opacity: 0.95; }
+    @media (max-width: 680px) {
+      .friend-share-banner { flex-direction: column; align-items: stretch; text-align: center; padding: 16px 18px; }
+      .friend-share-cta { width: 100%; padding: 13px 18px; font-size: 14px; }
+    }
 
     /* Nearby Stores Section */
     .nearby-section { margin-top: 48px; border-top: 1px solid #E2E8F0; padding-top: 40px; }
@@ -753,6 +780,16 @@ function buildStorePageHtml(m, allMerchants) {
 
   <!-- Store Landing Main -->
   <main class="store-container">
+    <div id="friend-share-banner" class="friend-share-banner${isVip ? '' : ' is-standard'}">
+      <div>
+        <div class="friend-share-title">🎁 A Friend Shared This Offer With You!</div>
+        <p class="friend-share-desc">Get the free Perkfinity app to join <strong>${escapeHtml(bName)}</strong> and unlock <strong>${escapeHtml(offer)}</strong> — your personal info is never shared with stores.</p>
+      </div>
+      <a id="friend-share-claim-btn" href="/#download" class="friend-share-cta">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span>Get Free App to Claim Offer</span>
+      </a>
+    </div>
     ${isVip ? `
       <article class="store-hero-card" id="store-card">
         
@@ -822,6 +859,10 @@ function buildStorePageHtml(m, allMerchants) {
           </div>
 
           <div class="action-btn-group">
+            <button type="button" class="act-btn act-btn-share" data-merchant-id="${escapeHtml(m.id)}" data-slug="${escapeHtml(slug)}" data-qr="${escapeHtml(m.qr_public_code || '')}" data-store-name="${escapeHtml(bName)}" data-offer="${escapeHtml(offer)}" data-source="${storeSource}" onclick="if(window.shareStoreOfferFromBtn)window.shareStoreOfferFromBtn(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span class="pf-share-btn-label">Share This Offer with Friends</span>
+            </button>
             ${orderUrl ? `<a href="${escapeHtml(attributedOrderUrl)}" target="_blank" rel="noopener nofollow" onclick="if(window.trackOutboundClick)window.trackOutboundClick('${escapeHtml(m.id)}','order','${escapeHtml(attributedOrderUrl)}','${storeSource}')" class="act-btn act-btn-order">🛒 Order / Book Now</a>` : ''}
             ${reviewUrl ? `<a href="${escapeHtml(attributedReviewUrl)}" target="_blank" rel="noopener nofollow" onclick="if(window.trackOutboundClick)window.trackOutboundClick('${escapeHtml(m.id)}','review_social','${escapeHtml(attributedReviewUrl)}','${storeSource}')" class="act-btn act-btn-review">${escapeHtml(reviewBtnLabel)}</a>` : ''}
             ${website ? `<a href="${escapeHtml(attributedWebsiteUrl)}" target="_blank" rel="noopener nofollow" onclick="if(window.trackOutboundClick)window.trackOutboundClick('${escapeHtml(m.id)}','website','${escapeHtml(attributedWebsiteUrl)}','${storeSource}')" class="act-btn act-btn-web">🌐 Official Website</a>` : ''}
@@ -886,6 +927,11 @@ function buildStorePageHtml(m, allMerchants) {
             ${escapeHtml(m.promo_description).replace(/\n/g, '<br>')}
           </div>
         ` : ''}
+
+        <button type="button" class="act-btn act-btn-share" style="margin-bottom:18px;" data-merchant-id="${escapeHtml(m.id)}" data-slug="${escapeHtml(slug)}" data-qr="${escapeHtml(m.qr_public_code || '')}" data-store-name="${escapeHtml(bName)}" data-offer="${escapeHtml(offer)}" data-source="web_store_page" onclick="if(window.shareStoreOfferFromBtn)window.shareStoreOfferFromBtn(this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="pf-share-btn-label">Share This Offer with Friends</span>
+        </button>
 
         <div class="standard-qr-box">
           <div class="qr-canvas-holder" id="qr-container" style="width:160px; height:160px; margin:0 auto 12px;">
@@ -968,7 +1014,7 @@ function buildStorePageHtml(m, allMerchants) {
       <button class="download-modal-close" onclick="document.getElementById('download-modal').style.display='none'" aria-label="Close">✕</button>
       <div style="font-size:36px; margin-bottom:12px;">📱</div>
       <h3 style="margin:0 0 8px; font-size:22px; font-weight:900; color:#0F172A;">Get the Free Perkfinity App</h3>
-      <p style="margin:0 0 24px; font-size:14px; color:#64748B; line-height:1.5;">Scan at local counters, unlock verified member perks, and save with zero spam or tracking.</p>
+      <p style="margin:0 0 24px; font-size:14px; color:#64748B; line-height:1.5;">Scan at local counters, unlock verified member perks, and save — your personal info is never shared with stores.</p>
       <div style="display:flex; flex-direction:column; gap:12px;">
         <a href="https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540" target="_blank" rel="noopener noreferrer" class="store-badge-btn btn-apple">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
@@ -988,15 +1034,55 @@ function buildStorePageHtml(m, allMerchants) {
       const storeMerchantId = "${escapeHtml(m.id)}";
       const storeViewAction = "${isVip ? 'vip_takeover' : 'view'}";
       const storeViewSource = "${storeSource}";
+      const isFriendShareVisit = (new URLSearchParams(window.location.search).get('ref') === 'share');
+
+      if (isFriendShareVisit) {
+        const shareBanner = document.getElementById('friend-share-banner');
+        const claimBtn = document.getElementById('friend-share-claim-btn');
+        if (shareBanner) shareBanner.style.display = 'flex';
+        if (claimBtn) {
+          const ua = navigator.userAgent || navigator.vendor || '';
+          if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {
+            claimBtn.href = 'https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540';
+            claimBtn.target = '_blank';
+            claimBtn.rel = 'noopener noreferrer';
+          } else if (/android/i.test(ua)) {
+            claimBtn.href = 'https://play.google.com/store/apps/details?id=net.perkfinity.app';
+            claimBtn.target = '_blank';
+            claimBtn.rel = 'noopener noreferrer';
+          } else {
+            claimBtn.onclick = function(ev) {
+              ev.preventDefault();
+              const dm = document.getElementById('download-modal');
+              if (dm) dm.style.display = 'flex';
+            };
+          }
+        }
+      }
 
       function recordStorePageImpressionOnce() {
         if (!storeMerchantId || typeof window.trackOutboundClick !== 'function') return;
         const storageKey = 'pf_store_view_' + storeMerchantId;
         try {
-          if (window.sessionStorage && window.sessionStorage.getItem(storageKey)) return;
-          if (window.sessionStorage) window.sessionStorage.setItem(storageKey, '1');
-        } catch (e) {}
-        window.trackOutboundClick(storeMerchantId, storeViewAction, window.location.href, storeViewSource, 'web');
+          if (!window.sessionStorage || !window.sessionStorage.getItem(storageKey)) {
+            if (window.sessionStorage) window.sessionStorage.setItem(storageKey, '1');
+            window.trackOutboundClick(storeMerchantId, storeViewAction, window.location.href, storeViewSource, 'web');
+          }
+        } catch (e) {
+          window.trackOutboundClick(storeMerchantId, storeViewAction, window.location.href, storeViewSource, 'web');
+        }
+
+        if (isFriendShareVisit) {
+          const shareOpenKey = 'pf_friend_open_' + storeMerchantId;
+          try {
+            if (!window.sessionStorage || !window.sessionStorage.getItem(shareOpenKey)) {
+              if (window.sessionStorage) window.sessionStorage.setItem(shareOpenKey, '1');
+              window.trackOutboundClick(storeMerchantId, 'friend_link_open', window.location.href, storeViewSource, 'web');
+            }
+          } catch (e) {
+            window.trackOutboundClick(storeMerchantId, 'friend_link_open', window.location.href, storeViewSource, 'web');
+          }
+        }
       }
 
       if (document.visibilityState === 'visible') {
@@ -1127,7 +1213,8 @@ module.exports = async function handler(req, res) {
 
     const canonicalSlug = match.slug || slugify(match.business_name);
     if (canonicalSlug && (isLegacyStoreRequest || targetSlug !== canonicalSlug)) {
-      res.writeHead(308, { Location: `https://www.perkfinity.net/store/${canonicalSlug}` });
+      const refSuffix = (req.query && req.query.ref === 'share') ? '?ref=share' : '';
+      res.writeHead(308, { Location: `https://www.perkfinity.net/store/${canonicalSlug}${refSuffix}` });
       return res.end();
     }
 

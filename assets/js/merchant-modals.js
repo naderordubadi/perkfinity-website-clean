@@ -59,6 +59,158 @@ window.getWebAttributionSource = function() {
   return 'web_localperks';
 };
 
+window.slugifyStoreFallback = function(str) {
+  return String(str || '').toLowerCase().trim().replace(/['']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+};
+
+window.buildStoreShareUrl = function(merchant) {
+  if (!merchant) return 'https://www.perkfinity.net/localperks';
+  const slug = (merchant.slug || '').trim();
+  if (slug) {
+    return 'https://www.perkfinity.net/store/' + encodeURIComponent(slug) + '?ref=share';
+  }
+  const fallbackSlug = window.slugifyStoreFallback(merchant.business_name || merchant.merchant_name || '');
+  if (fallbackSlug) {
+    return 'https://www.perkfinity.net/store/' + encodeURIComponent(fallbackSlug) + '?ref=share';
+  }
+  const code = (merchant.qr_public_code || merchant.qr_code || '').trim();
+  if (code) {
+    return 'https://www.perkfinity.net/join/' + encodeURIComponent(code) + '?ref=share';
+  }
+  return 'https://www.perkfinity.net/localperks';
+};
+
+window.shareStoreOfferFromBtn = function(btnEl) {
+  if (!btnEl || !btnEl.dataset) return;
+  const merchant = {
+    id: btnEl.dataset.merchantId || '',
+    slug: btnEl.dataset.slug || '',
+    qr_public_code: btnEl.dataset.qr || '',
+    business_name: btnEl.dataset.storeName || 'this business',
+    welcome_offer_text: btnEl.dataset.offer || 'Exclusive Member Offer'
+  };
+  const src = btnEl.dataset.source || window.getWebAttributionSource();
+  window.toggleWebShareDrawer(merchant, btnEl, src);
+};
+
+window.copyTextSafe = async function(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    return true;
+  } catch (e) {}
+  return false;
+};
+
+window.toggleWebShareDrawer = function(merchant, btnEl, sourceContext) {
+  if (!merchant || !btnEl) return;
+
+  // Toggle closed if already open right beneath this button
+  const nextEl = btnEl.nextElementSibling;
+  if (nextEl && nextEl.classList && nextEl.classList.contains('pf-web-share-drawer')) {
+    nextEl.remove();
+    return;
+  }
+
+  const storeName = (merchant.business_name || merchant.merchant_name || 'this business').trim();
+  const offerTitle = (merchant.welcome_offer_text || merchant.latest_offer_title || merchant.discount || 'Exclusive Member Offer').trim();
+  const shareUrl = window.buildStoreShareUrl(merchant);
+  const subjectLine = storeName + ' on Perkfinity — ' + offerTitle;
+  const shareTextOnly = 'Check out ' + storeName + ' on Perkfinity — "' + offerTitle + '"';
+  const fullCopyText = shareTextOnly + ': ' + shareUrl;
+  const emailBody = shareTextOnly + ':\r\n' + shareUrl;
+  const mailtoUrl = 'mailto:?subject=' + encodeURIComponent(subjectLine) + '&body=' + encodeURIComponent(emailBody);
+  const src = sourceContext || window.getWebAttributionSource();
+
+  const drawer = document.createElement('div');
+  drawer.className = 'pf-web-share-drawer';
+  const hasBottomMargin = btnEl.style && btnEl.style.marginBottom && btnEl.style.marginBottom !== '0px';
+  drawer.style.cssText = 'display:flex; gap:8px; width:100%; flex-wrap:wrap; margin-top:' + (hasBottomMargin ? '-10px' : '2px') + '; margin-bottom:' + (hasBottomMargin ? '16px' : '4px') + ';';
+
+  const pillCss = 'flex:1; min-width:105px; padding:10px 12px; background:#FFFFFF; border:1.5px solid #CBD5E1; border-radius:10px; color:#1E293B; font-size:13px; font-weight:700; font-family:inherit; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; box-sizing:border-box; transition:border-color 0.15s, background 0.15s;';
+
+  // 1. Email button (guarantees pre-filled Subject line in Apple Mail / Gmail / Outlook!)
+  const emailLink = document.createElement('a');
+  emailLink.href = mailtoUrl;
+  emailLink.style.cssText = pillCss;
+  emailLink.innerHTML = '✉️ <span>Email</span>';
+  emailLink.onmouseenter = function() { emailLink.style.borderColor = '#8B5CF6'; emailLink.style.background = '#FAF5FF'; };
+  emailLink.onmouseleave = function() { emailLink.style.borderColor = '#CBD5E1'; emailLink.style.background = '#FFFFFF'; };
+  emailLink.onclick = function() {
+    if (merchant.id && typeof window.trackOutboundClick === 'function') {
+      window.trackOutboundClick(merchant.id, 'friend_share', shareUrl, src, 'web');
+    }
+    setTimeout(function() { if (drawer.parentNode) drawer.remove(); }, 150);
+  };
+  drawer.appendChild(emailLink);
+
+  // 2. Copy Link button
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.style.cssText = pillCss;
+  copyBtn.innerHTML = '🔗 <span>Copy Link</span>';
+  copyBtn.onmouseenter = function() { copyBtn.style.borderColor = '#8B5CF6'; copyBtn.style.background = '#FAF5FF'; };
+  copyBtn.onmouseleave = function() { copyBtn.style.borderColor = '#CBD5E1'; copyBtn.style.background = '#FFFFFF'; };
+  copyBtn.onclick = async function() {
+    const copied = await window.copyTextSafe(fullCopyText);
+    if (copied) {
+      if (merchant.id && typeof window.trackOutboundClick === 'function') {
+        window.trackOutboundClick(merchant.id, 'friend_share', shareUrl, src, 'web');
+      }
+      if (drawer.parentNode) drawer.remove();
+      const labelSpan = btnEl.querySelector('.pf-share-btn-label');
+      if (labelSpan) {
+        const orig = labelSpan.textContent;
+        labelSpan.textContent = '✓ Offer Link Copied!';
+        setTimeout(function() { labelSpan.textContent = orig; }, 2500);
+      }
+    }
+  };
+  drawer.appendChild(copyBtn);
+
+  // 3. System Share Sheet (Messages, AirDrop, WhatsApp) when supported by browser
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.style.cssText = pillCss;
+    moreBtn.innerHTML = '💬 <span>Text / More</span>';
+    moreBtn.onmouseenter = function() { moreBtn.style.borderColor = '#8B5CF6'; moreBtn.style.background = '#FAF5FF'; };
+    moreBtn.onmouseleave = function() { moreBtn.style.borderColor = '#CBD5E1'; moreBtn.style.background = '#FFFFFF'; };
+    moreBtn.onclick = async function() {
+      try {
+        await navigator.share({
+          title: subjectLine,
+          text: shareTextOnly,
+          url: shareUrl
+        });
+        if (merchant.id && typeof window.trackOutboundClick === 'function') {
+          window.trackOutboundClick(merchant.id, 'friend_share', shareUrl, src, 'web');
+        }
+      } catch (err) {
+        // Ignore user cancel
+      }
+      if (drawer.parentNode) drawer.remove();
+    };
+    drawer.appendChild(moreBtn);
+  }
+
+  btnEl.insertAdjacentElement('afterend', drawer);
+};
+
+window.shareStoreOffer = window.toggleWebShareDrawer;
+
 window.closeFullPageTakeover = function() {
   const modal = document.getElementById('fullpage-takeover-overlay');
   if (modal) modal.style.display = 'none';
@@ -138,6 +290,10 @@ window.openFullPageTakeover = function(merchant, sourceContext) {
   ` : (merchant.business_presence === 'online' ? `<div style="background:#F1F5F9; border-radius:12px; padding:16px; text-align:center; color:#64748B; font-weight:600; font-size:13px;">🌐 Online Store — Available Nationwide</div>` : `<div style="background:#F1F5F9; border-radius:12px; padding:16px; text-align:center; color:#64748B; font-weight:600; font-size:13px;">📍 ${fullAddr || 'Contact business for location details'}</div>`);
 
   const businessName = merchant.business_name || merchant.merchant_name || 'Brand';
+  const offerTitleForShare = merchant.welcome_offer_text || merchant.latest_offer_title || 'Exclusive Member Offer';
+  const escAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const shareSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+  const vipShareBtn = `<button type="button" data-merchant-id="${escAttr(merchant.id || '')}" data-slug="${escAttr(merchant.slug || '')}" data-qr="${escAttr(merchant.qr_public_code || '')}" data-store-name="${escAttr(businessName)}" data-offer="${escAttr(offerTitleForShare)}" data-source="${escAttr(vipSource)}" onclick="window.shareStoreOfferFromBtn(this)" style="background:#F5F3FF; color:#5B21B6; border:1.5px solid #C4B5FD; padding:12px 20px; border-radius:10px; font-weight:700; font-size:14px; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; box-sizing:border-box; transition:background 0.15s;">${shareSvg}<span class="pf-share-btn-label">Share This Offer with Friends</span></button>`;
   const logoUrl = merchant.logo_url || 'https://perkfinity-backend.vercel.app/uploads/placeholder.jpg';
   
   modal.innerHTML = `
@@ -199,6 +355,7 @@ window.openFullPageTakeover = function(merchant, sourceContext) {
 
             <!-- Action Links -->
             <div style="display:flex; flex-direction:column; gap:10px;">
+              ${vipShareBtn}
               ${orderBtn}
               ${reviewBtn}
               ${websiteBtn}
@@ -296,6 +453,9 @@ window.openPopup = function(merchant, sourceContext) {
   const logoHtml = merchant.logo_url
     ? `<img src="${merchant.logo_url}" alt="${businessName} logo" style="width:100%; height:100%; object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:20px; font-weight:900; color:var(--purple); background:rgba(91,63,165,.1);">${initials}</div>`
     : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; color:var(--purple); background:rgba(91,63,165,.1);">${initials}</div>`;
+  const escStdAttr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const stdShareSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+  const stdShareBtn = `<button type="button" data-merchant-id="${escStdAttr(merchant.id || '')}" data-slug="${escStdAttr(merchant.slug || '')}" data-qr="${escStdAttr(merchant.qr_public_code || '')}" data-store-name="${escStdAttr(businessName)}" data-offer="${escStdAttr(offerText)}" data-source="${escStdAttr(src)}" onclick="window.shareStoreOfferFromBtn(this)" style="width:100%; margin-bottom:18px; background:#F5F3FF; color:#5B21B6; border:1.5px solid #C4B5FD; padding:11px 18px; border-radius:12px; font-weight:700; font-size:13.5px; font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; box-sizing:border-box; transition:background 0.15s;">${stdShareSvg}<span class="pf-share-btn-label">Share This Offer with Friends</span></button>`;
     
   modal.innerHTML = `
     <div class="popup-box" style="width: 100%; max-width: 500px; background: #fff; border-radius: 24px; padding: 24px; position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
@@ -310,6 +470,7 @@ window.openPopup = function(merchant, sourceContext) {
           ${contactHtml}
         </div>
       </div>
+      ${stdShareBtn}
       <div class="popup-qr-wrap" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px;">
         <div id="popup-qr" style="width:160px;height:160px;margin:0 auto 12px;background:#fff;padding:8px;border-radius:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);"></div>
         <p class="popup-qr-url" style="font-size: 12px; color: #64748B; margin: 0; font-weight: 600; word-break: break-all;"></p>

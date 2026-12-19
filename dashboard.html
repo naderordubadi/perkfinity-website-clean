@@ -2995,6 +2995,17 @@
                 </div>
                 <div class="traffic-action-count" id="action-takeover">0</div>
               </div>
+
+              <div class="traffic-action-item">
+                <div class="traffic-action-left">
+                  <div class="traffic-action-icon">🤝</div>
+                  <div>
+                    <div class="traffic-action-title">Friend Offer Shares</div>
+                    <div style="font-size:11.5px; color:var(--muted);" id="action-friend-share-sub">Word-of-mouth offer shares</div>
+                  </div>
+                </div>
+                <div class="traffic-action-count" id="action-friend-share">0</div>
+              </div>
             </div>
           </div>
 
@@ -9298,6 +9309,15 @@ You're receiving this because you're a valued customer of ${businessName}.`;
         document.getElementById('action-social').textContent = (actions.review_social || 0).toLocaleString();
         document.getElementById('action-email').textContent = (actions.email || 0).toLocaleString();
         document.getElementById('action-takeover').textContent = (actions.vip_takeover || 0).toLocaleString();
+        const elFriendShare = document.getElementById('action-friend-share');
+        const elFriendShareSub = document.getElementById('action-friend-share-sub');
+        if (elFriendShare) elFriendShare.textContent = (actions.friend_share || 0).toLocaleString();
+        if (elFriendShareSub) {
+          const fOpens = Number(actions.friend_link_open || 0);
+          elFriendShareSub.textContent = fOpens > 0
+            ? `${fOpens.toLocaleString()} friend link open${fOpens === 1 ? '' : 's'}`
+            : 'Word-of-mouth offer shares';
+        }
 
         // Populate Member Gender Demographics
         const gDemo = (data.demographics && data.demographics.gender) || (data.data && data.data.demographics && data.data.demographics.gender) || null;
@@ -9438,6 +9458,8 @@ You're receiving this because you're a valued customer of ${businessName}.`;
         ['Itemized Actions', 'Review & Social Visits', d.actionsBreakdown?.review_social || 0, periodStr],
         ['Itemized Actions', 'Email Inquiries', d.actionsBreakdown?.email || 0, periodStr],
         ['Itemized Actions', 'VIP Takeover Clicks', d.actionsBreakdown?.vip_takeover || 0, periodStr],
+        ['Itemized Actions', 'Friend Offer Shares', d.actionsBreakdown?.friend_share || 0, periodStr],
+        ['Itemized Actions', 'Friend Shared Link Opens', d.actionsBreakdown?.friend_link_open || 0, periodStr],
         ['Promotions', 'VIP Takeover Clicks', d.sponsorship?.metrics?.takeoverClicks || 0, periodStr],
         ['Promotions', 'Top Carousel Clicks', d.sponsorship?.metrics?.carouselClicks || 0, periodStr]
       ];
@@ -9548,7 +9570,8 @@ You're receiving this because you're a valued customer of ${businessName}.`;
         ['📞 Direct Phone Calls', actions.phone || 0],
         ['⭐ Review & Social Visits', actions.review_social || 0],
         ['✉️ Email Inquiries', actions.email || 0],
-        ['👑 VIP Takeover Clicks', actions.vip_takeover || 0]
+        ['👑 VIP Takeover Clicks', actions.vip_takeover || 0],
+        [`🤝 Friend Offer Shares${Number(actions.friend_link_open || 0) > 0 ? ` (${Number(actions.friend_link_open).toLocaleString()} friend opens)` : ''}`, actions.friend_share || 0]
       ].map(([lbl, val]) => `
         <tr style="border-bottom:1px solid #f1f5f9;">
           <td style="padding:7px 4px; font-size:12.5px; color:#334155; font-weight:600;">${lbl}</td>

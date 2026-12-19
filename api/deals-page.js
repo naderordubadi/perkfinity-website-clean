@@ -622,7 +622,7 @@ function buildLocationsPageHtml(cityCounts = []) {
 
   const canonicalUrl = 'https://www.perkfinity.net/locations';
   const pageTitle = 'Locations & Active Cities — Local Deals & Member Perks | Perkfinity';
-  const metaDescription = `Browse Perkfinity local deals and member perks by city across ${validCities.length || 'participating'} U.S. cities. Discover privacy-first savings with zero tracking.`;
+  const metaDescription = `Browse Perkfinity local deals and member perks by city across ${validCities.length || 'participating'} U.S. cities. Discover privacy-first savings where your personal info is never shared with stores.`;
 
   const schemaGraph = {
     "@context": "https://schema.org",
@@ -767,7 +767,7 @@ ${JSON.stringify(schemaGraph, null, 2)}
   <section class="hero">
     <div class="container">
       <h1>Browse Local Perks by City</h1>
-      <p>Explore ${totalStores || 'verified'} participating local restaurants, clinics, salons, shops, and services across ${validCities.length || 'active'} cities — always 100% privacy-first with zero personal tracking.</p>
+      <p>Explore ${totalStores || 'verified'} participating local restaurants, clinics, salons, shops, and services across ${validCities.length || 'active'} cities — always 100% privacy-first, where your personal info is never shared with stores.</p>
       <div class="hero-actions">
         <a href="/localperks#map" class="hero-btn hero-btn-primary">🗺️ Open Interactive Nearby Map</a>
         <a href="/codes" class="hero-btn hero-btn-ghost">🏷️ Browse Online Promo Codes</a>
