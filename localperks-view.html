@@ -784,6 +784,68 @@
       text-overflow: ellipsis !important;
       max-width: calc(100vw - 96px) !important;
     }
+    .web-map-status-pill-wrap {
+      display: none;
+      position: absolute;
+      top: 58px;
+      left: 12px;
+      right: 12px;
+      z-index: 24;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .web-map-panel.web-map-fullscreen .web-map-status-pill-wrap {
+      top: 60px;
+    }
+    .web-map-status-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(91, 63, 165, 0.28);
+      color: #0F172A;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .web-map-status-pill.is-warning {
+      background: rgba(255, 251, 235, 0.97);
+      border-color: rgba(217, 119, 6, 0.4);
+      color: #92400E;
+    }
+    .web-map-status-pill.is-clickable {
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .web-map-status-pill.is-clickable:hover {
+      border-color: rgba(109, 40, 217, 0.55);
+      box-shadow: 0 6px 18px rgba(91, 63, 165, 0.24);
+      transform: translateY(-1px);
+    }
+    .web-loc-inline-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -879,6 +941,10 @@
     <!-- Results -->
     <section class="results-section">
       <div class="container">
+        <div id="web-loc-inline-notice" class="web-loc-inline-notice" role="status">
+          <span id="web-loc-inline-notice-text"></span>
+          <button type="button" onclick="dismissWebLocError()" aria-label="Dismiss location notice" style="background:none;border:none;color:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1;">✕</button>
+        </div>
         <div class="results-header">
           <div class="results-count" id="results-count"></div>
         </div>
@@ -915,6 +981,9 @@
                   <line x1="3" y1="21" x2="10" y2="14"></line>
                 </svg>
               </button>
+            </div>
+            <div id="web-map-status-pill-wrap" class="web-map-status-pill-wrap">
+              <div id="web-map-status-pill" class="web-map-status-pill"></div>
             </div>
             <div id="web-map-preview-card" style="display:none; position:absolute; left:14px; right:14px; bottom:14px; max-width:410px; margin:0 auto; z-index:30; background:#ffffff; border-radius:18px; border:1px solid rgba(15,23,42,0.14); box-shadow:0 14px 36px rgba(0,0,0,0.28); overflow:hidden; cursor:pointer;"></div>
           </div>
@@ -1035,17 +1104,46 @@
     let activeCategory = 'all';
     let _allLocalMerchantsCache = null;
     let _lastRenderedResults = [];
-    let _webUserCoords = (() => {
-      try {
-        const saved = sessionStorage.getItem('pf_web_user_coords');
-        return saved ? JSON.parse(saved) : null;
-      } catch { return null; }
-    })();
+    const WEB_COORDS_TTL_MS = 30 * 60 * 1000; // Auto-expire saved tab coordinates after 30 minutes
+    const WEB_OUT_OF_AREA_MILES = 20;
+    const WEB_CLUSTER_SPREAD_MILES = 30;
+    const WEB_MAX_BLUEDOT_FIT_MILES = 200;
+    let _webLocErrorMsg = null;
+    let _webZoomedToOffersOnly = false;
 
     function isFiniteMapCoord(lat, lng) {
       const la = Number(lat), lo = Number(lng);
       return Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la !== 0 || lo !== 0);
     }
+
+    function readSavedWebCoords() {
+      try {
+        const raw = sessionStorage.getItem('pf_web_user_coords');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          isFiniteMapCoord(parsed.lat, parsed.lng) &&
+          typeof parsed.ts === 'number' &&
+          Date.now() - parsed.ts <= WEB_COORDS_TTL_MS
+        ) {
+          return { lat: Number(parsed.lat), lng: Number(parsed.lng), ts: parsed.ts };
+        }
+        // Purge legacy un-timestamped or expired tab coordinates immediately
+        sessionStorage.removeItem('pf_web_user_coords');
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveWebCoords(lat, lng) {
+      const next = { lat: Number(lat), lng: Number(lng), ts: Date.now() };
+      try { sessionStorage.setItem('pf_web_user_coords', JSON.stringify(next)); } catch {}
+      return next;
+    }
+
+    let _webUserCoords = readSavedWebCoords();
 
     function haversineWebMiles(a, b) {
       const R = 3958.8;
@@ -1057,16 +1155,110 @@
     }
 
     function formatWebDistanceMiles(miles) {
-      if (miles === null || miles === undefined || !Number.isFinite(miles) || miles < 0 || miles > 100) return null;
+      if (miles === null || miles === undefined || !Number.isFinite(miles) || miles < 0) return null;
       if (miles < 0.1) return '0.1 mi';
       if (miles < 10) return miles.toFixed(1) + ' mi';
-      return Math.round(miles) + ' mi';
+      return Math.round(miles).toLocaleString() + ' mi';
     }
 
     function getMerchantWebMiles(m) {
       if (!_webUserCoords || !m || m.business_presence === 'online') return null;
       if (!isFiniteMapCoord(m.latitude, m.longitude)) return null;
       return haversineWebMiles(_webUserCoords, { lat: Number(m.latitude), lng: Number(m.longitude) });
+    }
+
+    function analyzeWebProximity(items) {
+      if (!_webUserCoords || !Array.isArray(items) || items.length === 0) {
+        return { hasCoords: false, within20Count: 0, minMiles: null, isOutOfArea: false };
+      }
+      let within20Count = 0;
+      let minMiles = null;
+      let mappedCount = 0;
+      items.forEach(m => {
+        const d = getMerchantWebMiles(m);
+        if (d === null) return;
+        mappedCount++;
+        if (d <= WEB_OUT_OF_AREA_MILES) within20Count++;
+        if (minMiles === null || d < minMiles) minMiles = d;
+      });
+      return {
+        hasCoords: true,
+        within20Count,
+        minMiles,
+        isOutOfArea: mappedCount > 0 && within20Count === 0
+      };
+    }
+
+    function dismissWebLocError() {
+      _webLocErrorMsg = null;
+      const inlineBox = document.getElementById('web-loc-inline-notice');
+      if (inlineBox) inlineBox.style.display = 'none';
+      updateWebMapStatusPill(_lastRenderedResults);
+    }
+
+    function syncWebInlineLocNotice() {
+      const inlineBox = document.getElementById('web-loc-inline-notice');
+      const inlineTxt = document.getElementById('web-loc-inline-notice-text');
+      if (!inlineBox || !inlineTxt) return;
+      if (_webLocErrorMsg) {
+        inlineTxt.textContent = '⚠️ ' + _webLocErrorMsg;
+        inlineBox.style.display = 'flex';
+      } else {
+        inlineBox.style.display = 'none';
+      }
+    }
+
+    function hasActiveWebLocationSearchFilter() {
+      if (_lastUsedEmptyCityFallback) return false;
+      return Boolean(
+        (document.getElementById('search-q')?.value || '').trim() ||
+        (document.getElementById('city-input')?.value || '').trim() ||
+        (document.getElementById('zip-input')?.value || '').trim() ||
+        extraCities.length > 0 ||
+        extraZips.length > 0
+      );
+    }
+
+    function toggleWebOffersClusterZoom() {
+      _webZoomedToOffersOnly = !_webZoomedToOffersOnly;
+      closeWebMapPreview();
+      updateWebMapStatusPill(_lastRenderedResults);
+      fitWebMapStartingBounds(_webCurrentSpreadPins, 480);
+    }
+
+    function updateWebMapStatusPill(items) {
+      const wrap = document.getElementById('web-map-status-pill-wrap');
+      const pill = document.getElementById('web-map-status-pill');
+      if (!wrap || !pill) return false;
+
+      pill.onclick = null;
+
+      if (_webLocErrorMsg) {
+        pill.className = 'web-map-status-pill is-warning';
+        pill.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">⚠️ ${_webLocErrorMsg.replace(/</g, '&lt;')}</span><button type="button" onclick="event.stopPropagation();dismissWebLocError()" aria-label="Dismiss" style="background:none;border:none;color:inherit;font-weight:900;font-size:13px;cursor:pointer;padding:0 0 0 4px;line-height:1;flex-shrink:0;">✕</button>`;
+        wrap.style.display = 'flex';
+        return true;
+      }
+
+      const prox = analyzeWebProximity(items || _lastRenderedResults);
+      if (prox.isOutOfArea && !hasActiveWebLocationSearchFilter()) {
+        const canToggleOverview = prox.minMiles !== null && prox.minMiles <= WEB_MAX_BLUEDOT_FIT_MILES;
+        if (canToggleOverview) {
+          pill.className = 'web-map-status-pill is-clickable';
+          pill.onclick = toggleWebOffersClusterZoom;
+          pill.innerHTML = _webZoomedToOffersOnly
+            ? `<span>📍 Showing closest offers · <span style="color:#6D28D9;text-decoration:underline;font-weight:800;">Include my location</span></span>`
+            : `<span>📍 No stores within 20 mi · <span style="color:#6D28D9;text-decoration:underline;font-weight:800;">Zoom to offers →</span></span>`;
+        } else {
+          pill.className = 'web-map-status-pill';
+          pill.textContent = '📍 No stores within 20 mi yet — showing closest offers';
+        }
+        wrap.style.display = 'flex';
+        return true;
+      }
+
+      wrap.style.display = 'none';
+      return false;
     }
 
     function onFullPageMapSearch(val) {
@@ -1133,6 +1325,7 @@
     }
 
     let _didEmptyCityFallback = false;
+    let _lastUsedEmptyCityFallback = false;
 
     async function doSearch() {
       const fsEl    = document.getElementById('web-map-fs-search');
@@ -1260,17 +1453,25 @@
           }
         }
 
+        _lastUsedEmptyCityFallback = usedEmptyCityFallback;
         _lastRenderedResults = results;
         stateEl.style.display = 'none';
-        const hasFilters = q || cityVal || zipVal || allCities.length || allZips.length || activeCategory !== 'all';
+        const hasLocationSearch = Boolean(q || cityVal || zipVal || allCities.length || allZips.length);
+        const hasFilters = hasLocationSearch || activeCategory !== 'all';
         const sortDesc = _webUserCoords ? 'sorted by distance' : 'sorted A–Z';
+        const prox = analyzeWebProximity(results);
+        const minDistStr = prox.minMiles !== null ? formatWebDistanceMiles(prox.minMiles) : null;
         countEl.textContent = results.length === 0
           ? 'No deals found'
           : usedEmptyCityFallback
             ? `No businesses in ${cityVal || 'this city'} yet — showing ${results.length} verified nearby deal${results.length !== 1 ? 's' : ''}`
-            : hasFilters
-              ? `${results.length} deal${results.length !== 1 ? 's' : ''} found — ${sortDesc}`
-              : `${results.length} nearby deal${results.length !== 1 ? 's' : ''} — ${sortDesc}`;
+            : (prox.isOutOfArea && !hasLocationSearch)
+              ? `No participating stores within 20 miles yet — showing ${results.length} closest offer${results.length !== 1 ? 's' : ''}${minDistStr ? ` (from ${minDistStr})` : ''}`
+              : hasFilters
+                ? `${results.length} deal${results.length !== 1 ? 's' : ''} found — ${sortDesc}`
+                : `${results.length} nearby deal${results.length !== 1 ? 's' : ''} — ${sortDesc}`;
+        syncWebInlineLocNotice();
+        updateWebMapStatusPill(results);
 
         if (!results.length) {
           const hasLocation = cityVal || zipVal || allCities.length || allZips.length;
@@ -1733,38 +1934,129 @@
     }
     window.addEventListener('resize', syncWebCarouselAndMapButton);
 
-    if (_webUserCoords) {
+    function syncWebGpsButtonsUi(locating = false) {
       const nmBtn = document.getElementById('near-me-btn');
       const nmLbl = document.getElementById('near-me-btn-label');
-      if (nmBtn) nmBtn.classList.add('active');
-      if (nmLbl) nmLbl.textContent = 'Nearby ✓';
-    }
-
-    function requestWebNearMe() {
-      if (!navigator.geolocation) {
-        alert('Location is not supported by your browser.');
+      const recBtn = document.getElementById('web-map-recenter-btn');
+      if (locating) {
+        if (nmLbl) nmLbl.textContent = 'Locating…';
+        if (recBtn) recBtn.style.opacity = '0.55';
         return;
       }
-      const nmLbl = document.getElementById('near-me-btn-label');
-      if (nmLbl) nmLbl.textContent = 'Locating…';
+      if (recBtn) {
+        recBtn.style.opacity = '1';
+        recBtn.style.color = _webUserCoords ? '#2563EB' : '#0F172A';
+      }
+      if (_webUserCoords) {
+        if (nmBtn) nmBtn.classList.add('active');
+        if (nmLbl) nmLbl.textContent = 'Nearby ✓';
+      } else {
+        if (nmBtn) nmBtn.classList.remove('active');
+        if (nmLbl) nmLbl.textContent = 'Near Me';
+      }
+    }
+
+    syncWebGpsButtonsUi(false);
+
+    let _webLocatingInFlight = false;
+
+    function requestWebNearMe(opts) {
+      const silent = Boolean(opts && opts.silent);
+      const fromRecenterBtn = Boolean(opts && opts.fromRecenterBtn);
+
+      if (!navigator.geolocation) {
+        if (!silent) {
+          _webLocErrorMsg = 'Location is not supported by this browser — search by city or ZIP.';
+          syncWebInlineLocNotice();
+          updateWebMapStatusPill(_lastRenderedResults);
+        }
+        return;
+      }
+      if (_webLocatingInFlight) return;
+      _webLocatingInFlight = true;
+      if (!silent) syncWebGpsButtonsUi(true);
+
+      const onPosSuccess = async pos => {
+        _webLocatingInFlight = false;
+        _webLocErrorMsg = null;
+        if (fromRecenterBtn) _webZoomedToOffersOnly = false;
+        _webUserCoords = saveWebCoords(pos.coords.latitude, pos.coords.longitude);
+        syncWebGpsButtonsUi(false);
+        syncWebInlineLocNotice();
+        await doSearch();
+        if (_webMapOpen && _webMapInstance) {
+          renderWebUserGpsDot();
+          if (fromRecenterBtn) {
+            const prox = analyzeWebProximity(_lastRenderedResults);
+            if (!prox.isOutOfArea && prox.within20Count > 0) {
+              _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 13, duration: 450 });
+            } else {
+              // Option A: when > 20 miles out-of-area, frame both blue dot + closest regional store cluster
+              fitWebMapStartingBounds(_webCurrentSpreadPins, 450);
+            }
+          }
+        }
+      };
+
+      const onFinalError = err => {
+        _webLocatingInFlight = false;
+        // Clear any expired cached coordinates so stale home distance never lingers
+        if (!readSavedWebCoords()) {
+          _webUserCoords = null;
+          try { sessionStorage.removeItem('pf_web_user_coords'); } catch {}
+        }
+        syncWebGpsButtonsUi(false);
+        if (!silent) {
+          _webLocErrorMsg = (err && err.code === 1)
+            ? 'Location access is turned off in browser settings — search by city or ZIP.'
+            : "Couldn't pinpoint location on this Wi-Fi — search by city or ZIP.";
+          syncWebInlineLocNotice();
+          updateWebMapStatusPill(_lastRenderedResults);
+        }
+      };
+
       navigator.geolocation.getCurrentPosition(
-        pos => {
-          _webUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          try { sessionStorage.setItem('pf_web_user_coords', JSON.stringify(_webUserCoords)); } catch {}
-          const nmBtn = document.getElementById('near-me-btn');
-          if (nmBtn) nmBtn.classList.add('active');
-          if (nmLbl) nmLbl.textContent = 'Nearby ✓';
-          doSearch();
-          if (_webMapOpen && _webMapInstance) {
-            renderWebUserGpsDot();
-            _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 12.5, duration: 500 });
+        onPosSuccess,
+        err => {
+          // If permission wasn't denied (e.g. hotel Wi-Fi timeout / unavailable), retry once with high accuracy
+          if (err && err.code !== 1 && !silent) {
+            navigator.geolocation.getCurrentPosition(
+              onPosSuccess,
+              onFinalError,
+              { enableHighAccuracy: true, timeout: 7000, maximumAge: 0 }
+            );
+          } else {
+            onFinalError(err);
           }
         },
-        () => {
-          if (nmLbl) nmLbl.textContent = 'Near Me';
-        },
-        { enableHighAccuracy: false, timeout: 6000, maximumAge: 180000 }
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 }
       );
+    }
+
+    // Silently refresh live coordinates on load / tab wake if user previously granted browser location permission
+    function maybeSilentRefreshWebLocation() {
+      const freshSaved = readSavedWebCoords();
+      if (freshSaved) return;
+      const hadExpiredCoords = Boolean(_webUserCoords);
+      if (hadExpiredCoords) {
+        _webUserCoords = null;
+        syncWebGpsButtonsUi(false);
+      }
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        navigator.permissions.query({ name: 'geolocation' })
+          .then(status => {
+            if (status && status.state === 'granted') {
+              requestWebNearMe({ silent: true });
+            } else if (hadExpiredCoords) {
+              doSearch();
+            }
+          })
+          .catch(() => {
+            if (hadExpiredCoords) doSearch();
+          });
+      } else if (hadExpiredCoords) {
+        doSearch();
+      }
     }
 
     function loadMapLibreAssets() {
@@ -1823,10 +2115,13 @@
         if (wrap) wrap.classList.add('map-active');
         syncWebCarouselAndMapButton();
         await ensureWebMapInitialized();
+        // Wait for layout paint so #web-maplibre-canvas has true post-display:block dimensions BEFORE fitBounds
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (!_webMapOpen || !_webMapInstance) return;
+        try { _webMapInstance.resize(); } catch {}
         if (_lastRenderedResults && _lastRenderedResults.length > 0) {
-          syncWebMapResults(_lastRenderedResults);
+          syncWebMapResults(_lastRenderedResults, 0);
         }
-        setTimeout(() => { if (_webMapInstance) _webMapInstance.resize(); }, 60);
       } else {
         setWebMapFullPage(false);
         if (wrap) wrap.classList.remove('map-active');
@@ -1885,9 +2180,19 @@
           : '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
       }
 
-      setTimeout(() => {
-        if (_webMapInstance) _webMapInstance.resize();
-      }, 40);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (_webMapInstance) {
+            const c = _webMapInstance.getContainer && _webMapInstance.getContainer();
+            if (c && c.clientWidth > 0 && c.clientHeight > 0) {
+              try { _webMapInstance.resize(); } catch {}
+              if (!_webSelectedPinId && _webCurrentSpreadPins.length > 0) {
+                fitWebMapStartingBounds(_webCurrentSpreadPins, 300);
+              }
+            }
+          }
+        });
+      });
     }
 
     async function openWebMapFullPage() {
@@ -1971,7 +2276,13 @@
       });
 
       if (window.ResizeObserver) {
-        const ro = new ResizeObserver(() => { try { map.resize(); } catch {} });
+        const ro = new ResizeObserver(() => {
+          try {
+            if (container.clientWidth > 0 && container.clientHeight > 0) {
+              map.resize();
+            }
+          } catch {}
+        });
         ro.observe(container);
       }
 
@@ -1997,43 +2308,89 @@
 
     function fitWebMapStartingBounds(pins, durationMs = 420) {
       if (!_webMapInstance || !window.maplibregl) return;
+      const containerEl = _webMapInstance.getContainer && _webMapInstance.getContainer();
+      if (containerEl && containerEl.clientWidth > 0 && containerEl.clientHeight > 0) {
+        try { _webMapInstance.resize(); } catch {}
+      }
       if (!pins || pins.length === 0) {
-        _webMapInstance.flyTo({ center: [-117.655, 33.612], zoom: 11, duration: durationMs });
+        if (_webUserCoords) {
+          _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 12.5, duration: durationMs });
+        } else {
+          _webMapInstance.flyTo({ center: [-117.655, 33.612], zoom: 11, duration: durationMs });
+        }
         return;
       }
-      const hasSearchFilter = Boolean(
-        (document.getElementById('search-q')?.value || '').trim() ||
-        (document.getElementById('city-input')?.value || '').trim() ||
-        (document.getElementById('zip-input')?.value || '').trim() ||
-        extraCities.length > 0 ||
-        extraZips.length > 0
-      );
-      const anchor = _webUserCoords || { lat: 33.612, lng: -117.655 };
-      const nearby = hasSearchFilter
-        ? []
-        : pins.filter(p => haversineWebMiles(anchor, { lat: p.lat, lng: p.lng }) <= 15);
-      const fitSet = nearby.length > 0 ? nearby : pins;
-      if (fitSet.length === 1) {
+      const hasSearchFilter = hasActiveWebLocationSearchFilter();
+      const pillVisible = updateWebMapStatusPill(_lastRenderedResults);
+      const mapH = (_webMapInstance.getContainer && _webMapInstance.getContainer().clientHeight) || 460;
+      const topPad = pillVisible ? Math.min(136, Math.max(96, Math.round(mapH * 0.32))) : 54;
+      const outBottomPad = Math.min(96, Math.max(64, Math.round(mapH * 0.22)));
+
+      if (hasSearchFilter || !_webUserCoords) {
+        const defaultAnchor = { lat: 33.612, lng: -117.655 };
+        const nearbyDefault = hasSearchFilter
+          ? []
+          : pins.filter(p => haversineWebMiles(defaultAnchor, { lat: p.lat, lng: p.lng }) <= 15);
+        const fitSet = nearbyDefault.length > 0 ? nearbyDefault : pins;
+        if (fitSet.length === 1) {
+          _webMapInstance.flyTo({ center: [fitSet[0].displayLng, fitSet[0].displayLat], zoom: 13.5, duration: durationMs });
+          return;
+        }
+        const bounds = new window.maplibregl.LngLatBounds();
+        fitSet.forEach(p => bounds.extend([p.displayLng, p.displayLat]));
+        _webMapInstance.fitBounds(bounds, { padding: { top: topPad, bottom: 130, left: 42, right: 42 }, maxZoom: 14, duration: durationMs });
+        return;
+      }
+
+      const pinsWithDist = pins.map(p => ({
+        pin: p,
+        miles: haversineWebMiles(_webUserCoords, { lat: p.lat, lng: p.lng })
+      }));
+      const within20 = pinsWithDist.filter(x => x.miles <= WEB_OUT_OF_AREA_MILES);
+
+      if (within20.length > 0) {
+        const within15 = within20.filter(x => x.miles <= 15);
+        const fitSet = (within15.length > 0 ? within15 : within20).map(x => x.pin);
+        const bounds = new window.maplibregl.LngLatBounds();
+        fitSet.forEach(p => bounds.extend([p.displayLng, p.displayLat]));
+        bounds.extend([_webUserCoords.lng, _webUserCoords.lat]);
+        _webMapInstance.fitBounds(bounds, { padding: { top: topPad, bottom: 130, left: 42, right: 42 }, maxZoom: 14, duration: durationMs });
+        return;
+      }
+
+      // Out-of-Area (> 20 miles from all pins): frame closest regional cluster + user's blue dot (when <= 200 miles)
+      let minMiles = Infinity;
+      pinsWithDist.forEach(x => { if (x.miles < minMiles) minMiles = x.miles; });
+      const cluster = pinsWithDist
+        .filter(x => x.miles <= minMiles + WEB_CLUSTER_SPREAD_MILES)
+        .map(x => x.pin);
+      const fitSet = cluster.length > 0 ? cluster : pins;
+      const includeBlueDot = !_webZoomedToOffersOnly && minMiles <= WEB_MAX_BLUEDOT_FIT_MILES;
+
+      if (fitSet.length === 1 && !includeBlueDot) {
         _webMapInstance.flyTo({ center: [fitSet[0].displayLng, fitSet[0].displayLat], zoom: 13.5, duration: durationMs });
         return;
       }
+
       const bounds = new window.maplibregl.LngLatBounds();
       fitSet.forEach(p => bounds.extend([p.displayLng, p.displayLat]));
-      if (nearby.length > 0 && _webUserCoords) bounds.extend([_webUserCoords.lng, _webUserCoords.lat]);
-      _webMapInstance.fitBounds(bounds, { padding: { top: 54, bottom: 130, left: 42, right: 42 }, maxZoom: 14, duration: durationMs });
+      if (includeBlueDot) {
+        bounds.extend([_webUserCoords.lng, _webUserCoords.lat]);
+      }
+      _webMapInstance.fitBounds(bounds, { padding: { top: topPad, bottom: outBottomPad, left: 44, right: 44 }, maxZoom: 13.5, duration: durationMs });
     }
 
     function resetWebMapView() {
+      _webZoomedToOffersOnly = false;
       closeWebMapPreview();
+      updateWebMapStatusPill(_lastRenderedResults);
       fitWebMapStartingBounds(_webCurrentSpreadPins, 450);
     }
 
     function recenterWebMap() {
-      if (_webUserCoords && _webMapInstance) {
-        _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 13, duration: 450 });
-      } else {
-        requestWebNearMe();
-      }
+      _webZoomedToOffersOnly = false;
+      closeWebMapPreview();
+      requestWebNearMe({ fromRecenterBtn: true });
     }
 
     function closeWebMapPreview() {
@@ -2098,7 +2455,7 @@
       card.style.display = 'block';
     }
 
-    function syncWebMapResults(results) {
+    function syncWebMapResults(results, fitDurationMs = 350) {
       if (!_webMapOpen || !_webMapInstance || !window.maplibregl) return;
 
       _webMapMarkers.forEach(x => x.marker.remove());
@@ -2192,7 +2549,9 @@
         _webMapMarkers.push({ pinId: pin.pinId, merchantId: m.id, marker, bubble });
       });
 
-      fitWebMapStartingBounds(pins, 350);
+      renderWebUserGpsDot();
+      updateWebMapStatusPill(results);
+      fitWebMapStartingBounds(pins, fitDurationMs);
     }
 
     // Auto-load all merchants on page open (and default to 50/50 Split View on Desktop & Horizontal Duo, or Full-Page Map when requested!)
@@ -2215,6 +2574,12 @@
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#map' || window.location.hash === '#fullmap') {
         openWebMapFullPage();
+      }
+    });
+    maybeSilentRefreshWebLocation();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        maybeSilentRefreshWebLocation();
       }
     });
   </script>
