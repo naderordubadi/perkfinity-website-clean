@@ -295,10 +295,16 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
 
   const topMerchantsPreview = enriched
     .slice(0, 5)
-    .map(e => `${e.merchant.business_name} (${e.seo.shortOffer} ${e.seo.primaryNiche.split(/[,&]/)[0].trim()})`)
+    .map(e => {
+      const rawShortNiche = e.seo.primaryNiche.split(/[,&]/)[0].trim();
+      const endsWithSpecial = /\bspecial$/i.test(e.seo.shortOffer);
+      const cleanNiche = endsWithSpecial ? rawShortNiche.replace(/^specialty\s+/i, '') : rawShortNiche;
+      const sep = /^free\b/i.test(e.seo.shortOffer) ? ' · ' : ' ';
+      return `${e.merchant.business_name} (${e.seo.shortOffer}${cleanNiche ? sep + cleanNiche : ''})`;
+    })
     .join(', ');
 
-  const pageTitle = `${loc.name}, ${loc.state} Local Deals, Offers & Perks | Perkfinity`;
+  const pageTitle = `${loc.name}, ${loc.state} Local Deals, Specials & Coupons | Perkfinity`;
   const metaDescription = hasExactMerchants
     ? `Verified ${loc.name}, ${loc.state} local deals, member perks & special offers: ${topMerchantsPreview}. Redeem privately with the free Perkfinity app.`
     : `Discover verified local deals, member perks, and exclusive savings in ${loc.name} and nearby cities on Perkfinity.`;

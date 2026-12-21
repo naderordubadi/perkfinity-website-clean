@@ -166,6 +166,45 @@ function fetchCityCounts() {
   });
 }
 
+function formatFaqServicePhrase(rawLabel) {
+  const cleaned = String(rawLabel || '')
+    .replace(/\b(?:local\s+perks|local\s+business|verified\s+brand)\b/gi, '')
+    .replace(/\s+(?:deals?|coupons?|discounts?|offers?|specials?|perks?|promo\s+codes?)\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned || cleaned.length < 3) return '';
+  const PRESERVE_CASE = new Set([
+    'hvac', 'ac', 'stem', 'ucaas', 'ccaas', 'sd-wan', 'voip', 'it', 'ai', 'pr',
+    'b12', 'b2b', 'vip', 'halo', 'bbl', 'rf', 'ipl', 'co2', 'prf', 'pdo', 'usa',
+    'botox', 'dysport', 'invisalign', 'hydrafacial', 'diamondglow', 'morpheus8',
+    'coolsculpting', 'kybella', 'restylane', 'sculptra', 'juvederm', 'jüvederm',
+    'italian', 'indian', 'mediterranean', 'mexican', 'japanese', 'chinese', 'thai',
+    'korean', 'french', 'greek', 'persian', 'american', 'hawaiian', 'halal', 'kosher',
+    'reiki', 'california'
+  ]);
+  return cleaned
+    .split(/\s+/)
+    .map(token => {
+      if (token === '&' || token === '/') return token;
+      const core = token.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '');
+      const low = core.toLowerCase();
+      if (PRESERVE_CASE.has(low)) {
+        if (low === 'voip') return token.replace(/voip/i, 'VoIP');
+        if (low === 'ucaas') return token.replace(/ucaas/i, 'UCaaS');
+        if (low === 'ccaas') return token.replace(/ccaas/i, 'CCaaS');
+        if (low === 'hydrafacial') return token.replace(/hydrafacial/i, 'HydraFacial');
+        if (low === 'diamondglow') return token.replace(/diamondglow/i, 'DiamondGlow');
+        if (low === 'coolsculpting') return token.replace(/coolsculpting/i, 'CoolSculpting');
+        if (/^(?:hvac|ac|stem|it|ai|pr|b12|b2b|vip|halo|bbl|rf|ipl|co2|prf|pdo|usa|sd-wan)$/.test(low)) {
+          return token.toUpperCase();
+        }
+        return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
+      }
+      return token.toLowerCase();
+    })
+    .join(' ');
+}
+
 function buildStorePageHtml(m, allMerchants) {
   const bName = m.business_name || m.merchant_name || 'Brand';
   const slug = m.slug || slugify(bName);
@@ -324,7 +363,7 @@ function buildStorePageHtml(m, allMerchants) {
           "@type": "Offer",
           "name": offer,
           "category": category,
-          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} member perk${hasCity ? ` in ${city}, ${state}` : ''}`,
+          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} deal & special offer${hasCity ? ` in ${city}, ${state}` : ''}`,
           "url": canonicalUrl,
           "eligibleRegion": {
             "@type": "Place",
@@ -392,12 +431,13 @@ function buildStorePageHtml(m, allMerchants) {
   const faqSpecialtyNote = naturalHighlights
     ? ` Customer favorites and offerings include ${naturalHighlights}.`
     : '';
+  const faqSvcPhrase = formatFaqServicePhrase(seo.primaryTitleLabel);
 
   const faqItems = (isOnlineOnly && !hasCity)
     ? [
         {
-          q: `What member perk is available at ${bName}?`,
-          a: `${bName} offers Perkfinity members "${offer}".${faqSpecialtyNote} You can unlock it anytime in the free Perkfinity app across the U.S.`
+          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}promo codes & deals are available at ${bName}?`,
+          a: `${bName} offers Perkfinity members "${offer}".${faqSpecialtyNote} You can unlock this verified deal anytime in the free Perkfinity app across the U.S.`
         },
         {
           q: `How do I redeem the ${bName} offer online?`,
@@ -410,8 +450,8 @@ function buildStorePageHtml(m, allMerchants) {
       ]
     : [
         {
-          q: `What member perk does ${bName}${hasCity ? ` in ${city}` : ''} offer?`,
-          a: `${bName} in ${locationLabel} welcomes Perkfinity members with "${offer}".${faqSpecialtyNote} Open the Perkfinity app anytime to see their latest member perks.`
+          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}deals & specials does ${bName}${hasCity ? ` in ${city}, ${state}` : ''} offer?`,
+          a: `${bName} in ${locationLabel} welcomes Perkfinity members with "${offer}".${faqSpecialtyNote} Unlock this verified local offer privately in the free Perkfinity app.`
         },
         {
           q: `How do I redeem "${offer}" at ${bName}?`,
@@ -780,16 +820,7 @@ function buildStorePageHtml(m, allMerchants) {
 
   <!-- Store Landing Main -->
   <main class="store-container">
-    <div id="friend-share-banner" class="friend-share-banner${isVip ? '' : ' is-standard'}">
-      <div>
-        <div class="friend-share-title">🎁 A Friend Shared This Offer With You!</div>
-        <p class="friend-share-desc">Get the free Perkfinity app to join <strong>${escapeHtml(bName)}</strong> and unlock <strong>${escapeHtml(offer)}</strong> — your personal info is never shared with stores.</p>
-      </div>
-      <a id="friend-share-claim-btn" href="/#download" class="friend-share-cta">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        <span>Get Free App to Claim Offer</span>
-      </a>
-    </div>
+    <div id="friend-share-slot"></div>
     ${isVip ? `
       <article class="store-hero-card" id="store-card">
         
@@ -961,15 +992,15 @@ function buildStorePageHtml(m, allMerchants) {
     <!-- Nearby Merchants Section -->
     ${nearbyCardsHtml ? `
       <section class="nearby-section">
-        <h2 class="nearby-heading">${(isOnlineOnly && !hasCity) ? 'More Verified Promo Codes &amp; Brand Perks' : 'More Verified Local Perks in ' + escapeHtml(hasCity ? city : locationLabel)}</h2>
-        <p class="nearby-sub">Discover other participating partners offering member perks right now:</p>
+        <h2 class="nearby-heading">${(isOnlineOnly && !hasCity) ? 'More Verified Promo Codes &amp; Brand Deals' : 'More Verified Local Deals in ' + escapeHtml(locationLabel)}</h2>
+        <p class="nearby-sub">Discover other participating partners offering verified deals right now:</p>
         <div class="nearby-grid">
           ${nearbyCardsHtml}
         </div>
         <div style="text-align:center;">
           ${(isOnlineOnly && !hasCity)
             ? '<a href="/codes" style="display:inline-block; background:#5B3FA5; color:#fff; font-weight:700; font-size:14px; padding:12px 28px; border-radius:12px; text-decoration:none;">← Browse All Promo Codes</a>'
-            : '<a href="' + ((hasCity && citySlug && !citySlug.endsWith('-county')) ? '/deals/' + citySlug : '/locations') + '" style="display:inline-block; background:#5B3FA5; color:#fff; font-weight:700; font-size:14px; padding:12px 28px; border-radius:12px; text-decoration:none;">← Browse All ' + escapeHtml(hasCity ? city : 'Local') + ' Perks</a>'}
+            : '<a href="' + ((hasCity && citySlug && !citySlug.endsWith('-county')) ? '/deals/' + citySlug : '/locations') + '" style="display:inline-block; background:#5B3FA5; color:#fff; font-weight:700; font-size:14px; padding:12px 28px; border-radius:12px; text-decoration:none;">← Browse All ' + escapeHtml(hasCity ? city : 'Local') + ' Deals</a>'}
         </div>
       </section>
     ` : ''}
@@ -1037,9 +1068,22 @@ function buildStorePageHtml(m, allMerchants) {
       const isFriendShareVisit = (new URLSearchParams(window.location.search).get('ref') === 'share');
 
       if (isFriendShareVisit) {
-        const shareBanner = document.getElementById('friend-share-banner');
+        const shareSlot = document.getElementById('friend-share-slot');
+        if (shareSlot) {
+          shareSlot.innerHTML = ${JSON.stringify(
+            `<div id="friend-share-banner" class="friend-share-banner${isVip ? '' : ' is-standard'}" style="display:flex;">` +
+              `<div>` +
+                `<div class="friend-share-title">🎁 A Friend Shared This Offer With You!</div>` +
+                `<p class="friend-share-desc">Get the free Perkfinity app to join <strong>${escapeHtml(bName)}</strong> and unlock <strong>${escapeHtml(offer)}</strong> — your personal info is never shared with stores.</p>` +
+              `</div>` +
+              `<a id="friend-share-claim-btn" href="/#download" class="friend-share-cta">` +
+                `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>` +
+                `<span>Get Free App to Claim Offer</span>` +
+              `</a>` +
+            `</div>`
+          ).replace(/</g, '\\u003c')};
+        }
         const claimBtn = document.getElementById('friend-share-claim-btn');
-        if (shareBanner) shareBanner.style.display = 'flex';
         if (claimBtn) {
           const ua = navigator.userAgent || navigator.vendor || '';
           if (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) {

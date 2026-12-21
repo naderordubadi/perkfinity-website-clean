@@ -12,7 +12,7 @@ const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page'
 const { INDUSTRIES } = require('./_b2b-seo-config');
 
 const STATIC_DEPLOY_DATE = '2026-12-05';
-const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-18';
+const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-20';
 const FALLBACK_MERCHANT_DATE = '2026-11-01';
 
 const COUNTY_SLUGS = new Set([

@@ -589,14 +589,29 @@ function extractShortOfferHook(offerText) {
   const pctContextMatch = str.match(/\b(\d{1,2})%\s+(?:any\b|first\b|all\b|your\b|entire\b|discount\b|on\b|for\b|select\b)/i);
   if (pctContextMatch) return `${pctContextMatch[1]}% Off`;
 
-  const forPriceMatch = str.match(/\bfor\s+\$(\d[\d,]*(?:\.\d{1,2})?)\b/i) || str.match(/\$(\d[\d,]*(?:\.\d{1,2})?)\b/);
-  if (forPriceMatch) return `$${forPriceMatch[1]} Special`;
-
-  if (/\bbogo\b|buy\s+one\s+get\s+one/i.test(str)) return 'BOGO Deal';
+  if (/\bbogo\b|buy\s+one,?\s+get\s+one/i.test(str)) return 'BOGO Deal';
   if (/\bfree\b.*\b(consultation|exam|assessment|evaluation|estimate|inspection|quote|class|session|trial)\b/i.test(str)) {
     return 'Free Consultation';
   }
-  if (/\bfree\b/i.test(str)) return 'Free Bonus Perk';
+  const freeItemMatch = str.match(/\bfree\s+([a-z0-9-]+(?:\s+[a-z0-9-]+){0,2}?)(?=\s+(?:with|on|when|for|over|at|purchase|order)\b|[,.!]|$)/i);
+  if (freeItemMatch) {
+    const item = freeItemMatch[1]
+      .trim()
+      .replace(/\b\w/g, c => c.toUpperCase());
+    if (item.length >= 3 && item.length <= 22) return `Free ${item}`;
+  }
+  if (/\bfree\b/i.test(str)) return 'Free Bonus Offer';
+
+  // Strip minimum-purchase thresholds ("orders over $35", "spend $50") before matching $XX price specials
+  const withoutThresholds = str
+    .replace(/\b(?:on\s+|with\s+)?(?:orders?|purchases?)\s+(?:over|of|above)\s+\$\d[\d,]*(?:\.\d{1,2})?\b/gi, '')
+    .replace(/\b(?:over|above|minimum|min\.?|spend(?:ing)?)\s+\$\d[\d,]*(?:\.\d{1,2})?\b/gi, '');
+
+  const forPriceMatch =
+    withoutThresholds.match(/\bfor\s+\$(\d[\d,]*(?:\.\d{1,2})?)\b/i) ||
+    withoutThresholds.match(/\$(\d[\d,]*(?:\.\d{1,2})?)\b/);
+  if (forPriceMatch) return `$${forPriceMatch[1]} Special`;
+
   return 'Verified Deal';
 }
 
@@ -1223,9 +1238,11 @@ function extractPrimaryTitleLabel(effectivePrimaryNiche, aiKeywords = [], matche
   // Take first primary clause before comma, pipe, or middle dot
   let firstClause = raw.split(/[,|·]/)[0].trim();
 
-  // Preserve compound Pizza + Cafe / Italian when the broad headline lists them across commas
+  // Preserve compound Pizza + Cafe / Italian or Juice + Smoothie when the broad headline lists them across commas
   if (/^pizza$/i.test(firstClause) && /\bcafe\b/i.test(raw)) {
     firstClause = 'Pizza & Cafe';
+  } else if (/^(?:fresh(?:-squeezed)?\s+)?juices?$/i.test(firstClause) && /\bsmoothie/i.test(raw)) {
+    firstClause = 'Juice & Smoothie';
   }
 
   const normalizers = [
@@ -1319,12 +1336,17 @@ function stripDuplicateCityFromBrand(bName, city) {
   return stripped.length >= 3 ? stripped : clean;
 }
 
-function buildOptimalStoreTitle({ bName, titleLabel, city, isOnlineOnlyNoCity }) {
+function buildOptimalStoreTitle({ bName, titleLabel, city, state, isOnlineOnlyNoCity }) {
   const MAX_LEN = 68;
   const cleanBrand = stripDuplicateCityFromBrand(bName, isOnlineOnlyNoCity ? '' : city);
   const shortLabel = (titleLabel && /\s*(?:&|and)\s*/i.test(titleLabel))
     ? titleLabel.split(/\s*(?:&|and)\s*/i)[0].trim()
     : titleLabel;
+  const cleanState = String(state || '').trim().toUpperCase();
+  const hasRealCity = Boolean(city && city !== 'Local Area');
+  const cityWithState = (hasRealCity && cleanState && !new RegExp(`\\b${cleanState}\\b`, 'i').test(city))
+    ? `${city}, ${cleanState}`
+    : city;
 
   if (isOnlineOnlyNoCity) {
     if (titleLabel) {
@@ -1342,18 +1364,35 @@ function buildOptimalStoreTitle({ bName, titleLabel, city, isOnlineOnlyNoCity })
   }
 
   if (titleLabel) {
-    const c1 = `${titleLabel} Deals in ${city} — ${cleanBrand}`;
-    if (c1.length <= MAX_LEN) return c1;
-    const c2 = `${shortLabel} Deals in ${city} — ${cleanBrand}`;
-    if (c2.length <= MAX_LEN) return c2;
+    const c1State = `${titleLabel} Deals in ${cityWithState} — ${cleanBrand}`;
+    if (c1State.length <= MAX_LEN) return c1State;
+    const c2State = `${shortLabel} Deals in ${cityWithState} — ${cleanBrand}`;
+    if (c2State.length <= MAX_LEN) return c2State;
+    const c1City = `${titleLabel} Deals in ${city} — ${cleanBrand}`;
+    if (c1City.length <= MAX_LEN) return c1City;
+    const c2City = `${shortLabel} Deals in ${city} — ${cleanBrand}`;
+    if (c2City.length <= MAX_LEN) return c2City;
+
+    const prefixState = `${shortLabel} Deals in ${cityWithState} — `;
+    if (MAX_LEN - prefixState.length >= 12) {
+      return prefixState + trimBrandForTitle(cleanBrand, MAX_LEN - prefixState.length);
+    }
     const prefix = `${shortLabel} Deals in ${city} — `;
     if (MAX_LEN - prefix.length >= 8) {
       return prefix + trimBrandForTitle(cleanBrand, MAX_LEN - prefix.length);
     }
-    const shortPrefix = `${shortLabel} in ${city} — `;
-    return shortPrefix + trimBrandForTitle(cleanBrand, Math.max(8, MAX_LEN - shortPrefix.length));
+    const shortPrefix = `${shortLabel} in ${cityWithState} — `;
+    if (MAX_LEN - shortPrefix.length >= 8) {
+      return shortPrefix + trimBrandForTitle(cleanBrand, MAX_LEN - shortPrefix.length);
+    }
+    const minPrefix = `${shortLabel} in ${city} — `;
+    return minPrefix + trimBrandForTitle(cleanBrand, Math.max(8, MAX_LEN - minPrefix.length));
   }
 
+  const fbStatePrefix = `Local Deals in ${cityWithState} — `;
+  if (`${fbStatePrefix}${cleanBrand}`.length <= MAX_LEN) {
+    return `${fbStatePrefix}${cleanBrand}`;
+  }
   const fbPrefix = `Local Deals in ${city} — `;
   return `${fbPrefix}${cleanBrand}`.length <= MAX_LEN
     ? `${fbPrefix}${cleanBrand}`
@@ -1618,6 +1657,7 @@ function classifyMerchantSEO(m) {
     bName,
     titleLabel: primaryTitleLabel,
     city,
+    state,
     isOnlineOnlyNoCity
   });
   const h1Subtitle = buildH1Subtitle({
@@ -1641,7 +1681,10 @@ function classifyMerchantSEO(m) {
     const locTail = escCity ? `(?:\\s+in\\s+${escCity}(?:,?\\s*${escState})?)?` : '';
     const dupLeadRe = new RegExp(`^\\s*${escBName}${locTail}[,:]?\\s+`, 'i');
     if (dupLeadRe.test(cleanDescSnippet)) {
-      const stripped = cleanDescSnippet.replace(dupLeadRe, '').trim();
+      const stripped = cleanDescSnippet
+        .replace(dupLeadRe, '')
+        .replace(/^is\s+(?:a|an)\s+/i, '')
+        .trim();
       if (stripped.length >= 20) {
         cleanDescSnippet = ' ' + stripped.charAt(0).toUpperCase() + stripped.slice(1);
       }
