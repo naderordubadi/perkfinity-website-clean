@@ -2,10 +2,10 @@
  * Website-Perkfinity/api/deals-page.js
  *
  * Dynamic Server-Side Rendered (SSR) Engine for:
- *  1) /deals/:city   — City-scoped Deal Hub (queries ONLY that city's stores; legacy *-county 301/308s to /locations)
- *  2) /localperks    — Nearby Deals Directory Hub
- *  3) /codes         — Verified Online & Hybrid Brand Promo Codes Hub
- *  4) /locations     — Nationwide State -> City Directory (<1 KB city-counts query)
+ *  1) /deals/:city-:state — City+State Deal Hub (queries ONLY that city+state; state-less /deals/:city 308s cleanly)
+ *  2) /localperks         — Nearby Deals Directory Hub
+ *  3) /codes              — Verified Online & Hybrid Brand Promo Codes Hub
+ *  4) /locations          — Nationwide State -> City Directory (<1 KB city-counts query)
  *
  * Server-renders real store/brand cards directly into #merchants-list and #brands-grid
  * and embeds safe JSON hydration payloads so crawlers see real cards in initial HTML
@@ -94,8 +94,50 @@ function cleanCityName(rawCity) {
   return String(rawCity || '').split(',')[0].trim();
 }
 
+function sanitizeStreetAddress(rawAddr) {
+  const cleaned = String(rawAddr || '')
+    .replace(/^(?:visit\s+us(?:\s+at)?|find\s+us\s+at|located\s+at|address\s*:)\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (/^(?:p\.?\s*o\.?\s*box|post\s+office\s+box)\b/i.test(cleaned)) {
+    return '';
+  }
+  return cleaned;
+}
+
 function isLegacyCountySlug(slug) {
   return !slug || LEGACY_COUNTY_SLUGS.has(slug) || slug.endsWith('-county');
+}
+
+function normalizeStateCode(rawState) {
+  const code = String(rawState || '').trim().toUpperCase();
+  return US_STATE_NAMES[code] ? code : 'CA';
+}
+
+function parseCityStateSlug(rawSlug) {
+  const clean = slugify(rawSlug || '');
+  if (!clean || isLegacyCountySlug(clean)) {
+    return { fullSlug: clean, cityBaseSlug: clean, stateCode: null, hasStateSuffix: false };
+  }
+  const m = clean.match(/^(.+)-([a-z]{2})$/);
+  if (m && US_STATE_NAMES[m[2].toUpperCase()] && !isLegacyCountySlug(m[1])) {
+    const st = m[2].toUpperCase();
+    return {
+      fullSlug: `${m[1]}-${st.toLowerCase()}`,
+      cityBaseSlug: m[1],
+      stateCode: st,
+      hasStateSuffix: true
+    };
+  }
+  return { fullSlug: clean, cityBaseSlug: clean, stateCode: null, hasStateSuffix: false };
+}
+
+function buildCityHubSlug(city, state = 'CA') {
+  const parsed = parseCityStateSlug(city);
+  const base = parsed.hasStateSuffix ? parsed.cityBaseSlug : slugify(cleanCityName(city));
+  if (!base || isLegacyCountySlug(base)) return '';
+  const st = normalizeStateCode(state || parsed.stateCode || 'CA');
+  return `${base}-${st.toLowerCase()}`;
 }
 
 function renderSsrLocalCardsHtml(merchants) {
@@ -197,6 +239,9 @@ function buildBottomSeoDirectoryHtml({ summaryTitle, groups = null, onlineItems 
   if (groups) {
     const locSuffix = locName ? ` in ${escapeHtml(locName)}` : '';
     bodyHtml = Object.entries(groups).map(([heading, items]) => {
+      const displayHeading = /\bdeals$/i.test(heading)
+        ? heading.replace(/\bdeals$/i, 'Deals & Offers')
+        : heading;
       const lis = items.map(({ merchant: m, seo, slug }) => {
         const mCity = cleanCityName(m.city) || locName || 'Local Partner';
         const mOffer = m.welcome_offer_text || 'Exclusive Member Perk';
@@ -204,7 +249,7 @@ function buildBottomSeoDirectoryHtml({ summaryTitle, groups = null, onlineItems 
       }).join('\n            ');
       return `
           <div style="margin-top:14px;">
-            <h3 style="margin:0 0 6px;font-size:14.5px;font-weight:800;color:#1e293b;">${escapeHtml(heading)}${locSuffix}</h3>
+            <h3 style="margin:0 0 6px;font-size:14.5px;font-weight:800;color:#1e293b;">${escapeHtml(displayHeading)}${locSuffix}</h3>
             <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.65;color:#475569;">
               ${lis}
             </ul>
@@ -256,17 +301,32 @@ function buildBottomSeoDirectoryHtml({ summaryTitle, groups = null, onlineItems 
 }
 
 function resolveCityInfo(rawSlug, merchants) {
-  const clean = slugify(rawSlug || '');
-  const cityMerchant = (merchants || []).find(m => slugify(cleanCityName(m.city)) === clean);
+  const parsed = parseCityStateSlug(rawSlug);
+  const cityMerchant = (merchants || []).find(m => {
+    if (slugify(cleanCityName(m.city)) !== parsed.cityBaseSlug) return false;
+    if (parsed.stateCode && normalizeStateCode(m.state) !== parsed.stateCode) return false;
+    return true;
+  });
   if (cityMerchant) {
+    const st = normalizeStateCode(cityMerchant.state || parsed.stateCode || 'CA');
+    const cName = cleanCityName(cityMerchant.city);
+    const base = slugify(cName) || parsed.cityBaseSlug;
     return {
-      slug: clean,
-      name: cleanCityName(cityMerchant.city),
-      state: (cityMerchant.state || 'CA').trim()
+      slug: `${base}-${st.toLowerCase()}`,
+      cityBaseSlug: base,
+      name: cName,
+      state: st
     };
   }
-  const title = clean.split('-').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  return { slug: clean, name: title || 'Local', state: 'CA' };
+  const st = parsed.stateCode || 'CA';
+  const base = parsed.cityBaseSlug || '';
+  const title = base.split('-').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return {
+    slug: base ? `${base}-${st.toLowerCase()}` : '',
+    cityBaseSlug: base,
+    name: title || 'Local',
+    state: st
+  };
 }
 
 function buildDealsPageHtml(rawLocSlug, providedMerchants) {
@@ -275,7 +335,10 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
   const canonicalUrl = `https://www.perkfinity.net/deals/${loc.slug}`;
 
   const cityMatches = safeInput.filter(
-    m => m.business_presence !== 'online' && slugify(cleanCityName(m.city)) === loc.slug
+    m =>
+      m.business_presence !== 'online' &&
+      slugify(cleanCityName(m.city)) === loc.cityBaseSlug &&
+      normalizeStateCode(m.state) === loc.state
   );
   const hasExactMerchants = cityMatches.length > 0;
   const matchingMerchants = hasExactMerchants ? cityMatches : [];
@@ -293,21 +356,33 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
     groups[heading].push(item);
   });
 
-  const topMerchantsPreview = enriched
-    .slice(0, 5)
-    .map(e => {
-      const rawShortNiche = e.seo.primaryNiche.split(/[,&]/)[0].trim();
-      const endsWithSpecial = /\bspecial$/i.test(e.seo.shortOffer);
-      const cleanNiche = endsWithSpecial ? rawShortNiche.replace(/^specialty\s+/i, '') : rawShortNiche;
-      const sep = /^free\b/i.test(e.seo.shortOffer) ? ' · ' : ' ';
-      return `${e.merchant.business_name} (${e.seo.shortOffer}${cleanNiche ? sep + cleanNiche : ''})`;
-    })
-    .join(', ');
+  const previewEntries = [];
+  const metaLead = `Verified ${loc.name}, ${loc.state} local deals, special offers, coupons & discounts: `;
+  const metaTail = `. Redeem privately with the free Perkfinity app.`;
+  for (const e of enriched.slice(0, 5)) {
+    const rawShortNiche = (e.seo.primaryTitleLabel || e.seo.primaryNiche.split(/[,&]/)[0] || '').trim();
+    const endsWithSpecial = /\bspecial$/i.test(e.seo.shortOffer);
+    const cleanNiche = endsWithSpecial ? rawShortNiche.replace(/^specialty\s+/i, '') : rawShortNiche;
+    const sep = /^free\b/i.test(e.seo.shortOffer) ? ' · ' : ' ';
+    const shortBrand = String(e.merchant.business_name || '').replace(/\s+as\s+it\s+is$/i, '').trim();
+    const itemStr = `${shortBrand} (${e.seo.shortOffer}${cleanNiche ? sep + cleanNiche : ''})`;
+    const nextJoined = [...previewEntries, itemStr].join(', ');
+    if (previewEntries.length >= 2 && (metaLead.length + nextJoined.length + metaTail.length) > 258) {
+      break;
+    }
+    previewEntries.push(itemStr);
+  }
+  const topMerchantsPreview = previewEntries.join(', ');
 
-  const pageTitle = `${loc.name}, ${loc.state} Local Deals, Specials & Coupons | Perkfinity`;
+  const titleCandidates = [
+    `${loc.name}, ${loc.state} Deals, Offers, Coupons & Specials | Perkfinity`,
+    `${loc.name}, ${loc.state} Deals, Offers & Coupons | Perkfinity`,
+    `${loc.name}, ${loc.state} Deals & Offers | Perkfinity`
+  ];
+  const pageTitle = titleCandidates.find(t => t.length <= 68) || titleCandidates[titleCandidates.length - 1];
   const metaDescription = hasExactMerchants
-    ? `Verified ${loc.name}, ${loc.state} local deals, member perks & special offers: ${topMerchantsPreview}. Redeem privately with the free Perkfinity app.`
-    : `Discover verified local deals, member perks, and exclusive savings in ${loc.name} and nearby cities on Perkfinity.`;
+    ? `${metaLead}${topMerchantsPreview}${metaTail}`
+    : `Discover verified local deals, special offers, coupons, and member discounts in ${loc.name} and nearby cities on Perkfinity.`;
 
   const schemaGraph = {
     "@context": "https://schema.org",
@@ -334,7 +409,7 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
       },
       ...(hasExactMerchants ? [{
         "@type": "ItemList",
-        "name": `Verified Local Deals & Member Perks in ${loc.name}, ${loc.state}`,
+        "name": `Verified Local Deals, Special Offers & Coupons in ${loc.name}, ${loc.state}`,
         "url": canonicalUrl,
         "numberOfItems": enriched.length,
         "itemListElement": enriched.map((e, idx) => {
@@ -352,7 +427,7 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
               "knowsAbout": Array.isArray(e.seo.cleanEntityTopics) ? e.seo.cleanEntityTopics.slice(0, 8) : undefined,
               "address": {
                 "@type": "PostalAddress",
-                "streetAddress": e.merchant.address || '',
+                "streetAddress": sanitizeStreetAddress(e.merchant.address || ''),
                 "addressLocality": cleanCityName(e.merchant.city) || loc.name,
                 "addressRegion": e.merchant.state || loc.state,
                 "postalCode": e.merchant.postal_code || '',
@@ -380,58 +455,58 @@ function buildDealsPageHtml(rawLocSlug, providedMerchants) {
   if (!hasExactMerchants) {
     html = html.replace(
       /(<meta\s+name="viewport"[^>]*>)/i,
-      `$1\n  <meta name="robots" content="noindex, follow" />\n  <script>window.__PERKFINITY_EMPTY_LOCATION_FALLBACK = true;</script>`
+      (_, p1) => `${p1}\n  <meta name="robots" content="noindex, follow" />\n  <script>window.__PERKFINITY_EMPTY_LOCATION_FALLBACK = true;</script>`
     );
   } else {
     html = html.replace(
       /(<meta\s+name="viewport"[^>]*>)/i,
-      `$1\n  <script>window.__SSR_LOCAL_SCOPE__=${safeJsonForScript('city:' + loc.slug)};window.__SSR_LOCAL_MERCHANTS__=${safeJsonForScript(matchingMerchants)};</script>`
+      (_, p1) => `${p1}\n  <script>window.__SSR_LOCAL_SCOPE__=${safeJsonForScript('city:' + loc.slug)};window.__SSR_LOCAL_MERCHANTS__=${safeJsonForScript(matchingMerchants)};</script>`
     );
   }
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`);
-  html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escapeHtml(metaDescription)}" />`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(pageTitle)}</title>`);
+  html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, () => `<meta name="description" content="${escapeHtml(metaDescription)}" />`);
   html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
-  html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${canonicalUrl}" />`);
-  html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${canonicalUrl}" />`);
-  html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escapeHtml(pageTitle)}" />`);
-  html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escapeHtml(metaDescription)}" />`);
+  html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, () => `<link rel="canonical" href="${canonicalUrl}" />`);
+  html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, () => `<meta property="og:url" content="${canonicalUrl}" />`);
+  html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, () => `<meta property="og:title" content="${escapeHtml(pageTitle)}" />`);
+  html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, () => `<meta property="og:description" content="${escapeHtml(metaDescription)}" />`);
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
-    `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
+    () => `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
   );
 
   html = html.replace(
     /<div\s+id="geo-breadcrumb"[^>]*>[\s\S]*?<\/div>/i,
-    `<div id="geo-breadcrumb" style="display:block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #c4b5fd; margin-bottom: 4px;"><a href="/locations" style="color:#c4b5fd; text-decoration:none;">Locations</a> &rsaquo; <span style="color:#fff;">${escapeHtml(loc.name)}, ${escapeHtml(loc.state)}</span></div>`
+    () => `<div id="geo-breadcrumb" style="display:block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #c4b5fd; margin-bottom: 4px;"><a href="/locations" style="color:#c4b5fd; text-decoration:none;">Locations</a> &rsaquo; <span style="color:#fff;">${escapeHtml(loc.name)}, ${escapeHtml(loc.state)}</span></div>`
   );
   html = html.replace(
     /<h1\s+id="hero-title"[^>]*>[\s\S]*?<\/h1>/i,
-    `<h1 id="hero-title" style="font-size: 20px; margin: 0 0 4px 0; color: #fff;">Exclusive Deals &amp; Local Perks in ${escapeHtml(loc.name)}, ${escapeHtml(loc.state)}</h1>`
+    () => `<h1 id="hero-title" style="font-size: 20px; margin: 0 0 4px 0; color: #fff;">Local Deals &amp; Special Offers in ${escapeHtml(loc.name)}, ${escapeHtml(loc.state)}</h1>`
   );
 
   if (!hasExactMerchants) {
     html = html.replace(
       /<p\s+id="hero-sub"[^>]*>[\s\S]*?<\/p>/i,
-      `<p id="hero-sub" style="font-size: 14px; margin: 0; color: rgba(255,255,255,0.8);">No businesses in ${escapeHtml(loc.name)} have joined yet — showing verified nearby perks.</p>`
+      () => `<p id="hero-sub" style="font-size: 14px; margin: 0; color: rgba(255,255,255,0.8);">No businesses in ${escapeHtml(loc.name)} have joined yet — showing verified nearby perks.</p>`
     );
   } else {
     const ssrCardsHtml = renderSsrLocalCardsHtml(matchingMerchants);
     const countLabel = `${matchingMerchants.length} deal${matchingMerchants.length !== 1 ? 's' : ''} found — sorted A–Z`;
     html = html.replace(
       /<div class="results-count" id="results-count"><\/div>/i,
-      `<div class="results-count" id="results-count">${escapeHtml(countLabel)}</div>`
+      () => `<div class="results-count" id="results-count">${escapeHtml(countLabel)}</div>`
     );
     html = html.replace(
       /<div id="merchants-list" class="merchants-list"><\/div>/i,
-      `<div id="merchants-list" class="merchants-list">\n          ${ssrCardsHtml}\n        </div>`
+      () => `<div id="merchants-list" class="merchants-list">\n          ${ssrCardsHtml}\n        </div>`
     );
     const bottomDirectory = buildBottomSeoDirectoryHtml({
       summaryTitle: `Explore Categories & Verified Partners in ${loc.name}, ${loc.state} (${enriched.length} Businesses)`,
       groups,
       locName: `${loc.name}, ${loc.state}`
     });
-    html = html.replace(/<\/main>/i, bottomDirectory);
+    html = html.replace(/<\/main>/i, () => bottomDirectory);
   }
 
   return html;
@@ -493,23 +568,23 @@ function buildDirectoryPageHtml(allMerchants) {
 
   html = html.replace(
     /(<meta\s+name="viewport"[^>]*>)/i,
-    `$1\n  <script>window.__SSR_LOCAL_SCOPE__="all";window.__SSR_LOCAL_MERCHANTS__=${safeJsonForScript(allMerchants)};</script>`
+    (_, p1) => `${p1}\n  <script>window.__SSR_LOCAL_SCOPE__="all";window.__SSR_LOCAL_MERCHANTS__=${safeJsonForScript(allMerchants)};</script>`
   );
   html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
-    `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
+    () => `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
   );
 
   const ssrCardsHtml = renderSsrLocalCardsHtml(allMerchants);
   const countLabel = `${allMerchants.length} nearby deal${allMerchants.length !== 1 ? 's' : ''} — sorted A–Z`;
   html = html.replace(
     /<div class="results-count" id="results-count"><\/div>/i,
-    `<div class="results-count" id="results-count">${escapeHtml(countLabel)}</div>`
+    () => `<div class="results-count" id="results-count">${escapeHtml(countLabel)}</div>`
   );
   html = html.replace(
     /<div id="merchants-list" class="merchants-list"><\/div>/i,
-    `<div id="merchants-list" class="merchants-list">\n          ${ssrCardsHtml}\n        </div>`
+    () => `<div id="merchants-list" class="merchants-list">\n          ${ssrCardsHtml}\n        </div>`
   );
 
   const bottomDirectory = buildBottomSeoDirectoryHtml({
@@ -517,7 +592,7 @@ function buildDirectoryPageHtml(allMerchants) {
     groups,
     locName: ''
   });
-  html = html.replace(/<\/main>/i, bottomDirectory);
+  html = html.replace(/<\/main>/i, () => bottomDirectory);
 
   return html;
 }
@@ -575,18 +650,18 @@ function buildCodesPageHtml(onlineMerchants) {
 
   html = html.replace(
     /(<meta\s+name="viewport"[^>]*>)/i,
-    `$1\n  <script>window.__SSR_ONLINE_BRANDS__=${safeJsonForScript(onlineMerchants)};</script>`
+    (_, p1) => `${p1}\n  <script>window.__SSR_ONLINE_BRANDS__=${safeJsonForScript(onlineMerchants)};</script>`
   );
   html = html.replace(/^\s*<meta\s+name="keywords"[^>]*>\r?\n?/im, '');
   html = html.replace(
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
-    `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
+    () => `<script type="application/ld+json">\n${JSON.stringify(schemaGraph, null, 2)}\n  </script>`
   );
 
   const ssrBrandCardsHtml = renderSsrOnlineBrandCardsHtml(onlineMerchants);
   html = html.replace(
     /<div id="brands-grid" class="brands-grid"><\/div>/i,
-    `<div id="brands-grid" class="brands-grid">\n        ${ssrBrandCardsHtml}\n      </div>`
+    () => `<div id="brands-grid" class="brands-grid">\n        ${ssrBrandCardsHtml}\n      </div>`
   );
   // Hide spinner box in initial HTML so bots never see "Loading brand deals…"
   html = html.replace(
@@ -598,14 +673,21 @@ function buildCodesPageHtml(onlineMerchants) {
     summaryTitle: `Explore Verified Brand Store Pages & Promo Code Directory (${enriched.length} Brands)`,
     onlineItems: enriched
   });
-  html = html.replace(/<\/main>/i, bottomDirectory);
+  html = html.replace(/<\/main>/i, () => bottomDirectory);
 
   return html;
 }
 
 function buildLocationsPageHtml(cityCounts = []) {
   const validCities = (Array.isArray(cityCounts) ? cityCounts : [])
-    .filter(c => c && c.city && c.slug && !isLegacyCountySlug(c.slug) && Number(c.count) > 0)
+    .map(c => {
+      if (!c || !c.city || Number(c.count) <= 0) return null;
+      const stCode = normalizeStateCode(c.state);
+      const hubSlug = buildCityHubSlug(c.city, stCode);
+      if (!hubSlug) return null;
+      return { ...c, state: stCode, slug: hubSlug };
+    })
+    .filter(Boolean)
     .sort((a, b) => {
       const stCmp = String(a.state || 'CA').localeCompare(String(b.state || 'CA'));
       if (stCmp !== 0) return stCmp;
@@ -831,11 +913,13 @@ module.exports = async function handler(req, res) {
             const cName = cleanCityName(m.city);
             const cSlug = slugify(cName);
             if (!cName || !cSlug || isLegacyCountySlug(cSlug)) return;
-            const st = (m.state || 'CA').toUpperCase().trim();
+            const st = normalizeStateCode(m.state);
+            const hubSlug = buildCityHubSlug(cName, st);
+            if (!hubSlug) return;
             const key = `${st}|${cSlug}`;
             const cur = map.get(key);
             if (cur) cur.count += 1;
-            else map.set(key, { city: cName, state: st, slug: cSlug, count: 1 });
+            else map.set(key, { city: cName, state: st, slug: hubSlug, count: 1 });
           });
           cityCounts = Array.from(map.values());
         } catch (_) {}
@@ -872,6 +956,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).send(html);
     }
 
+    const hostHeader = String((req.headers && req.headers.host) || '');
+    const isLocalPreview = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(hostHeader);
+    const redirectBase = isLocalPreview ? '' : 'https://www.perkfinity.net';
+
     const rawLoc = (req.query && (req.query.location || req.query.loc || req.query.city))
       || (req.url.match(/\/deals\/([^/?#]+)/) || [])[1]
       || '';
@@ -879,13 +967,13 @@ module.exports = async function handler(req, res) {
     const decodedLoc = decodeURIComponent(rawLoc);
     const cleanLoc = slugify(decodedLoc);
     if (!cleanLoc || cleanLoc === 'parentslug' || /[\${}]/.test(decodedLoc) || /[\${}]/.test(rawLoc)) {
-      res.writeHead(308, { Location: 'https://www.perkfinity.net/locations' });
+      res.writeHead(308, { Location: `${redirectBase}/locations` });
       return res.end();
     }
 
     // Redirect legacy county hubs (e.g., /deals/orange-county) permanently to /locations
     if (isLegacyCountySlug(cleanLoc)) {
-      res.writeHead(308, { Location: 'https://www.perkfinity.net/locations' });
+      res.writeHead(308, { Location: `${redirectBase}/locations` });
       return res.end();
     }
 
@@ -893,27 +981,68 @@ module.exports = async function handler(req, res) {
       (req.url && req.url.startsWith('/localperks')) ||
       (req.query && (req.query.city || req.query.loc))
     );
-    if (isFromLocalperksQuery || decodedLoc !== cleanLoc) {
-      res.writeHead(308, { Location: `https://www.perkfinity.net/deals/${cleanLoc}` });
+    const rawQueryState = req.query && req.query.state ? String(req.query.state).trim().toUpperCase() : '';
+    const explicitQueryState = US_STATE_NAMES[rawQueryState] ? rawQueryState : null;
+
+    const parsed = parseCityStateSlug(cleanLoc);
+
+    // Zero-duplicate enforcement: state-less /deals/:city NEVER renders HTTP 200.
+    // Single-state matches 308 permanently to /deals/:city-:state; ambiguous (2+ states) or unknown slugs 308 to /locations.
+    if (!parsed.hasStateSuffix) {
+      if (explicitQueryState) {
+        res.writeHead(308, { Location: `${redirectBase}/deals/${parsed.cityBaseSlug}-${explicitQueryState.toLowerCase()}` });
+        return res.end();
+      }
+      const baseMatches = (await fetchMerchants({ city_slug: parsed.cityBaseSlug }).catch(() => []))
+        .filter(m => m.business_presence !== 'online' && slugify(cleanCityName(m.city)) === parsed.cityBaseSlug);
+      const distinctStates = [...new Set(baseMatches.map(m => normalizeStateCode(m.state)))];
+      const targetLocation = distinctStates.length === 1
+        ? `${redirectBase}/deals/${parsed.cityBaseSlug}-${distinctStates[0].toLowerCase()}`
+        : `${redirectBase}/locations`;
+      res.writeHead(308, { Location: targetLocation });
       return res.end();
     }
 
-    // City-scoped Neon lookup (~4-15 KB transfer instead of full nationwide merchant dump)
-    let cityMerchants = await fetchMerchants({ city_slug: cleanLoc });
+    // City+State-scoped Neon lookup (~4-15 KB transfer instead of full nationwide merchant dump)
+    let cityMerchants = await fetchMerchants({ city_slug: parsed.fullSlug });
 
-    // Redirect trailing 2-letter US state suffixes (e.g., /deals/lake-forest-ca -> /deals/lake-forest) when base city exists
-    if (cityMerchants.length === 0 && /-[a-z]{2}$/.test(cleanLoc)) {
-      const baseLoc = cleanLoc.replace(/-[a-z]{2}$/, '');
-      if (baseLoc && !isLegacyCountySlug(baseLoc)) {
-        const baseMatches = await fetchMerchants({ city_slug: baseLoc }).catch(() => []);
-        if (baseMatches.length > 0) {
-          res.writeHead(308, { Location: `https://www.perkfinity.net/deals/${baseLoc}` });
+    // Seamless backward compatibility if backend cache hasn't refreshed city-state param yet,
+    // plus safeguard for rare city names ending in a 2-letter token (e.g. "East LA" -> /deals/east-la -> /deals/east-la-ca)
+    if (cityMerchants.length === 0) {
+      const baseFallback = await fetchMerchants({ city_slug: parsed.cityBaseSlug }).catch(() => []);
+      cityMerchants = baseFallback.filter(
+        m =>
+          m.business_presence !== 'online' &&
+          slugify(cleanCityName(m.city)) === parsed.cityBaseSlug &&
+          normalizeStateCode(m.state) === parsed.stateCode
+      );
+      if (cityMerchants.length === 0) {
+        const exactFullNameMatches = (await fetchMerchants({ city_slug: cleanLoc }).catch(() => []))
+          .filter(m => m.business_presence !== 'online' && slugify(cleanCityName(m.city)) === cleanLoc);
+        if (exactFullNameMatches.length > 0) {
+          const distinctStates = [...new Set(exactFullNameMatches.map(m => normalizeStateCode(m.state)))];
+          const dest = distinctStates.length === 1
+            ? `${redirectBase}/deals/${cleanLoc}-${distinctStates[0].toLowerCase()}`
+            : `${redirectBase}/locations`;
+          res.writeHead(308, { Location: dest });
           return res.end();
         }
       }
     }
 
-    const html = buildDealsPageHtml(cleanLoc, cityMerchants);
+    cityMerchants = cityMerchants.filter(
+      m =>
+        m.business_presence !== 'online' &&
+        slugify(cleanCityName(m.city)) === parsed.cityBaseSlug &&
+        normalizeStateCode(m.state) === parsed.stateCode
+    );
+
+    if (isFromLocalperksQuery || decodedLoc !== parsed.fullSlug) {
+      res.writeHead(308, { Location: `${redirectBase}/deals/${parsed.fullSlug}` });
+      return res.end();
+    }
+
+    const html = buildDealsPageHtml(parsed.fullSlug, cityMerchants);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600');

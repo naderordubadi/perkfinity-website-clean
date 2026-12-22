@@ -3,7 +3,7 @@
  *
  * Dynamic XML Sitemap Generator (/sitemap.xml).
  * - Lists core static & directory pages (/locations, /localperks, /codes, /merchants, etc.).
- * - Dynamically lists only active (≥1 live merchant) /deals/:city hubs (strictly city, not county)
+ * - Dynamically lists only active (≥1 live merchant) /deals/:city-:state hubs (strictly city+state, not county)
  *   and active /store/:slug landing pages using real m.slug + m.updated_at dates.
  * - Lists the 13 distinct B2B industry pages (/for/:industry) while excluding deleted B2B city/combo clones.
  */
@@ -12,7 +12,7 @@ const { fetchMerchants, fetchOnlineMerchants, slugify } = require('./store-page'
 const { INDUSTRIES } = require('./_b2b-seo-config');
 
 const STATIC_DEPLOY_DATE = '2026-12-05';
-const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-20';
+const SEO_TEMPLATE_DEPLOY_DATE = '2026-12-21';
 const FALLBACK_MERCHANT_DATE = '2026-11-01';
 
 const COUNTY_SLUGS = new Set([
@@ -72,8 +72,10 @@ function buildSitemapXml(merchants, onlineMerchants = []) {
     maxLocalDate = maxDate(maxLocalDate, mod);
     const cleanCity = String(m.city || '').split(',')[0].trim();
     const cs = slugify(cleanCity);
+    const st = slugify(String(m.state || 'CA').trim()) || 'ca';
     if (cs && !isCountySlug(cs)) {
-      cityMap.set(cs, maxDate(cityMap.get(cs), mod));
+      const hubSlug = `${cs}-${st}`;
+      cityMap.set(hubSlug, maxDate(cityMap.get(hubSlug), mod));
     }
   });
 

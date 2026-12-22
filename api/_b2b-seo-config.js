@@ -364,7 +364,7 @@ const INDUSTRIES = [
       '$75 Off First Month of After-School Tutoring'
     ],
     faqs: [
-      { q: 'How do local families discover education centers inside Perkfinity?', a: 'Nearby parents browse our interactive Map View, City Deal Hubs (/deals/your-city), Google SEO /store pages, and even co-op local flyers (like INYA & Mission Viejo perks).' },
+      { q: 'How do local families discover education centers inside Perkfinity?', a: 'Nearby parents browse our interactive Map View, City Deal Hubs (/deals/your-city-st), Google SEO /store pages, and even co-op local flyers (like INYA & Mission Viejo perks).' },
       { q: 'Is student or parent privacy strictly protected?', a: 'Yes — 100% privacy-first. Perkfinity never shares parent contact details with merchants and blocks consumer sign-ups under compliant age thresholds.' },
       { q: 'Can we link directly to our assessment booking calendar?', a: 'Yes! Your Book / Enroll button links directly to your center’s registration portal with full outbound click tracking on Growth and Scale.' },
       { q: 'Can we share seasonal Summer Camp & Winter Break offers?', a: 'Yes — run unlimited camp and holiday campaigns anytime with zero extra fees.' }

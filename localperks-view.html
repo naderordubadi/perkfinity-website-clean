@@ -1327,7 +1327,8 @@
     let _didEmptyCityFallback = false;
     let _lastUsedEmptyCityFallback = false;
 
-    async function doSearch() {
+    async function doSearch(opts) {
+      const skipMapFit = Boolean(opts && opts.skipMapFit);
       const fsEl    = document.getElementById('web-map-fs-search');
       const fsClear = document.getElementById('web-map-fs-clear');
       const sqEl    = document.getElementById('search-q');
@@ -1356,10 +1357,16 @@
           typeof window.__SSR_LOCAL_SCOPE__ === 'string' &&
           window.__SSR_LOCAL_SCOPE__.startsWith('city:') &&
           allCities.length === 1 &&
-          allZips.length === 0 &&
-          slugify(allCities[0]) === window.__SSR_LOCAL_SCOPE__.slice(5)
+          allZips.length === 0
         ) {
-          activeSourceFeed = window.__SSR_LOCAL_MERCHANTS__;
+          const ssrScopeSlug = window.__SSR_LOCAL_SCOPE__.slice(5);
+          const clientCitySlug = slugify(allCities[0]);
+          const clientCityStateSlug = window._activeGeoState
+            ? `${clientCitySlug}-${window._activeGeoState.toLowerCase()}`
+            : clientCitySlug;
+          if (ssrScopeSlug === clientCityStateSlug || ssrScopeSlug === clientCitySlug) {
+            activeSourceFeed = window.__SSR_LOCAL_MERCHANTS__;
+          }
         }
       }
 
@@ -1395,6 +1402,14 @@
           if (allCities.length > 0) {
             const mc = (m.city || '').split(',')[0].trim().toLowerCase();
             if (!allCities.includes(mc)) return false;
+            if (
+              window._activeGeoState &&
+              allCities.length === 1 &&
+              mc === window._activeGeoCityLower &&
+              ((m.state || 'CA').trim().toUpperCase() !== window._activeGeoState)
+            ) {
+              return false;
+            }
           }
           if (allZips.length > 0) {
             const mz = (m.postal_code || '').trim();
@@ -1549,7 +1564,7 @@
           listEl.appendChild(row);
         });
 
-        if (typeof syncWebMapResults === 'function') syncWebMapResults(results);
+        if (typeof syncWebMapResults === 'function') syncWebMapResults(results, 350, { skipFit: skipMapFit });
         checkAutoOpenMerchant();
       } catch (e) {
         stateEl.innerHTML = '<div class="state-icon">😕</div><h3>Search failed</h3><p>Please try again in a moment.</p>';
@@ -1666,7 +1681,8 @@
         }
         if (breadcrumb) {
           const parentSlug = slugify(bCity);
-          const parentDealsHref = '/deals/' + parentSlug;
+          const parentStateSlug = slugify(bState || 'CA') || 'ca';
+          const parentDealsHref = '/deals/' + parentSlug + '-' + parentStateSlug;
           breadcrumb.innerHTML = `<a href="/locations" style="color:#c4b5fd; text-decoration:none;">Locations</a> &rsaquo; <a href="` + parentDealsHref + `" style="color:#c4b5fd; text-decoration:none;">${bCity}</a> &rsaquo; <span style="color:#fff;">${bName}</span>`;
           breadcrumb.style.display = 'block';
         }
@@ -1824,10 +1840,27 @@
       'glendale': { name: 'Glendale', type: 'city', state: 'CA', county: 'Los Angeles', parentSlug: 'los-angeles' }
     };
 
+    const VALID_US_STATE_CODES = new Set([
+      'al','ak','az','ar','ca','co','ct','de','dc','fl','ga','hi','id','il','in','ia',
+      'ks','ky','la','me','md','ma','mi','mn','ms','mo','mt','ne','nv','nh','nj','nm',
+      'ny','nc','nd','oh','ok','or','pa','ri','sc','sd','tn','tx','ut','vt','va','wa',
+      'wv','wi','wy'
+    ]);
+
     function resolveGeoLocation(slug) {
       if (!slug) return null;
       const clean = slug.toLowerCase().trim().replace(/[^a-z0-9\-]/g, '');
       if (GEO_MAP[clean]) return GEO_MAP[clean];
+      const stMatch = !clean.endsWith('-county') ? clean.match(/^(.+)-([a-z]{2})$/) : null;
+      if (stMatch && VALID_US_STATE_CODES.has(stMatch[2])) {
+        const baseSlug = stMatch[1];
+        const explicitState = stMatch[2].toUpperCase();
+        if (GEO_MAP[baseSlug] && GEO_MAP[baseSlug].type === 'city') {
+          return { ...GEO_MAP[baseSlug], state: explicitState, hasExplicitState: true };
+        }
+        const title = baseSlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        return { name: title, type: 'city', state: explicitState, hasExplicitState: true };
+      }
       const title = clean.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       return { name: title, type: 'city', state: 'CA' };
     }
@@ -1845,6 +1878,8 @@
     } else if (cityParam) {
       geo = resolveGeoLocation(cityParam.toLowerCase().replace(/\s+/g, '-')) || { name: cityParam, type: 'city', state: 'CA' };
     }
+    window._activeGeoState = (geo && geo.type === 'city' && geo.hasExplicitState) ? geo.state.toUpperCase() : null;
+    window._activeGeoCityLower = (geo && geo.type === 'city' && geo.name) ? geo.name.toLowerCase() : null;
 
     if (searchParam) {
       const qInput = document.getElementById('search-q');
@@ -1983,17 +2018,11 @@
         _webUserCoords = saveWebCoords(pos.coords.latitude, pos.coords.longitude);
         syncWebGpsButtonsUi(false);
         syncWebInlineLocNotice();
-        await doSearch();
+        await doSearch({ skipMapFit: fromRecenterBtn });
         if (_webMapOpen && _webMapInstance) {
           renderWebUserGpsDot();
           if (fromRecenterBtn) {
-            const prox = analyzeWebProximity(_lastRenderedResults);
-            if (!prox.isOutOfArea && prox.within20Count > 0) {
-              _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 13, duration: 450 });
-            } else {
-              // Option A: when > 20 miles out-of-area, frame both blue dot + closest regional store cluster
-              fitWebMapStartingBounds(_webCurrentSpreadPins, 450);
-            }
+            _webMapInstance.flyTo({ center: [_webUserCoords.lng, _webUserCoords.lat], zoom: 13, duration: 450 });
           }
         }
       };
@@ -2455,7 +2484,7 @@
       card.style.display = 'block';
     }
 
-    function syncWebMapResults(results, fitDurationMs = 350) {
+    function syncWebMapResults(results, fitDurationMs = 350, opts = {}) {
       if (!_webMapOpen || !_webMapInstance || !window.maplibregl) return;
 
       _webMapMarkers.forEach(x => x.marker.remove());
@@ -2551,7 +2580,9 @@
 
       renderWebUserGpsDot();
       updateWebMapStatusPill(results);
-      fitWebMapStartingBounds(pins, fitDurationMs);
+      if (!opts || !opts.skipFit) {
+        fitWebMapStartingBounds(pins, fitDurationMs);
+      }
     }
 
     // Auto-load all merchants on page open (and default to 50/50 Split View on Desktop & Horizontal Duo, or Full-Page Map when requested!)

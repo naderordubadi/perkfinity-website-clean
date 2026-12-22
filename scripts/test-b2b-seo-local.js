@@ -153,7 +153,8 @@ check('store-page.js renders classy subtitle, Locations breadcrumb, GeoCoordinat
   assert(!storeHtml.includes('Services &amp; Specialties'), '10-chip keyword cloud removed from visible store UI');
   assert(!storeHtml.includes('Deals in Irvine, CA</span>'), 'Awkward trailing "Deals in City" removed from visible H1 subtitle');
   assert(storeHtml.includes('· Irvine, CA</span>'), 'Classy "· Irvine, CA" subtitle rendered');
-  assert(storeHtml.includes('<a href="/locations">Locations</a>') && storeHtml.includes('<a href="/deals/irvine">Irvine</a>'), 'Store breadcrumb uses unified Locations -> City hierarchy');
+  assert(storeHtml.includes('<a href="/locations">Locations</a>') && storeHtml.includes('<a href="/deals/irvine-ca">Irvine</a>'), 'Store breadcrumb uses unified Locations -> City-State (/deals/irvine-ca) hierarchy');
+  assert(!storeHtml.includes('"/deals/irvine"'), 'Store page must not emit state-less /deals/irvine link');
   assert(storeHtml.includes('🛒 Order / Book') && storeHtml.includes('⭐ Yelp Reviews'), 'Standard store card renders inline Order / Book & Yelp Reviews links');
   assert(storeHtml.includes('100 Spectrum Center Dr, Irvine, CA, 92618'), 'Standard store card displays street address');
   assert(storeHtml.includes('const initialOffer = "20% Off & Free Cookie";'), 'Inline <script> safely JSON-encodes offers containing &');
@@ -168,13 +169,29 @@ check('store-page.js renders classy subtitle, Locations breadcrumb, GeoCoordinat
   assert(secondLocHtml.includes('href="https://www.perkfinity.net/store/golden-bean-cafe-irvine"'), 'Canonical uses permanent disambiguated m.slug');
 });
 
-check('deals-page.js, /localperks, /codes, and /locations render real SSR cards & 0-ms hydration with zero spinner or city clutter', () => {
-  const dealsHtml = buildDealsPageHtml('irvine', MOCK_LOCAL_MERCHANTS);
-  assert(dealsHtml.includes('class="merchant-row"'), '/deals/irvine SSR-renders real .merchant-row cards in HTML');
-  assert(dealsHtml.includes('/store/golden-bean-cafe-irvine'), '/deals/irvine uses disambiguated store slug');
-  assert(dealsHtml.includes('window.__SSR_LOCAL_MERCHANTS__='), '/deals/irvine embeds instant hydration JSON');
-  assert(!dealsHtml.includes('/merchants/irvine'), '/deals/irvine CTA points to /merchants, not deleted /merchants/irvine');
-  assert(!dealsHtml.includes('Active Deal Hubs:'), 'No multi-city pill clutter on /deals/irvine');
+check('deals-page.js, /localperks, /codes, and /locations render real SSR cards, city+state URLs, multi-state isolation, & 0-ms hydration', () => {
+  const sameNameIlStore = {
+    ...MOCK_LOCAL_MERCHANTS[0],
+    id: 'mock-il-1',
+    slug: 'windy-city-bean',
+    business_name: 'Windy City Bean',
+    city: 'Irvine',
+    state: 'KY'
+  };
+  const dealsHtml = buildDealsPageHtml('irvine-ca', [...MOCK_LOCAL_MERCHANTS, sameNameIlStore]);
+  assert(dealsHtml.includes('class="merchant-row"'), '/deals/irvine-ca SSR-renders real .merchant-row cards in HTML');
+  assert(dealsHtml.includes('href="https://www.perkfinity.net/deals/irvine-ca"'), '/deals/irvine-ca canonical includes -ca state suffix');
+  assert(dealsHtml.includes('/store/golden-bean-cafe-irvine'), '/deals/irvine-ca uses disambiguated store slug');
+  assert(!dealsHtml.includes('Windy City Bean'), '/deals/irvine-ca strictly isolates CA stores from same-named city in KY');
+  assert(dealsHtml.includes('window.__SSR_LOCAL_SCOPE__="city:irvine-ca"'), '/deals/irvine-ca scopes SSR hydration to city+state');
+  assert(dealsHtml.includes('window.__SSR_LOCAL_MERCHANTS__='), '/deals/irvine-ca embeds instant hydration JSON');
+  assert(!dealsHtml.includes('/merchants/irvine'), '/deals/irvine-ca CTA points to /merchants, not deleted /merchants/irvine');
+  assert(!dealsHtml.includes('Active Deal Hubs:'), 'No multi-city pill clutter on /deals/irvine-ca');
+
+  // Empty city+state page must NOT duplicate state abbreviation in city name ("Palm Springs, CA", never "Palm Springs Ca, CA")
+  const emptyCityHtml = buildDealsPageHtml('palm-springs-ca', []);
+  assert(emptyCityHtml.includes('<title>Palm Springs, CA Deals, Offers, Coupons &amp; Specials | Perkfinity</title>'), 'Empty city+state page strips -ca from display city name');
+  assert(!emptyCityHtml.includes('Palm Springs Ca'), 'Empty city+state page must never render "Palm Springs Ca"');
 
   const dirHtml = buildDirectoryPageHtml(MOCK_LOCAL_MERCHANTS);
   assert(dirHtml.includes('class="merchant-row"'), '/localperks SSR-renders real .merchant-row cards');
@@ -186,22 +203,24 @@ check('deals-page.js, /localperks, /codes, and /locations render real SSR cards 
   assert(codesHtml.includes('window.__SSR_ONLINE_BRANDS__='), '/codes embeds instant hydration JSON');
 
   const locHtml = buildLocationsPageHtml([
-    { city: 'Irvine', state: 'CA', slug: 'irvine', count: 3 },
+    { city: 'Irvine', state: 'CA', slug: 'irvine-ca', count: 3 },
     { city: 'Mission Viejo', state: 'CA', slug: 'mission-viejo', count: 1 },
-    { city: 'Austin', state: 'TX', slug: 'austin', count: 2 }
+    { city: 'Austin', state: 'TX', slug: 'austin-tx', count: 2 }
   ]);
   assert(locHtml.includes('California') && locHtml.includes('Texas'), '/locations groups cities by State');
-  assert(locHtml.includes('href="/deals/irvine"') && locHtml.includes('href="/deals/austin"'), '/locations links each city to /deals/:city');
+  assert(locHtml.includes('href="/deals/irvine-ca"') && locHtml.includes('href="/deals/mission-viejo-ca"') && locHtml.includes('href="/deals/austin-tx"'), '/locations links each city to /deals/:city-:state');
+  assert(!locHtml.includes('href="/deals/irvine"') && !locHtml.includes('href="/deals/mission-viejo"'), '/locations never emits state-less /deals/:city links');
   extractJsonLdBlocks(locHtml, '/locations');
 });
 
-check('sitemap.js includes /locations, active /deals/:city, disambiguated /store/:slug, 13 /for/:industry, and zero deleted clones', () => {
+check('sitemap.js includes /locations, active /deals/:city-:state, disambiguated /store/:slug, 13 /for/:industry, and zero state-less or deleted clones', () => {
   const xml = buildSitemapXml(MOCK_LOCAL_MERCHANTS, MOCK_ONLINE_MERCHANTS);
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   assert.strictEqual(new Set(locs).size, locs.length, 'Sitemap has duplicate <loc> entries');
 
   assert(locs.includes('https://www.perkfinity.net/locations'), 'Sitemap includes /locations');
-  assert(locs.includes('https://www.perkfinity.net/deals/irvine'), 'Sitemap includes /deals/irvine');
+  assert(locs.includes('https://www.perkfinity.net/deals/irvine-ca'), 'Sitemap includes /deals/irvine-ca');
+  assert(!locs.includes('https://www.perkfinity.net/deals/irvine'), 'Sitemap must not include state-less /deals/irvine');
   assert(locs.includes('https://www.perkfinity.net/store/golden-bean-cafe'), 'Sitemap includes 1st store slug');
   assert(locs.includes('https://www.perkfinity.net/store/golden-bean-cafe-irvine'), 'Sitemap includes disambiguated 2nd store slug');
   for (const ind of INDUSTRIES) {

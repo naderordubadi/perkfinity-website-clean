@@ -2,85 +2,15 @@
  * _seo-keywords.js
  *
  * Smart Sub-Category & Real-Life Search Keyword Engine for Perkfinity SEO/GEO.
- * Analyzes a merchant's business_name, promo_description, welcome_offer_text, and business_category
- * to automatically generate real-world consumer search terms (e.g. "perio dental deals in Mission Viejo",
- * "auto repair deals in Mission Viejo", "art gallery & boutique specials") and specific Schema.org @type classifications.
- * Also provides shared nationwide region resolution via resolveRegionHub().
+ * Analyzes a merchant's business_name, promo_description, welcome_offer_text, business_category,
+ * and enriched AI fields (seo_niche_headline, seo_summary, seo_keywords) to automatically generate
+ * service-first <=68c <title> tags, clean visible H1 subtitles, diverse specialty highlights,
+ * grammatical <meta name="description"> tags, and exact Schema.org @type classifications.
  */
 
-const OC_CITIES = new Set([
-  'aliso-viejo', 'anaheim', 'brea', 'buena-park', 'costa-mesa', 'cypress',
-  'dana-point', 'fountain-valley', 'fullerton', 'garden-grove', 'huntington-beach',
-  'irvine', 'la-habra', 'la-palma', 'ladera-ranch', 'laguna-beach', 'laguna-hills',
-  'laguna-niguel', 'laguna-woods', 'lake-forest', 'los-alamitos', 'mission-viejo',
-  'newport-beach', 'orange', 'orange-county', 'placentia', 'rancho-santa-margarita',
-  'san-clemente', 'san-juan-capistrano', 'santa-ana', 'seal-beach', 'stanton',
-  'trabuco-canyon', 'tustin', 'villa-park', 'westminster', 'yorba-linda'
-]);
+const RAW_CATEGORY_NOISE_RE = /^(?:restaurants?\s*&\s*dining|cafes?,?\s*bakery\s*&\s*desserts?|bakery\s*&\s*desserts?|cafes|grocery\s*&\s*gourmet\s*market|hair\s*&\s*barber\s*shops?|beauty,?\s*spa\s*&\s*wellness|fitness\s*&\s*movement|education\s*&\s*learning|health\s*&\s*medical|retail\s*&\s*boutiques?|professional\s*&\s*financial|home,?\s*auto\s*&\s*trade|pet\s*care\s*&\s*services?|entertainment\s*&\s*recreation|photography\s*&\s*creative|online\s*shopping\s*&\s*brand\s*perks|local\s*dining\s*&\s*retail|other)$/i;
 
-const LA_COUNTY_CITIES = new Set([
-  'los-angeles', 'los-angeles-county', 'pasadena', 'long-beach', 'glendale',
-  'santa-monica', 'burbank', 'beverly-hills', 'torrance', 'culver-city',
-  'west-hollywood', 'pomona', 'el-monte', 'downey', 'inglewood', 'santa-clarita',
-  'whittier', 'cerritos', 'lakewood', 'norwalk', 'la-mirada', 'bellflower',
-  'covina', 'west-covina', 'arcadia', 'monrovia', 'alhambra', 'manhattan-beach',
-  'redondo-beach', 'hermosa-beach'
-]);
-
-const SD_COUNTY_CITIES = new Set([
-  'san-diego', 'san-diego-county', 'carlsbad', 'encinitas', 'oceanside',
-  'escondido', 'chula-vista', 'la-jolla', 'del-mar', 'san-marcos', 'vista',
-  'el-cajon', 'coronado'
-]);
-
-function slugifyBasic(text) {
-  if (!text) return '';
-  return String(text).toLowerCase().trim()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function resolveRegionHub(city, state) {
-  const cSlug = slugifyBasic(city);
-  const st = (state || '').trim().toUpperCase();
-  const isCA = !st || st === 'CA' || st === 'CALIFORNIA';
-
-  if (isCA && OC_CITIES.has(cSlug)) {
-    return {
-      slug: 'orange-county',
-      name: 'Orange County',
-      areaName: 'Orange County, CA',
-      href: '/locations',
-      isCountyHub: true
-    };
-  }
-  if (isCA && LA_COUNTY_CITIES.has(cSlug)) {
-    return {
-      slug: 'los-angeles-county',
-      name: 'Los Angeles County',
-      areaName: 'Los Angeles County, CA',
-      href: '/locations',
-      isCountyHub: true
-    };
-  }
-  if (isCA && SD_COUNTY_CITIES.has(cSlug)) {
-    return {
-      slug: 'san-diego-county',
-      name: 'San Diego County',
-      areaName: 'San Diego County, CA',
-      href: '/locations',
-      isCountyHub: true
-    };
-  }
-  return {
-    slug: null,
-    name: 'Local Deals',
-    areaName: city ? `${city}${st ? ', ' + st : ''}` : 'United States',
-    href: '/localperks',
-    isCountyHub: false
-  };
-}
+const GENERIC_FILLER_HIGHLIGHT_RE = /^(?:dine[- ]in(?:\s+restaurant)?|take[- ]?out|delivery|food\s+delivery|online\s+(?:food\s+)?ordering|table\s+reservations?|free\s+consultation|haircut\s+discount|professional\s+services?|consulting\s+practice|business\s+(?:visibility|growth)|local\s+market|food\s+market|grocery\s+market|gourmet\s+market)$/i;
 
 const NICHE_RULES = [
   {
@@ -1073,7 +1003,7 @@ const SPECIALTY_TERM_EXTRACTORS = [
   { test: /\blasagna\b|\bravioli\b|\bpasta\b/i, term: 'homemade pasta & Italian entrees' },
   { test: /\bitalian\b|\bitaly\b/i, term: 'authentic Italian dining' },
   { test: /\bcatering\b/i, term: 'event & party catering' },
-  { test: /\bgourmet\b/i, term: 'gourmet dining' },
+  { test: /\bgourmet\s+(?:dining|cuisine|entrees?|meals?|kitchen)\b/i, term: 'gourmet dining' },
   { test: /\bsmoothie\w*\b|\bacai\b/i, term: 'fresh fruit smoothies & acai bowls' },
   { test: /\bboba\b|\bfresh\s+juices?\b/i, term: 'boba teas & fresh-squeezed juices' },
   { test: /\bhaircut\w*\b|\bbarber/i, term: 'men\'s & women\'s haircuts & styling' },
@@ -1247,6 +1177,7 @@ function extractPrimaryTitleLabel(effectivePrimaryNiche, aiKeywords = [], matche
 
   const normalizers = [
     [/^heating\s*(?:&|and)\s*air\s*conditioning$/i, 'HVAC & AC Repair'],
+    [/^water\s+treatment\s+systems?(?:\s+design)?$/i, 'Water Treatment'],
     [/^kitchen\s*(?:&|and)\s*bathroom\s*remodeling$/i, 'Kitchen & Bath'],
     [/^botox$/i, 'Botox & Med Spa'],
     [/^dermatology\s+clinic$/i, 'Dermatology'],
@@ -1305,8 +1236,10 @@ function buildCleanEntityTopics({ aiKeywords = [], extractedTerms = [], ruleKeyw
     let clean = String(raw || '')
       .replace(/\s+/g, ' ')
       .replace(/\s+(?:deals?|offers?|perks?|coupons?|vouchers?|discounts?|specials?)$/i, '')
+      .replace(/\s*(?:&|and)\s*$/i, '')
       .trim();
-    if (!clean || clean.length < 3) return;
+    if (!clean || clean.length < 3 || /\bin-store$/i.test(clean)) return;
+    if (RAW_CATEGORY_NOISE_RE.test(clean)) return;
     const low = clean.toLowerCase();
     if (seen.has(low)) return;
     seen.add(low);
@@ -1329,7 +1262,10 @@ function trimBrandForTitle(brand, maxChars) {
 }
 
 function stripDuplicateCityFromBrand(bName, city) {
-  let clean = String(bName || '').replace(/\s+/g, ' ').trim();
+  let clean = String(bName || '')
+    .replace(/\s+as\s+it\s+is$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!city) return clean;
   const escCity = city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const stripped = clean.replace(new RegExp(`\\s+(?:of|in|at)\\s+${escCity}$`, 'i'), '').trim();
@@ -1368,15 +1304,21 @@ function buildOptimalStoreTitle({ bName, titleLabel, city, state, isOnlineOnlyNo
     if (c1State.length <= MAX_LEN) return c1State;
     const c2State = `${shortLabel} Deals in ${cityWithState} — ${cleanBrand}`;
     if (c2State.length <= MAX_LEN) return c2State;
+
+    const prefixFullState = `${titleLabel} Deals in ${cityWithState} — `;
+    if (MAX_LEN - prefixFullState.length >= 14) {
+      return prefixFullState + trimBrandForTitle(cleanBrand, MAX_LEN - prefixFullState.length);
+    }
+    const prefixState = `${shortLabel} Deals in ${cityWithState} — `;
+    if (MAX_LEN - prefixState.length >= 12) {
+      return prefixState + trimBrandForTitle(cleanBrand, MAX_LEN - prefixState.length);
+    }
+
     const c1City = `${titleLabel} Deals in ${city} — ${cleanBrand}`;
     if (c1City.length <= MAX_LEN) return c1City;
     const c2City = `${shortLabel} Deals in ${city} — ${cleanBrand}`;
     if (c2City.length <= MAX_LEN) return c2City;
 
-    const prefixState = `${shortLabel} Deals in ${cityWithState} — `;
-    if (MAX_LEN - prefixState.length >= 12) {
-      return prefixState + trimBrandForTitle(cleanBrand, MAX_LEN - prefixState.length);
-    }
     const prefix = `${shortLabel} Deals in ${city} — `;
     if (MAX_LEN - prefix.length >= 8) {
       return prefix + trimBrandForTitle(cleanBrand, MAX_LEN - prefix.length);
@@ -1535,7 +1477,7 @@ function classifyMerchantSEO(m) {
   const seenDyn = new Set();
   const pushDynamic = (t) => {
     const clean = String(t || '').trim();
-    if (!clean) return;
+    if (!clean || RAW_CATEGORY_NOISE_RE.test(clean)) return;
     const low = clean.toLowerCase();
     if (seenDyn.has(low)) return;
     seenDyn.add(low);
@@ -1549,13 +1491,13 @@ function classifyMerchantSEO(m) {
   const seenSvc = new Set();
   const pushSvc = (kw) => {
     const clean = String(kw || '').trim();
-    if (!clean) return;
+    if (!clean || RAW_CATEGORY_NOISE_RE.test(clean)) return;
     const low = clean.toLowerCase();
     if (seenSvc.has(low)) return;
     seenSvc.add(low);
     serviceKeywords.push(clean);
   };
-  aiKeywords.slice(0, 4).forEach(kw => {
+  aiKeywords.filter(kw => !RAW_CATEGORY_NOISE_RE.test(kw)).slice(0, 4).forEach(kw => {
     const formatted = /\b(deals?|offers?|perks?|coupons?|vouchers?|discounts?|specials?)$/i.test(kw) ? kw : `${kw} deals`;
     pushSvc(formatted);
   });
@@ -1575,78 +1517,6 @@ function classifyMerchantSEO(m) {
   }
 
   const shortOffer = extractShortOfferHook(offer);
-  const regionHub = city ? resolveRegionHub(city, state) : null;
-  const intentModifiers = ['deals', 'offers', 'perks', 'coupons', 'vouchers'];
-
-  // Extract clean root stems (without trailing modifier) to pair with deals/offers/perks/coupons/vouchers
-  const rawStems = [];
-  const addStem = (s) => {
-    const cleaned = String(s || '')
-      .replace(/[^\w\s&'-]/g, ' ')
-      .replace(/\b(deals?|offers?|perks?|coupons?|vouchers?|discounts?|specials?|promo\s+codes?|and)\s*$/i, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (cleaned && cleaned.length >= 3 && !rawStems.some(x => x.toLowerCase() === cleaned.toLowerCase())) {
-      rawStems.push(cleaned);
-    }
-  };
-  serviceKeywords.forEach(addStem);
-  dynamicTerms.forEach(addStem);
-  if (rawCat && !/^other$/i.test(rawCat)) {
-    rawCat.split(/[,&/]/).forEach(part => addStem(part));
-  }
-  const topStems = rawStems.slice(0, 7);
-
-  const expandedSearchTerms = [];
-  // 1. Store-specific searches with all 5 required modifiers + discounts/promo codes
-  intentModifiers.forEach(mod => {
-    expandedSearchTerms.push(`${bName} ${mod}`);
-    if (city) expandedSearchTerms.push(`${bName} ${city} ${mod}`);
-  });
-  expandedSearchTerms.push(`${bName} discounts`, `${bName} promo codes`, `${bName} specials`);
-
-  // 2. Location / Online umbrella discovery keywords across all 5 modifiers
-  if (isOnlineOnlyNoCity) {
-    intentModifiers.forEach(mod => expandedSearchTerms.push(`online ${mod}`, `brand ${mod}`));
-    expandedSearchTerms.push('online promo codes', 'digital vouchers', 'verified brand discounts');
-  } else {
-    if (city) {
-      intentModifiers.forEach(mod => expandedSearchTerms.push(`${city} ${mod}`, `${city} local ${mod}`));
-      expandedSearchTerms.push(`${city} ${state} deals & coupons`);
-    }
-    if (regionHub && regionHub.isCountyHub) {
-      intentModifiers.forEach(mod => expandedSearchTerms.push(`${regionHub.name} ${mod}`));
-    }
-    if (zip) {
-      expandedSearchTerms.push(`${zip} deals`, `${zip} coupons`, `${zip} vouchers`, `${zip} offers`, `${zip} perks`);
-    }
-  }
-
-  // 3. Niche, extracted specialty & official category stems paired with deals, offers, perks, coupons, vouchers
-  topStems.forEach((stem, idx) => {
-    intentModifiers.forEach(mod => {
-      expandedSearchTerms.push(`${stem} ${mod}`);
-      if (city) {
-        expandedSearchTerms.push(`${city} ${stem} ${mod}`);
-        if (idx < 2) {
-          expandedSearchTerms.push(`${stem} ${mod} in ${city}`);
-        }
-      }
-    });
-  });
-
-  expandedSearchTerms.push(...serviceKeywords, 'Perkfinity', 'Perkfinity perks', 'Perkfinity deals');
-
-  const seen = new Set();
-  const allSearchKeywords = expandedSearchTerms
-    .map(k => String(k || '').replace(/\s+/g, ' ').trim())
-    .filter(k => {
-      if (!k) return false;
-      const low = k.toLowerCase();
-      if (seen.has(low)) return false;
-      seen.add(low);
-      return true;
-    });
 
   // Option A (Service-First) 4-layer SEO: concise <=68 char <title>, aligned <h1> subtitle, and clean entity topics
   const hasSpecificNiche = (matchedRule.id !== 'local_business' || Boolean(aiHeadline)) && effectivePrimaryNiche;
@@ -1673,30 +1543,22 @@ function classifyMerchantSEO(m) {
     ruleKeywords: matchedRule.keywords
   });
 
-  let cleanDescSnippet = buildSmartBioSnippet(bName, aiSummary || desc);
-  if (cleanDescSnippet && bName) {
-    const escBName = bName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const escCity = city ? city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
-    const escState = state ? state.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
-    const locTail = escCity ? `(?:\\s+in\\s+${escCity}(?:,?\\s*${escState})?)?` : '';
-    const dupLeadRe = new RegExp(`^\\s*${escBName}${locTail}[,:]?\\s+`, 'i');
-    if (dupLeadRe.test(cleanDescSnippet)) {
-      const stripped = cleanDescSnippet
-        .replace(dupLeadRe, '')
-        .replace(/^is\s+(?:a|an)\s+/i, '')
-        .trim();
-      if (stripped.length >= 20) {
-        cleanDescSnippet = ' ' + stripped.charAt(0).toUpperCase() + stripped.slice(1);
-      }
-    }
-  }
-  const cleanOfferForMeta = String(offer || '').replace(/\.+$/, '').trim();
+  const broadHeadTerm = resolveBroadHeadTerm(matchedRule, effectivePrimaryNiche);
+  const visibleHighlights = buildVisibleHighlights({
+    dynamicTerms,
+    cleanEntityTopics,
+    broadHeadTerm
+  });
+
+  const fullRawBio = String(aiSummary || desc || '').replace(/\s+/g, ' ').trim();
+  let cleanDescSnippet = buildSmartBioSnippet(bName, stripLeadingBrandLocationClause(bName, city, state, fullRawBio));
+  const cleanOfferForMeta = String(offer || '').trim().replace(/\.+$/, '').trim();
   const baseMeta = isOnlineOnlyNoCity
-    ? `${cleanOfferForMeta} at ${bName}. Unlock verified ${bName} promo codes, special offers & member discounts on Perkfinity.`
-    : `${cleanOfferForMeta} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Unlock verified local deals, special offers & discounts on Perkfinity.`;
+    ? `${cleanOfferForMeta} at ${bName}. Verified ${bName} promo codes, discount codes, special offers & deals on Perkfinity.`
+    : `${cleanOfferForMeta} at ${bName} in ${city}, ${state}${zip ? ' ' + zip : ''}. Verified local deals, special offers, coupons & discounts on Perkfinity.`;
   let metaDescription = `${baseMeta}${cleanDescSnippet}`;
-  if (metaDescription.length > 265) {
-    const cut = metaDescription.slice(0, 264);
+  if (metaDescription.length > 280) {
+    const cut = metaDescription.slice(0, 279);
     const minBioSentIdx = baseMeta.length + 25;
     const lastSent = findLastRealSentenceEnd(cut, minBioSentIdx);
     if (lastSent >= minBioSentIdx) {
@@ -1705,8 +1567,27 @@ function classifyMerchantSEO(m) {
       const sp = cut.lastIndexOf(' ');
       const wordCut = sp > baseMeta.length + 20 ? cut.slice(0, sp) : cut;
       const lastComma = wordCut.lastIndexOf(',');
-      const commaSafe = lastComma > baseMeta.length + 25 ? wordCut.slice(0, lastComma) : wordCut;
-      const cleaned = cleanFallbackWordCut(commaSafe);
+      // Ignore a comma that is strictly "City, ST" (e.g. "Mission Viejo, CA ...") rather than a list separator
+      const afterLastComma = lastComma > -1 ? wordCut.slice(lastComma + 1).trim() : '';
+      const isStateAbbrevComma = /^[A-Z]{2}(?:\s+\d{5})?\b/.test(afterLastComma);
+      let cleaned;
+      if (lastComma > baseMeta.length + 25 && !isStateAbbrevComma) {
+        const commaSafe = cleanFallbackWordCut(wordCut.slice(0, lastComma));
+        const bioPart = commaSafe.slice(baseMeta.length);
+        const tailAfterBioComma = bioPart.includes(',') ? bioPart.slice(bioPart.lastIndexOf(',') + 1).trim() : '';
+        const bioCommaIsState = /^[A-Z]{2}(?:\s+\d{5})?\b/.test(tailAfterBioComma);
+        // If cutting an Oxford/3-item list left "Verb A, B" with no conjunction, turn final ", " into " & "
+        const fixedBioPart = (/,/.test(bioPart) && !bioCommaIsState && !/\b(?:and|or)\b|&/i.test(tailAfterBioComma))
+          ? bioPart.replace(/,\s*([^,]+)$/, ' & $1')
+          : bioPart;
+        cleaned = baseMeta + fixedBioPart;
+      } else {
+        // Strip trailing incomplete "in <Half City>" or "and <word>" if cut mid-phrase
+        const withoutBrokenTail = wordCut
+          .replace(/\s+(?:in|near|across|throughout|around|serving)\s+(?:[A-Z][a-z]+\s*){1,2}$/, '')
+          .replace(/\s+(?:and|or|&)\s+[a-z'-]+$/i, '');
+        cleaned = cleanFallbackWordCut(withoutBrokenTail);
+      }
       metaDescription = cleaned.length > baseMeta.length + 18 ? (cleaned + '.') : baseMeta;
     }
   }
@@ -1715,23 +1596,208 @@ function classifyMerchantSEO(m) {
     nicheId: matchedRule.id,
     primaryNiche: effectivePrimaryNiche,
     primaryTitleLabel,
+    broadHeadTerm,
     h1Subtitle,
     categoryHeading: matchedRule.categoryHeading,
     schemaType: matchedRule.schemaType,
     shortOffer,
     pageTitle,
     metaDescription,
-    metaKeywords: allSearchKeywords.slice(0, 95).join(', '),
-    allSearchKeywords: allSearchKeywords.slice(0, 95),
     cleanEntityTopics,
+    visibleHighlights,
     serviceKeywords,
     dynamicTerms
   };
 }
 
+function resolveBroadHeadTerm(matchedRule, effectivePrimaryNiche) {
+  const id = matchedRule && matchedRule.id;
+  const niche = String(effectivePrimaryNiche || '');
+  if (!id || id === 'local_business' || id === 'local_perks_platform') return '';
+  if (id === 'auto_repair') return 'auto repair';
+  if (id === 'car_wash_detailing') return 'auto detailing';
+  if (id === 'dental_periodontics_ortho') {
+    if (/orthodont/i.test(niche)) return 'orthodontist';
+    if (/pediatric/i.test(niche)) return 'pediatric dentist';
+    return 'dentist';
+  }
+  if (id === 'veterinary_care') return 'veterinary care';
+  if (id === 'optometry_vision') return 'optometrist';
+  if (id === 'chiro_pt_acupuncture') return 'chiropractic care';
+  if (id === 'nail_salon') return 'nail salon';
+  if (id === 'japanese_head_spa_scalp') return 'Japanese head spa';
+  if (id === 'hair_barber') return 'haircuts & hair salon';
+  if (id === 'dermatology_skin_surgery') return 'dermatologist';
+  if (id === 'med_spa_wellness') return 'med spa';
+  if (id === 'holistic_wellness_coaching') return 'holistic skincare';
+  if (id === 'clean_skincare_beauty_products') return 'natural skincare';
+  if (id === 'spa_skincare_massage') return 'day spa';
+  if (id === 'medical_clinic_healthcare') return 'medical clinic';
+  if (id === 'art_gallery_cultural') return 'fine art gallery';
+  if (id === 'photography_creative_design') return 'web & graphic design';
+  if (id === 'home_organizing_cleaning') return 'home organizing';
+  if (id === 'home_services_remodeling') {
+    if (/\bhvac|air\s+conditioning\b/i.test(niche)) return 'HVAC & AC repair';
+    if (/\bwater\b/i.test(niche)) return 'water filtration';
+    if (/\bplumb/i.test(niche)) return 'plumbing service';
+    if (/\bpool/i.test(niche)) return 'pool & spa service';
+    return 'kitchen & bathroom remodeling';
+  }
+  if (id === 'education_tutoring_stem') return 'STEM tutoring';
+  if (id === 'fitness_gym_yoga') return 'gym & fitness';
+  if (id === 'smoothie_juice_acai') return 'smoothies & juice bar';
+  if (id === 'coffee_tea_chai') {
+    if (/roaster/i.test(niche)) return 'specialty coffee';
+    if (/chai|matcha|tea/i.test(niche) && !/coffee/i.test(niche)) return 'chai & specialty tea';
+    return 'coffee & cafe';
+  }
+  if (id === 'bakery_sweets_dessert') {
+    if (/\bjams?|preserves\b/i.test(niche)) return 'homemade jams & preserves';
+    if (/cheesecake/i.test(niche)) return 'gourmet cheesecakes';
+    return 'bakery & pastries';
+  }
+  if (id === 'indian_restaurant') return 'Indian restaurant';
+  if (id === 'restaurant_dining') {
+    if (/\bpizza\b/i.test(niche)) return 'pizza';
+    if (/\bitalian\b/i.test(niche)) return 'Italian restaurant';
+    if (/\bbreakfast|brunch\b/i.test(niche)) return 'breakfast & brunch';
+    if (/\bcatering\b/i.test(niche)) return 'food catering';
+    return 'restaurant dining';
+  }
+  if (id === 'artisan_hot_sauce_condiments') return 'craft hot sauce';
+  if (id === 'grocery_gourmet_superfoods') {
+    if (/sea\s*moss/i.test(niche)) return 'natural sea moss';
+    return 'specialty grocery';
+  }
+  if (id === 'pet_services') return 'pet grooming';
+  if (id === 'dry_cleaning_tailor') return 'dry cleaning & alterations';
+  if (id === 'florist_gifts') return 'florist & bouquets';
+  if (id === 'entertainment_recreation') return 'family entertainment';
+  if (id === 'financial_legal_realestate') return 'financial & tax advisory';
+  if (id === 'business_consulting_tech') {
+    if (/ucaas|voip|cloud\s+phone/i.test(niche)) return 'cloud phone & VoIP';
+    if (/\bai\b/i.test(niche)) return 'business AI consulting';
+    if (/marketing|\bpr\b/i.test(niche)) return 'marketing & PR consulting';
+    return 'business consulting';
+  }
+  if (id === 'apparel_fashion_retail') {
+    if (/handbag/i.test(niche)) return 'luxury handbags';
+    if (/hawaiian/i.test(niche)) return 'Hawaiian shirts';
+    return 'boutique apparel';
+  }
+  return '';
+}
+
+function buildVisibleHighlights({ dynamicTerms = [], cleanEntityTopics = [], broadHeadTerm = '' }) {
+  const pool = [];
+  const seen = new Set();
+  const addCandidate = (raw, allowFiller = false) => {
+    const clean = String(raw || '').trim();
+    if (!clean || clean.length < 3) return;
+    if (RAW_CATEGORY_NOISE_RE.test(clean)) return;
+    if (!allowFiller && GENERIC_FILLER_HIGHLIGHT_RE.test(clean)) return;
+    const low = clean.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low);
+    pool.push(clean);
+  };
+
+  dynamicTerms.forEach(t => addCandidate(t, false));
+  if (pool.length < 4) {
+    cleanEntityTopics.forEach(t => addCandidate(t, false));
+  }
+
+  // Pick up to 5 diverse highlights; avoid spending >2 slots on auto-body/paint/frame variants before engine/brakes
+  const selected = [];
+  let bodyPaintFrameCount = 0;
+  for (const item of pool) {
+    const isBodyPaintFrame = /\b(?:collision|auto\s+body|auto\s+paint|paint\s+repair|frame\s+repair)\b/i.test(item);
+    if (isBodyPaintFrame) {
+      if (bodyPaintFrameCount >= 2) continue;
+      bodyPaintFrameCount++;
+    }
+    selected.push(item);
+    if (selected.length >= 5) break;
+  }
+
+  if (broadHeadTerm) {
+    const joinedLow = selected.join(' | ').toLowerCase();
+    const subParts = broadHeadTerm
+      .toLowerCase()
+      .split(/\s*(?:&|\band\b)\s*/)
+      .map(p => p.trim())
+      .filter(Boolean);
+    const allPartsCovered = subParts.length > 0 && subParts.every(part => {
+      const singular = part.replace(/s\b/g, '');
+      return joinedLow.includes(part) || (singular.length >= 4 && joinedLow.includes(singular));
+    });
+    if (!allPartsCovered) {
+      selected.unshift(broadHeadTerm);
+      if (selected.length > 5) selected.pop();
+    }
+  }
+
+  return selected.slice(0, 5);
+}
+
+function stripLeadingBrandLocationClause(bName, city, state, rawText) {
+  let text = String(rawText || '').trim();
+  if (!text || !bName) return text;
+
+  const escBName = bName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const escCity = city ? city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+  const escState = state ? state.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+  const leadVerbLookahead = '(?=(?:is|are|offers?|provides?|serves?|features?|specializes?|delivers?|welcomes?|helps?|brings?)\\b)';
+
+  // 1. Strip "<Brand or Brand DBA Variant> in <City>[, <State>] " when directly followed by a predicate verb
+  //    (e.g. "Chaska India in Laguna Niguel, CA offers...", "Sattva Indian Rasoi in Mission Viejo, CA offers...", "All Smiles of Laguna in Laguna Niguel, CA offers...")
+  if (escCity) {
+    const firstWord = bName.trim().split(/[\s|&-]+/)[0] || '';
+    const escFirst = firstWord.length >= 3 ? firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : escBName;
+    const brandInCityRe = new RegExp(
+      `^(?:The\\s+)?${escFirst}[\\w'&|.\\s-]{0,36}?\\s+in\\s+${escCity}(?:,?\\s*${escState})?[,:]?\\s+${leadVerbLookahead}`,
+      'i'
+    );
+    if (brandInCityRe.test(text)) {
+      const stripped = text
+        .replace(brandInCityRe, '')
+        .replace(/^is\s+(?:a|an)\s+/i, '')
+        .trim();
+      if (stripped.length >= 24) {
+        return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+      }
+    }
+
+    // Also handle "Located in <City>, <State>, <Brand> serves..."
+    const locatedLeadRe = new RegExp(
+      `^Located\\s+in\\s+${escCity}(?:,?\\s*${escState})?,\\s+${escBName}\\s+${leadVerbLookahead}`,
+      'i'
+    );
+    if (locatedLeadRe.test(text)) {
+      const stripped = text.replace(locatedLeadRe, '').trim();
+      if (stripped.length >= 24) {
+        return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+      }
+    }
+  }
+
+  // 2. Strip exact "<Brand>[,:] <is/offers/provides/...>" (requiring verb/punctuation boundary so "Chaska India" is never half-stripped)
+  const exactBrandVerbRe = new RegExp(`^(?:The\\s+)?${escBName}(?:[,:]\\s+|\\s+${leadVerbLookahead})`, 'i');
+  if (exactBrandVerbRe.test(text)) {
+    const stripped = text
+      .replace(exactBrandVerbRe, '')
+      .replace(/^is\s+(?:a|an)\s+/i, '')
+      .trim();
+    if (stripped.length >= 24) {
+      return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+    }
+  }
+
+  return text;
+}
+
 module.exports = {
   NICHE_RULES,
   classifyMerchantSEO,
-  extractShortOfferHook,
-  resolveRegionHub
+  extractShortOfferHook
 };

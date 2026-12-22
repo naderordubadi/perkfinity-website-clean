@@ -166,6 +166,46 @@ function fetchCityCounts() {
   });
 }
 
+function sanitizeDisplayAddress(rawAddr) {
+  const cleaned = String(rawAddr || '')
+    .replace(/^(?:visit\s+us(?:\s+at)?|find\s+us\s+at|located\s+at|address\s*:)\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (/^(?:p\.?\s*o\.?\s*box|post\s+office\s+box)\b/i.test(cleaned)) {
+    return '';
+  }
+  return cleaned;
+}
+
+const PROSE_SKIP_SOCIAL_HOSTS = new Set([
+  'instagram.com', 'facebook.com', 'fb.com', 'fb.me', 'yelp.com', 'tiktok.com',
+  'twitter.com', 'x.com', 'linkedin.com', 'youtube.com', 'youtu.be',
+  'google.com', 'goo.gl', 'g.page', 'maps.google.com', 'maps.app.goo.gl', 'share.google',
+  'linktr.ee', 'linktree.com', 'threads.net', 'pinterest.com', 'pin.it',
+  'nextdoor.com', 'tripadvisor.com', 'bbb.org', 'perkfinity.net',
+  'doordash.com', 'ubereats.com', 'postmates.com', 'grubhub.com', 'seamless.com', 'slicelife.com'
+]);
+
+function formatCleanProseDomain(rawUrl) {
+  if (!rawUrl) return '';
+  let candidate = String(rawUrl).trim();
+  if (!candidate) return '';
+  if (!/^https?:\/\//i.test(candidate)) candidate = 'https://' + candidate;
+  try {
+    const u = new URL(candidate);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (!host || !host.includes('.')) return '';
+    for (const blocked of PROSE_SKIP_SOCIAL_HOSTS) {
+      if (host === blocked || host.endsWith('.' + blocked)) return '';
+    }
+    const cleanPath = (u.pathname && u.pathname !== '/') ? u.pathname.replace(/\/+$/, '') : '';
+    const display = `${host}${cleanPath}`;
+    return display.length <= 42 ? display : host;
+  } catch {
+    return '';
+  }
+}
+
 function formatFaqServicePhrase(rawLabel) {
   const cleaned = String(rawLabel || '')
     .replace(/\b(?:local\s+perks|local\s+business|verified\s+brand)\b/gi, '')
@@ -205,6 +245,39 @@ function formatFaqServicePhrase(rawLabel) {
     .join(' ');
 }
 
+function buildCombinedFaqServicePhrase(primaryLabel, broadHeadTerm) {
+  const primary = formatFaqServicePhrase(primaryLabel);
+  const broad = formatFaqServicePhrase(broadHeadTerm);
+  if (!primary) return broad;
+  if (!broad || primary.toLowerCase() === broad.toLowerCase()) return primary;
+
+  const GENERIC_WORDS = new Set(['repair', 'service', 'services', 'care', 'shop', 'store', 'clinic', 'center', 'studio', 'system', 'systems', 'group']);
+  const extractRoots = (phrase) =>
+    phrase
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(w => w.length >= 3 && !GENERIC_WORDS.has(w))
+      .map(w => w.replace(/(?:ing|ist|al|ic|ies|es|s)$/, '').slice(0, 4));
+
+  const pRoots = extractRoots(primary);
+  const bRoots = extractRoots(broad);
+  const sharesDomainRoot = pRoots.some(r => r.length >= 3 && bRoots.includes(r));
+  if (sharesDomainRoot) return primary;
+
+  const pWords = primary.split(/\s+/);
+  const bWords = broad.split(/\s+/);
+  const pLast = pWords[pWords.length - 1];
+  const bLast = bWords[bWords.length - 1];
+  if (pWords.length >= 2 && bWords.length >= 2 && pLast.toLowerCase() === bLast.toLowerCase()) {
+    const merged = `${pWords.slice(0, -1).join(' ')} & ${broad}`;
+    if (merged.length <= 32) return merged;
+  }
+
+  const normalizedPrimary = primary.includes(' & ') ? primary.replace(' & ', ', ') : primary;
+  const combined = `${normalizedPrimary} & ${broad}`;
+  return combined.length <= 32 ? combined : primary;
+}
+
 function buildStorePageHtml(m, allMerchants) {
   const bName = m.business_name || m.merchant_name || 'Brand';
   const slug = m.slug || slugify(bName);
@@ -214,7 +287,7 @@ function buildStorePageHtml(m, allMerchants) {
   const city = hasCity ? cleanRawCity : (isOnlineOnly ? 'Online' : 'Local Area');
   const state = (m.state || 'CA').trim();
   const zip = m.postal_code || '';
-  const address = m.address || '';
+  const address = sanitizeDisplayAddress(m.address || '');
   const isMobileBiz = m.business_presence === 'mobile' || address === 'Mobile Business';
   const fullAddr = [address, hasCity ? city : '', hasCity ? state : '', zip].filter(Boolean).join(', ');
   const mapsDirectionsUrl = (!isOnlineOnly && !isMobileBiz && address && fullAddr)
@@ -222,7 +295,7 @@ function buildStorePageHtml(m, allMerchants) {
     : '';
   const locationDisplay = (isOnlineOnly && !hasCity) ? 'Online Brand (Nationwide)' : (hasCity ? `${city}, ${state}` : state);
   const standardLocationDisplay = (!isOnlineOnly && !isMobileBiz && address && fullAddr) ? fullAddr : locationDisplay;
-  const offer = m.welcome_offer_text || 'Exclusive Member Perk';
+  const offer = String(m.welcome_offer_text || 'Exclusive Member Perk').trim() || 'Exclusive Member Perk';
   const category = m.business_category || (isOnlineOnly ? 'Online Shopping & Brand Perks' : 'Local Dining & Retail');
   const isVip = Boolean(m.is_fullpage_sponsored && (!m.fullpage_sponsored_until || new Date(m.fullpage_sponsored_until) >= new Date()));
   const storeSource = isVip ? 'web_store_page_vip' : 'web_store_page';
@@ -242,7 +315,9 @@ function buildStorePageHtml(m, allMerchants) {
   const qrPublicCode = m.qr_public_code || '';
   const joinUrl = `https://www.perkfinity.net/join/${qrPublicCode}`;
   const canonicalUrl = `https://www.perkfinity.net/store/${slug}`;
-  const citySlug = hasCity ? slugify(city) : '';
+  const cityBaseSlug = hasCity ? slugify(city) : '';
+  const stateSlug = slugify(state || 'CA') || 'ca';
+  const citySlug = (cityBaseSlug && !cityBaseSlug.endsWith('-county')) ? `${cityBaseSlug}-${stateSlug}` : '';
 
   const seo = classifyMerchantSEO(m);
   const initials = bName.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -317,7 +392,7 @@ function buildStorePageHtml(m, allMerchants) {
           "@type": "Offer",
           "name": offer,
           "category": category,
-          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} member offer & promo code on Perkfinity`,
+          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} promo code, discount code, special offer & deal on Perkfinity`,
           "url": canonicalUrl,
           "eligibleRegion": { "@type": "Country", "name": "US" }
         }
@@ -363,7 +438,7 @@ function buildStorePageHtml(m, allMerchants) {
           "@type": "Offer",
           "name": offer,
           "category": category,
-          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} deal & special offer${hasCity ? ` in ${city}, ${state}` : ''}`,
+          "description": `${offer} — Verified ${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} deal, special offer, coupon & member discount${hasCity ? ` in ${city}, ${state}` : ''} on Perkfinity`,
           "url": canonicalUrl,
           "eligibleRegion": {
             "@type": "Place",
@@ -398,18 +473,19 @@ function buildStorePageHtml(m, allMerchants) {
   const presence = m.business_presence || (isOnlineOnly ? 'online' : 'physical');
   const isMobileNoStreet = presence === 'mobile' && !address;
   const locationLabel = hasCity ? `${city}, ${state}` : state;
-  const cleanSite = website ? website.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
+  const cleanSite = formatCleanProseDomain(website);
   const placeRef = address && fullAddr ? fullAddr : locationLabel;
-  const naturalHighlights = Array.isArray(seo.dynamicTerms) && seo.dynamicTerms.length > 0
-    ? seo.dynamicTerms.slice(0, 4).join(', ')
-    : '';
+  const highlightList = Array.isArray(seo.visibleHighlights) && seo.visibleHighlights.length > 0
+    ? seo.visibleHighlights
+    : (Array.isArray(seo.dynamicTerms) ? seo.dynamicTerms.slice(0, 4) : []);
+  const naturalHighlights = highlightList.length > 0 ? highlightList.join(', ') : '';
   const specialtySentence = naturalHighlights
     ? ` Known for ${naturalHighlights}.`
     : '';
 
   let seoOverviewText;
   if (isOnlineOnly && !hasCity) {
-    seoOverviewText = `${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} is a verified partner brand on Perkfinity.${specialtySentence} Members enjoy "${offer}" through the free Perkfinity app${cleanSite ? ` when shopping at ${cleanSite}` : ''} — with complete privacy and zero personal contact info shared.`;
+    seoOverviewText = `${bName}${specialtyLabel ? ` (${specialtyLabel})` : ''} is a verified partner brand on Perkfinity.${specialtySentence} Members unlock "${offer}" — a verified promo code, special offer, and member discount${cleanSite ? ` for ${cleanSite}` : ''} through the free Perkfinity app with complete privacy and zero personal contact info shared.`;
   } else {
     let redeemSentence;
     if (presence === 'hybrid') {
@@ -425,23 +501,23 @@ function buildStorePageHtml(m, allMerchants) {
     } else {
       redeemSentence = `Scan the ${bName} QR code in ${locationLabel} with the free Perkfinity app to redeem.`;
     }
-    seoOverviewText = `${bName}${hasCity ? ` in ${city}, ${state}${zip ? ' ' + zip : ''}` : ''} is a verified ${isOnlineOnly ? 'brand partner' : 'local partner'} on Perkfinity${specialtyLabel ? ` offering ${specialtyLabel}` : ''}.${specialtySentence} Perkfinity members receive "${offer}". ${redeemSentence}`;
+    seoOverviewText = `${bName}${hasCity ? ` in ${city}, ${state}${zip ? ' ' + zip : ''}` : ''} is a verified ${isOnlineOnly ? 'brand partner' : 'local partner'} on Perkfinity${specialtyLabel ? ` offering ${specialtyLabel}` : ''}.${specialtySentence} Members unlock "${offer}" — one of our verified ${hasCity ? city + ' ' : 'local '}deals, special offers, and member discounts (no paper coupons or personal contact info required). ${redeemSentence}`;
   }
 
   const faqSpecialtyNote = naturalHighlights
     ? ` Customer favorites and offerings include ${naturalHighlights}.`
     : '';
-  const faqSvcPhrase = formatFaqServicePhrase(seo.primaryTitleLabel);
+  const faqSvcPhrase = buildCombinedFaqServicePhrase(seo.primaryTitleLabel, seo.broadHeadTerm);
 
   const faqItems = (isOnlineOnly && !hasCity)
     ? [
         {
-          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}promo codes & deals are available at ${bName}?`,
-          a: `${bName} offers Perkfinity members "${offer}".${faqSpecialtyNote} You can unlock this verified deal anytime in the free Perkfinity app across the U.S.`
+          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}promo codes, deals & special offers does ${bName} have?`,
+          a: `${bName} welcomes Perkfinity members with "${offer}".${faqSpecialtyNote} Reveal this verified discount code and member offer anytime in the free Perkfinity app across the U.S.`
         },
         {
-          q: `How do I redeem the ${bName} offer online?`,
-          a: `Open the free Perkfinity app or scan the QR code above to reveal your ${bName} promo code in seconds — no account forms, spam emails, or phone numbers required.`
+          q: `How do I redeem ${bName} coupon codes or discounts online?`,
+          a: `Open the free Perkfinity app or scan the QR code above to reveal your ${bName} promo code for "${offer}" in seconds — no browser extensions, spam emails, or phone numbers required.`
         },
         {
           q: `Does ${bName} receive my personal email or phone number?`,
@@ -450,16 +526,16 @@ function buildStorePageHtml(m, allMerchants) {
       ]
     : [
         {
-          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}deals & specials does ${bName}${hasCity ? ` in ${city}, ${state}` : ''} offer?`,
-          a: `${bName} in ${locationLabel} welcomes Perkfinity members with "${offer}".${faqSpecialtyNote} Unlock this verified local offer privately in the free Perkfinity app.`
+          q: `What ${faqSvcPhrase ? faqSvcPhrase + ' ' : ''}deals, offers & specials does ${bName}${hasCity ? ` in ${city}, ${state}` : ''} have?`,
+          a: `${bName} in ${locationLabel} welcomes Perkfinity members with "${offer}".${faqSpecialtyNote} Unlock this verified local offer, discount, and seasonal promotion privately in the free Perkfinity app.`
         },
         {
-          q: `How do I redeem "${offer}" at ${bName}?`,
+          q: `How do I redeem ${bName} coupons, ${presence === 'hybrid' ? 'promo codes, or discounts' : 'discounts, or offers'} in ${hasCity ? city : locationLabel}?`,
           a: presence === 'hybrid'
-            ? `Visit ${bName} at ${placeRef}${cleanSite ? ` or online at ${cleanSite}` : ''} and scan the Perkfinity QR stand with the free Perkfinity app to redeem instantaneously.`
+            ? `Visit ${bName} ${address && fullAddr ? `at ${fullAddr}` : `in ${locationLabel}`}${cleanSite ? ` or shop online at ${cleanSite}` : ''} and use the free Perkfinity app to scan the counter QR stand or reveal your promo code for "${offer}" — no paper coupons or sign-up forms needed.`
             : isMobileNoStreet
-              ? `Find ${bName} anywhere they serve in ${locationLabel} and scan their Perkfinity QR code with the free Perkfinity app to redeem on the spot.`
-              : `Simply scan the Perkfinity QR stand at ${bName} (${placeRef}) using the free Perkfinity app — no paper coupons, phone numbers, or email sign-ups needed.`
+              ? `Find ${bName} anywhere they serve in ${locationLabel} and scan their Perkfinity QR code with the free Perkfinity app to claim "${offer}" on the spot — no paper coupons, phone numbers, or email sign-ups needed.`
+              : `Simply scan the Perkfinity QR stand at ${bName} (${placeRef}) using the free Perkfinity app to claim "${offer}" on the spot — no paper coupons, phone numbers, or email sign-ups needed.`
         },
         {
           q: `Where is ${bName} located and how does Perkfinity protect my privacy?`,

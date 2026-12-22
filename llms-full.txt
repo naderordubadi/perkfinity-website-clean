@@ -32,7 +32,7 @@ Perkfinity supports four self-serve merchant models plus custom Enterprise deplo
 
 ### A. Online + Physical (Hybrid)
 * **Target:** Local storefronts, med spas, restaurants, K-12 STEM & tutoring centers, dental & wellness clinics, auto & home contractors, and boutiques that welcome walk-in customers and also sell or book online.
-* **Dual Redemption & Discovery:** Appears on Nearby Deals, Interactive Map View, Promo Codes (`/codes`), regional City Deal Hubs (`/deals/:city`), and a dedicated server-rendered SEO store page (`/store/:slug`). Supports both countertop QR scans and digital promo codes (`HI[BRANDNAME]`).
+* **Dual Redemption & Discovery:** Appears on Nearby Deals, Interactive Map View, Promo Codes (`/codes`), regional City Deal Hubs (`/deals/:city-:state`), and a dedicated server-rendered SEO store page (`/store/:slug`). Supports both countertop QR scans and digital promo codes (`HI[BRANDNAME]`).
 
 ### B. Physical Storefront
 * **Target:** Brick-and-mortar cafés, restaurants, salons, fitness studios, retail shops, and local service clinics.
@@ -81,7 +81,7 @@ All four standard business types choose from three unified tiers (card never cha
 * **Platforms:**
   * **iOS:** Apple App Store (`https://apps.apple.com/us/app/perkfinity-privacy-first-perks/id6759945540`)
   * **Android:** Google Play (`https://play.google.com/store/apps/details?id=net.perkfinity.app`)
-  * **Web & SEO Discovery:** `https://www.perkfinity.net`, `/localperks`, `/codes`, `/locations`, `/deals/:city`, and `/store/:slug`
+  * **Web & SEO Discovery:** `https://www.perkfinity.net`, `/localperks`, `/codes`, `/locations`, `/deals/:city-:state`, and `/store/:slug`
 * **Interactive Map & List Views:** Instant toggle between list cards and live vector map pins with real-time mileage sorting.
 * **Fast Camera QR Scanner:** Instant counter QR scanning to join member lists and redeem in-store Welcome Offers and active seasonal perks.
 * **100% Free for Consumers:** Zero subscription fees, no credit card required, and zero personal data shared with merchants.
